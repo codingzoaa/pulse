@@ -1518,16 +1518,20 @@ const PX=Object.fromEntries(U.map((x,i)=>{const r=rng(1000+i),ix=ixOf(x),b=.7+r(
 const rN=(P,n,off=0)=>(P[NT-1-off]/P[NT-1-off-n]-1)*100;
 
 /* ---------- 주도 섹터: 기간 등락률 순위 ---------- */
-let slPer=store.get('pulse.sl.per','1'),slSort=store.get('pulse.sl.sort','ch'),slView=store.get('pulse.sl.view','rank');
+let slLiveRange=null,slPer=store.get('pulse.sl.per','1'),slSort=store.get('pulse.sl.sort','ch'),slView=store.get('pulse.sl.view','rank');
 function secRank(){const n=+slPer,r=rng(77+n),g={};
-  U.forEach(x=>{const c=n===1?x.ch:rN(PX[x.n].p,n),amt=n===1?x.amt:Math.round(x.amt*n*(.6+r()*.6));(g[x.t]??=[]).push({...x,c,amt2:amt})});
+  if(liveState==='live'&&LTOP&&LTOP.snaps.length>1){const S=LTOP.snaps,k=Math.min(n,S.length-1),base=S[S.length-1-k],win=S.slice(-n);
+    LTOP.L.forEach(x=>{if(x.t==='기타')return;const b=base.by[x.sym],c=n===1?x.ch:b&&b.price>0?(x.price/b.price-1)*100:null;if(c==null)return;
+      const amt2=win.reduce((a,sn)=>a+(sn.by[x.sym]?sn.by[x.sym].amt:0),0);(g[x.t]??=[]).push({...x,c,amt2})});
+    slLiveRange=[S[S.length-1-(n===1?0:k)].date,S.at(-1).date,n>1&&k<n?k:null];}
+  else{slLiveRange=null;U.forEach(x=>{const c=n===1?x.ch:rN(PX[x.n].p,n),amt=n===1?x.amt:Math.round(x.amt*n*(.6+r()*.6));(g[x.t]??=[]).push({...x,c,amt2:amt})})}
   let L=Object.entries(g).filter(([,st])=>st.length>=2).map(([t,st])=>({t,st:st.sort((a,b)=>b.c-a.c),ch:st.reduce((a,x)=>a+x.c,0)/st.length,amt:st.reduce((a,x)=>a+x.amt2,0),up:st.filter(x=>x.c>0).length}));
   const pr=(k)=>{const s=L.map(x=>x[k]).sort((a,b)=>a-b);return v=>s.filter(y=>y<=v).length/s.length};
   const pc=pr('ch'),pa=pr('amt');L.forEach(x=>x.sc=(pc(x.ch)+pa(x.amt))/2);
   return L.sort((a,b)=>slSort==='ch'?b.ch-a.ch:slSort==='amt'?b.amt-a.amt:b.sc-a.sc)}
 function secLead(){const L=secRank(),n=+slPer,mx=Math.max(...L.map(x=>Math.abs(x.ch)),1),ma=Math.max(...L.map(x=>x.amt));
   [['#slPer',slPer],['#slSort',slSort],['#slView',slView]].forEach(([s,v])=>$$(s+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)));
-  $('#slMeta').textContent=`${ymdD(TD20[NT-n])} ~ ${ymdD(TD20[NT-1])} · 종가 기준 · 섹터 안 종목 등락률의 단순 평균 · 2종목 이상 섹터만`;
+  $('#slMeta').textContent=slLiveRange?`${slLiveRange[0]} ~ ${slLiveRange[1]} · 실데이터(마켓노트 서버, 거래대금 상위 종목) · 섹터 안 종목 등락률의 단순 평균 · 2종목 이상 섹터만${slLiveRange[2]?` · 서버 보관 ${slLiveRange[2]}거래일까지만 계산`:''}`:`${ymdD(TD20[NT-n])} ~ ${ymdD(TD20[NT-1])} · 종가 기준 · 섹터 안 종목 등락률의 단순 평균 · 2종목 이상 섹터만 · 샘플`;
   $('#slTitle').textContent=`${{1:'오늘',5:'1주',20:'1개월'}[n]} 가장 강한 섹터: ${L[0].t} ${pct(L[0].ch)}`;
   const amtS=v=>v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString()+'억';
   if(slView==='rank')$('#slBody').innerHTML=L.map((s,i)=>`<div class="srk"><span class="rn mut">${i+1}</span><div class="nm2"><b>${esc(s.t)}</b><span class="sm mut">${s.st.slice(0,3).map(x=>esc(x.n)).join(' · ')}</span></div><div class="cv"><b class="num ${s.ch>=0?'up':'dn'}">${pct(s.ch)} ${s.ch>=0?'▲':'▼'}</b><span class="mb"><i style="width:${Math.abs(s.ch)/mx*100}%;background:var(${s.ch>=0?'--up':'--dn'})"></i></span></div><div class="av"><span class="num">${amtS(s.amt)}</span><span class="sm mut">상승 ${s.up}/${s.st.length}</span><span class="mb"><i style="width:${s.up/s.st.length*100}%;background:#2e7d32"></i></span></div></div>`).join('');
@@ -1984,7 +1988,8 @@ function buildTop(dash){const sn=(dash&&dash.snapshots)||[];if(!sn.length)return
   const conv=x=>{const es=new Set((x.etfs||[]).map(e=>e.symbol));return(x.stocks||[]).filter(t=>!es.has(t.symbol)&&!FUND.test(t.name)&&t.turnoverKRW>0&&Number.isFinite(t.changePct)).map(t=>({n:t.name,sym:t.symbol,t:(t.themes&&t.themes[0])||'기타',ch:t.changePct,amt:Math.round(t.turnoverKRW/1e8),mk:t.market==='KOSDAQ'?'코스닥':'코스피',price:t.price}))};
   const cur=sn.at(-1),prev=sn.length>1?sn.at(-2):null,L=conv(cur);L.forEach(t=>SYM[t.n]=t.sym);sn.forEach(x=>(x.stocks||[]).forEach(t=>{if(!SYM[t.name])SYM[t.name]=t.symbol}));
   const pr={};if(prev){const P_=conv(prev);['amt','ch'].forEach(k=>{pr[k]={};[...P_].sort((a,b)=>b[k]-a[k]).forEach((x,i)=>pr[k][x.n]=i+1)})}
-  return{L,date:cur.date,asOf:cur.asOf,prev:pr}}
+  const snaps=sn.map(x=>({date:x.date,by:Object.fromEntries(conv(x).map(t=>[t.sym,t]))}));
+  return{L,date:cur.date,asOf:cur.asOf,prev:pr,snaps}}
 const ymd2D=s=>{const t=String(s).replace(/-/g,'');return new Date(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8))};
 async function getJ(p,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(API+p,{signal:c.signal});if(!r.ok)throw new Error(p+' '+r.status);return await r.json()}finally{clearTimeout(t)}}
 function breadthBelow(rec){const m={};if(!rec||!Array.isArray(rec.stocks))return m;const tot={},bel={};
@@ -2021,7 +2026,7 @@ async function liveLoad(){liveState='loading';liveNote();
     SL=LIVE.sl;SGWs={};sgSel=null;
     Object.entries(LIVE.flows).forEach(([k,rows])=>{MK[k].d=rows;MK[k].dl=rows;const a=byId(k==='kospi'?'KOSPI':'KOSDAQ');if(a&&a.id===(k==='kospi'?'KOSPI':'KOSDAQ')&&rows.length>1){a.fix=true;a.open=rows.at(-2).ix;a.h=a.h.map(()=>rows.at(-1).ix)}});tape();
   }catch(e){liveState='fail';if(LIVE_HOST)setTimeout(liveLoad,5*60000)}
-  liveNote();if(route==='signals')signals();if(route==='flows')flows();if(route==='top')topList();if(route==='drawdown')ddDetail();rkRender()}
+  liveNote();if(route==='signals')signals();if(route==='flows')flows();if(route==='top')topList();if(route==='drawdown')ddDetail();if(route==='sector-lead')secLead();rkRender()}
 
 addEventListener('hashchange',()=>{go();scrollTo(0,0)});
 resetForm();tape();cal();go();rkRender();liveLoad();
