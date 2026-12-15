@@ -548,6 +548,7 @@ button{min-height:40px;padding:0 14px}
   <div class="wrap">
     <p class="mut sm">종목 · 거래대금/상승률 상위</p>
     <h1 id="tpTitle">상위 종목</h1>
+    <p class="sm" id="tpLive" style="margin:8px 0 0"></p>
     <div style="display:flex;gap:24px;flex-wrap:wrap">
       <div class="tabs" id="tpSort" role="group" aria-label="정렬"><button aria-pressed="true" data-v="amt">거래대금 순</button><button aria-pressed="false" data-v="ch">상승률 순</button></div>
       <div class="tabs" id="tpMk" role="group" aria-label="시장"><button aria-pressed="true" data-v="all">전체</button><button aria-pressed="false" data-v="코스피">코스피</button><button aria-pressed="false" data-v="코스닥">코스닥</button></div>
@@ -1450,7 +1451,8 @@ const prevRank=(key)=>{const r={};[...LD.prev].sort((a,b)=>b[key]-a[key]).forEac
 let tpSort='amt',tpMk='all';
 function topList(){
   $$('#tpSort button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tpSort));$$('#tpMk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tpMk));
-  const L=U.filter(x=>tpMk==='all'||x.mk===tpMk).sort((a,b)=>b[tpSort]-a[tpSort]).slice(0,20),pr=prevRank(tpSort);
+  const lv=liveState==='live'&&LTOP,L=(lv?LTOP.L:U).filter(x=>tpMk==='all'||x.mk===tpMk).sort((a,b)=>b[tpSort]-a[tpSort]).slice(0,20),pr=lv?(LTOP.prev[tpSort]||{}):prevRank(tpSort);
+  if($('#tpLive'))$('#tpLive').innerHTML=lv?`<span class="lvb on">실데이터</span> 마켓노트 서버 · ${esc(LTOP.date)} 수집 · 시장별 거래대금 상위 100개 범위 · 순위 변화는 전 거래일 대비`:'<span class="lvb">샘플</span> 샘플 데이터입니다';
   const tot=L.slice(0,10).reduce((a,x)=>a+x.amt,0);
   $('#tpTitle').textContent=tpSort==='amt'?`거래대금 1위 ${L[0].n} ${L[0].amt.toLocaleString()}억, 상위 10종목 합계 ${tot.toLocaleString()}억`:`상승률 1위 ${L[0].n} ${L[0].ch>=29.9?'상한가':pct(L[0].ch)}`;
   $('#topList').innerHTML='<thead><tr><th>순위</th><th>종목</th><th class="r">등락률</th><th class="r">거래대금</th></tr></thead><tbody>'+L.map((x,i)=>{const p=pr[x.n],d=p?p-(i+1):null,isNew=!p||p>20;return`<tr><td><b>${i+1}</b><br><span class="sm">${isNew?'<span class="up">NEW</span>':d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'<span class="mut">–</span>'}</span></td><td style="white-space:normal"><b>${esc(x.n)}</b><br><span class="sm mut">${x.mk} · ${esc(x.t)}</span></td><td class="r ${x.ch>=0?'up':'dn'}"><b>${x.ch>=29.9?'상한가':pct(x.ch)}</b></td><td class="r">${x.amt.toLocaleString()}억</td></tr>`}).join('')+'</tbody>';
@@ -1549,12 +1551,15 @@ $('#rsMk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 let ddSel=null,ddY=store.get('pulse.dd.y',20);
 function ddEps(s){let pk=0,ep=null;const eps=[];for(let i=0;i<s.length;i++){if(s[i]>=s[pk]){if(ep){ep.rec=i;eps.push(ep);ep=null}pk=i}else{const d=s[i]/s[pk]-1;if(!ep)ep={pk,tr:i,dd:d};if(d<ep.dd){ep.dd=d;ep.tr=i}}}if(ep)eps.push(ep);return eps.sort((a,b)=>a.dd-b.dd)}
 function ddDetail(){const box=$('#ddDetail');if(!ddSel){box.hidden=true;return}box.hidden=false;
-  const x=DD.find(y=>y.n===ddSel),P=x.ix?IXH[x.ix].p:PX[x.n].p,n=Math.min(NT,Math.round(ddY*261)),s=P.slice(-n),dt=TD20.slice(-n);
+  const x=DD.find(y=>y.n===ddSel),sym=SYM[x.n],lvd=liveState==='live'&&sym;
+  if(lvd&&!DDL[x.n]){DDL[x.n]='loading';getJ('/api/drawdown?symbol='+sym,40000).then(r=>{const pts=(r.points||[]).filter(q=>q.close>0);if(pts.length<30)throw 0;DDL[x.n]={p:pts.map(q=>q.close),dt:pts.map(q=>ymd2D(q.date)),src:r.source||'',adj:r.adjusted}}).catch(()=>{DDL[x.n]='fail'}).then(()=>{if(ddSel===x.n)ddDetail()})}
+  if(lvd&&DDL[x.n]==='loading'){$('#ddName').textContent=x.n;$('#ddRange').textContent='마켓노트 서버에서 20년 일별 종가를 받는 중입니다';return}
+  const LD_=lvd&&typeof DDL[x.n]==='object'?DDL[x.n]:null,P=LD_?LD_.p:x.ix?IXH[x.ix].p:PX[x.n].p,n=Math.min(LD_?P.length:NT,Math.round(ddY*261)),s=P.slice(-n),dt=(LD_?LD_.dt:TD20).slice(-n);
   let pk=s[0];const dd=s.map(v=>(pk=Math.max(pk,v),v/pk-1));const mdd=Math.min(...dd),ti=dd.indexOf(mdd),eps=ddEps(s),top=eps[0];
   const days=(a,b)=>Math.round((b-a)/864e5),fd=i=>ymdD(dt[i]);
   $$('#ddYears button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===ddY));
   $('#ddName').innerHTML=`${esc(x.n)} <span class="sm mut">${esc(x.mk||'')}${x.ix?'':' · '+esc(x.t)}</span>`;
-  $('#ddRange').textContent=`${fd(0)} ~ ${fd(n-1)} · ${n.toLocaleString()}거래일 · 일별 종가 기준 · 샘플`;
+  $('#ddRange').textContent=`${fd(0)} ~ ${fd(n-1)} · ${n.toLocaleString()}거래일 · 일별 종가 기준 · ${LD_?'실데이터'+(LD_.adj?' (수정주가)':''):liveState==='live'?'샘플 (서버에 이 종목 자료 없음)':'샘플'}`;
   const rec=top&&top.rec!=null;
   $('#ddBoxes').innerHTML=[['현재 고점 대비 낙폭',`<b class="dn">${(dd.at(-1)*100).toFixed(2)}% ▼</b>`],['선택 기간 MDD',`<b class="dn">${(mdd*100).toFixed(2)}% ▼</b>`],['최대 하락 저점일',`<b>${fd(ti)}</b>`],['최대 하락 구간 고점 회복',rec?`<b>${fd(top.rec)}</b><span class="sm mut">${days(dt[top.pk],dt[top.rec]).toLocaleString()}일 걸림</span>`:`<b>미회복</b><span class="sm mut">고점 이후 ${days(dt[top.pk],dt[n-1]).toLocaleString()}일</span>`]].map(([a,b])=>`<div><span class="sm mut">${a}</span>${b}</div>`).join('');
   ddCharts(s,dd,dt,ti,mdd);
@@ -1940,9 +1945,11 @@ $('#modePanel').addEventListener('click',e=>{const tr=e.target.closest('[data-sp
 /* ---------- 순위 띠: 거래대금·상승률 TOP10 ---------- */
 let rkCat='amt',rkI=0,rkOpen=false;
 function rkData(){const m=modeSel==='auto'?autoMode():modeSel,s=sessionPts();
+  if(liveState==='live'&&LTOP&&(m==='kpre'||m==='after'||m==='live'||m==='close'||m==='kclose'||!['pre','uspre','uslive'].includes(m)))return{src:LTOP.L.filter(x=>x.amt>=100),sub:`코스피+코스닥 · 종목만 · ${esc(LTOP.date)} ${hm(new Date(LTOP.asOf))} 수집 · 정규장 실데이터`,chN:'상승률'};
   if(m==='kpre')return{src:PRE,sub:'NXT 프리마켓 · 전일 종가 대비',chN:'상승률'};
   if(m==='after')return{src:AFT,sub:'NXT 애프터마켓 · 정규장 종가 대비',chN:'등락률'};
   if(m==='pre'||m==='uspre'||m==='uslive')return{src:USTOP.map(x=>({n:x.n,amt:x.v,amtS:'$'+x.v.toFixed(1)+'B',ch:usCh(x)})),sub:'미장 · 달러 기준 · 정규장',chN:'상승률'};
+  if(liveState==='live'&&LTOP)return{src:LTOP.L.filter(x=>x.amt>=100),sub:`코스피+코스닥 · 종목만 · ${esc(LTOP.date)} ${hm(new Date(LTOP.asOf))} 수집 · 실데이터`,chN:'상승률'};
   return{src:U.filter(x=>x.amt>=100),sub:`코스피+코스닥 · 종목만 · ${s.live?hm(new Date())+' 장중':'마감'} 기준`,chN:'상승률'}}
 function rkLists(){const d=rkData();return{d,v:x=>x.amtS||amtF(x.amt),amt:[...d.src].sort((a,b)=>b.amt-a.amt).slice(0,10),ch:[...d.src].sort((a,b)=>b.ch-a.ch).slice(0,10)}}
 function rkRender(anim){const{d,v,amt,ch}=rkLists(),L=rkCat==='amt'?amt:ch,i=rkI%10,x=L[i],cn=rkCat==='amt'?'거래대금':d.chN;
@@ -1969,7 +1976,13 @@ function go(){route=R.includes(location.hash.slice(1))?location.hash.slice(1):'t
   ({today:()=>{today();market2();modePanel()},fear:fearView,'sector-cal':kr2,'sector-lead':()=>{market2();kr2();secLead()},rs:rsView,drawdown:()=>{drawdown();ddDetail()},rotation,'sector-map':secMap,top:topList,leaders:()=>{kr2();persist()},watch:watchView,drawdown,us:us2,reports,signals,flows:flows,status:status,strategy:()=>{backtest();strat()},calendar:cal,research:research,journal:journal})[route]();}
 /* ---------- 실데이터 연동 (마켓노트 서버) ---------- */
 const API='https://market-note-ls-api.kby0991.workers.dev',LIVE_HOST=location.hostname==='codingzoaa.github.io';
-let LIVE=null,liveState='loading',liveAt=null;
+let LIVE=null,liveState='loading',liveAt=null,LTOP=null,SYM={'코스피':'KOSPI','코스닥':'KOSDAQ'};const DDL={};
+function buildTop(dash){const sn=(dash&&dash.snapshots)||[];if(!sn.length)return null;
+  const FUND=/^(KODEX|TIGER|KBSTAR|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|KIWOOM|1Q|TIME|WON|BNK|KoAct|TRUSTON|UNICORN|FOCUS|마이티|에셋플러스|히어로즈|파워|TREX|VITA|KTOP|SMART|채권|신한|삼성|미래에셋|N2|QV|TRUE|KB|대신)\s|ETN|ETF|레버리지|인버스|선물/;
+  const conv=x=>{const es=new Set((x.etfs||[]).map(e=>e.symbol));return(x.stocks||[]).filter(t=>!es.has(t.symbol)&&!FUND.test(t.name)&&t.turnoverKRW>0&&Number.isFinite(t.changePct)).map(t=>({n:t.name,sym:t.symbol,t:(t.themes&&t.themes[0])||'기타',ch:t.changePct,amt:Math.round(t.turnoverKRW/1e8),mk:t.market==='KOSDAQ'?'코스닥':'코스피',price:t.price}))};
+  const cur=sn.at(-1),prev=sn.length>1?sn.at(-2):null,L=conv(cur);L.forEach(t=>SYM[t.n]=t.sym);sn.forEach(x=>(x.stocks||[]).forEach(t=>{if(!SYM[t.name])SYM[t.name]=t.symbol}));
+  const pr={};if(prev){const P_=conv(prev);['amt','ch'].forEach(k=>{pr[k]={};[...P_].sort((a,b)=>b[k]-a[k]).forEach((x,i)=>pr[k][x.n]=i+1)})}
+  return{L,date:cur.date,asOf:cur.asOf,prev:pr}}
 const ymd2D=s=>{const t=String(s).replace(/-/g,'');return new Date(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8))};
 async function getJ(p,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(API+p,{signal:c.signal});if(!r.ok)throw new Error(p+' '+r.status);return await r.json()}finally{clearTimeout(t)}}
 function breadthBelow(rec){const m={};if(!rec||!Array.isArray(rec.stocks))return m;const tot={},bel={};
@@ -2001,12 +2014,12 @@ function liveNote(){const t=liveState==='live'?`<span class="lvb on">실데이�
   :'<span class="lvb">미리보기 샘플</span> 이 화면은 샘플 데이터입니다. codingzoaa.github.io/pulse에서 열면 실데이터로 바뀝니다';
   $$('.liveNote').forEach(el=>el.innerHTML=t)}
 async function liveLoad(){liveState='loading';liveNote();
-  try{const [put,inv,pen,br]=await Promise.all([getJ('/api/put-kospi-daily'),getJ('/api/investor-daily'),getJ('/api/pension-kospi-daily').catch(()=>null),getJ('/api/breadth-close',40000).catch(()=>null)]);
-    LIVE=buildLive(put,inv,pen,br);liveAt=Date.now();liveState='live';
+  try{const [put,inv,pen,br,dash]=await Promise.all([getJ('/api/put-kospi-daily'),getJ('/api/investor-daily'),getJ('/api/pension-kospi-daily').catch(()=>null),getJ('/api/breadth-close',40000).catch(()=>null),getJ('/api/dashboard',40000).catch(()=>null)]);
+    LIVE=buildLive(put,inv,pen,br);LTOP=buildTop(dash);liveAt=Date.now();liveState='live';
     SL=LIVE.sl;SGWs={};sgSel=null;
     Object.entries(LIVE.flows).forEach(([k,rows])=>{MK[k].d=rows;MK[k].dl=rows;const a=byId(k==='kospi'?'KOSPI':'KOSDAQ');if(a&&a.id===(k==='kospi'?'KOSPI':'KOSDAQ')&&rows.length>1){a.fix=true;a.open=rows.at(-2).ix;a.h=a.h.map(()=>rows.at(-1).ix)}});tape();
   }catch(e){liveState='fail';if(LIVE_HOST)setTimeout(liveLoad,5*60000)}
-  liveNote();if(route==='signals')signals();if(route==='flows')flows()}
+  liveNote();if(route==='signals')signals();if(route==='flows')flows();if(route==='top')topList();if(route==='drawdown')ddDetail();rkRender()}
 
 addEventListener('hashchange',()=>{go();scrollTo(0,0)});
 resetForm();tape();cal();go();rkRender();liveLoad();
