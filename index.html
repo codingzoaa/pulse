@@ -555,7 +555,7 @@ button{min-height:40px;padding:0 14px}
     </div>
     <div class="scroll"><table class="num" id="topList"></table></div>
     <p class="sm mut">변동은 전일 같은 순위표 대비 순위 변화이고, NEW는 전일 상위 20위 밖에서 새로 들어온 종목입니다.</p>
-    <p class="sm mut" style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
+    <p class="sm mut" id="tpFoot" style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
   </div>
 </section>
 
@@ -623,7 +623,7 @@ button{min-height:40px;padding:0 14px}
     <p class="sm mut" style="margin-top:12px">종목이나 지수를 누르면 장기 낙폭 분석이 열립니다.</p>
     <div class="scroll"><table class="num" id="ddTable" style="margin-top:6px"></table></div>
     <p class="sm mut">낙폭 과대이면서 외국인이 5일 연속 사들인 종목에는 "수급 유입" 표시를 붙였습니다.</p>
-    <p class="sm mut" style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
+    <p class="sm mut" id="ddFoot" style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
   </div>
 </section>
 
@@ -1452,6 +1452,7 @@ let tpSort='amt',tpMk='all';
 function topList(){
   $$('#tpSort button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tpSort));$$('#tpMk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tpMk));
   const lv=liveState==='live'&&LTOP,L=(lv?LTOP.L:U).filter(x=>tpMk==='all'||x.mk===tpMk).sort((a,b)=>b[tpSort]-a[tpSort]).slice(0,20),pr=lv?(LTOP.prev[tpSort]||{}):prevRank(tpSort);
+  $('#tpFoot').textContent=lv?'마켓노트 서버가 모은 정규장 마감 자료입니다. 상장지수펀드(ETF·ETN)는 뺐습니다.':'이 화면의 숫자는 샘플입니다.';
   if($('#tpLive'))$('#tpLive').innerHTML=lv?`<span class="lvb on">실데이터</span> 마켓노트 서버 · ${esc(LTOP.date)} 수집 · 시장별 거래대금 상위 100개 범위 · 순위 변화는 전 거래일 대비`:'<span class="lvb">샘플</span> 샘플 데이터입니다';
   const tot=L.slice(0,10).reduce((a,x)=>a+x.amt,0);
   $('#tpTitle').textContent=tpSort==='amt'?`거래대금 1위 ${L[0].n} ${L[0].amt.toLocaleString()}억, 상위 10종목 합계 ${tot.toLocaleString()}억`:`상승률 1위 ${L[0].n} ${L[0].ch>=29.9?'상한가':pct(L[0].ch)}`;
@@ -1553,6 +1554,7 @@ function ddEps(s){let pk=0,ep=null;const eps=[];for(let i=0;i<s.length;i++){if(s
 function ddDetail(){const box=$('#ddDetail');if(!ddSel){box.hidden=true;return}box.hidden=false;
   const x=DD.find(y=>y.n===ddSel),sym=SYM[x.n],lvd=liveState==='live'&&sym;
   if(lvd&&!DDL[x.n]){DDL[x.n]='loading';getJ('/api/drawdown?symbol='+sym,40000).then(r=>{const pts=(r.points||[]).filter(q=>q.close>0);if(pts.length<30)throw 0;DDL[x.n]={p:pts.map(q=>q.close),dt:pts.map(q=>ymd2D(q.date)),src:r.source||'',adj:r.adjusted}}).catch(()=>{DDL[x.n]='fail'}).then(()=>{if(ddSel===x.n)ddDetail()})}
+  $('#ddFoot').textContent=liveState==='live'?'목록의 낙폭 수치는 아직 샘플이고, 종목을 눌러 여는 상세 분석은 마켓노트 서버의 실제 일별 종가로 계산합니다.':'이 화면의 숫자는 샘플입니다.';
   if(lvd&&DDL[x.n]==='loading'){$('#ddName').textContent=x.n;$('#ddRange').textContent='마켓노트 서버에서 20년 일별 종가를 받는 중입니다';return}
   const LD_=lvd&&typeof DDL[x.n]==='object'?DDL[x.n]:null,P=LD_?LD_.p:x.ix?IXH[x.ix].p:PX[x.n].p,n=Math.min(LD_?P.length:NT,Math.round(ddY*261)),s=P.slice(-n),dt=(LD_?LD_.dt:TD20).slice(-n);
   let pk=s[0];const dd=s.map(v=>(pk=Math.max(pk,v),v/pk-1));const mdd=Math.min(...dd),ti=dd.indexOf(mdd),eps=ddEps(s),top=eps[0];
