@@ -2019,7 +2019,12 @@ function buildTop(dash){const sn=(dash&&dash.snapshots)||[];if(!sn.length)return
   return{L,date:cur.date,asOf:cur.asOf,prev:pr,snaps}}
 const ymd2D=s=>{const t=String(s).replace(/-/g,'');return new Date(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8))};
 const DATED=/^\/api\/(dashboard|market-details|market-indicators|market-briefing|session-leaders|sector-path|investor-daily|sector-etfs)$/;
-async function getJ(p,ms=20000){if(VD&&DATED.test(p))p+=(p.includes('?')?'&':'?')+'date='+VD;const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(API+p,{signal:c.signal});if(!r.ok)throw new Error(p+' '+r.status);return await r.json()}finally{clearTimeout(t)}}
+async function getJ(p,ms=20000){if(VD&&DATED.test(p))p+=(p.includes('?')?'&':'?')+'date='+VD;const c=new AbortController(),t=setTimeout(()=>c.abort(),ms),key=API+p;try{const r=await fetch(key,{signal:c.signal});if(!r.ok)throw new Error(p+' '+r.status);const j=await r.json();jcPut(key,j);return j}
+  catch(e){const o=await jcGet(key);if(o){STALE=Math.min(STALE||Infinity,o.at);return o.data}throw e}finally{clearTimeout(t)}}
+/* 마지막 정상 응답 보관: 서버가 실패하면 브라우저에 저장된 마지막 값을 보여 준다 */
+let STALE=null;const JC='pulse-api-v1';
+function jcPut(k,j){try{if(self.caches)caches.open(JC).then(c=>c.put(k,new Response(JSON.stringify({at:Date.now(),data:j}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(e){}}
+async function jcGet(k){try{if(!self.caches)return null;const c=await caches.open(JC),r=await c.match(k);return r?await r.json():null}catch(e){return null}}
 function breadthBelow(rec){const m={};if(!rec||!Array.isArray(rec.stocks))return m;const tot={},bel={};
   rec.stocks.forEach(s=>{if(s.market&&s.market!=='KOSPI')return;const b=(s.bars||[]).filter(x=>x&&x.close>0);let sum=0;for(let i=0;i<b.length;i++){sum+=b[i].close;if(i>=20)sum-=b[i-20].close;if(i>=19){const d=b[i].date;tot[d]=(tot[d]||0)+1;if(b[i].close<sum/20)bel[d]=(bel[d]||0)+1}}});
   Object.keys(tot).forEach(d=>{if(tot[d]>=200)m[d]=(bel[d]||0)/tot[d]*100});return m}
@@ -2045,7 +2050,7 @@ function buildLive(put,inv,penR,br){
   const kb={},kix=((br&&br.record&&br.record.indices)||[]).map(q=>q.close).filter(v=>v>0);((br&&br.record&&br.record.stocks)||[]).forEach(st=>{const c=(st.bars||[]).map(q=>q.close).filter(v=>v>0);if(c.length>=6)kb[st.symbol]=c});
   const qixBy={};((inv.markets||{}).KOSDAQ||[]).forEach(r=>{if(r.index>0)qixBy[r.date]=r.index});
   return{kb,kix,qixBy,sl,sig,flows:flowsLive,asOf:P.at(-1).indexAt||put.latestDate,lastDate:P.at(-1).date,kospi:ix.at(-1),kch:ch.at(-1),invAt:inv.updatedAt||null,penInfo:penR&&penR.date?penR:null,breadthDays:Object.keys(BW).length}}
-function liveNote(){const t=liveState==='live'?`<span class="lvb on">실데이터</span> 마켓노트 서버 · ${esc(LIVE.lastDate)} 기준${liveAt?' · '+esc(new Date(liveAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))+' 받음':''}`
+function liveNote(){const t=liveState==='live'&&STALE?`<span class="lvb wait">수집 지연</span> 마켓노트 서버가 응답하지 않아 ${esc(new Date(STALE).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}에 받은 마지막 정상 값을 보여 줍니다 · 1분 뒤 다시 시도합니다`:liveState==='live'?`<span class="lvb on">실데이터</span> 마켓노트 서버 · ${esc(LIVE.lastDate)} 기준${liveAt?' · '+esc(new Date(liveAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))+' 받음':''}`
   :liveState==='loading'?'<span class="lvb">불러오는 중</span> 마켓노트 서버에서 실데이터를 받는 중입니다'
   :LIVE_HOST?'<span class="lvb wait">수집 대기</span> 서버 응답이 없어 값을 표시하지 않습니다. 잠시 뒤 다시 시도합니다'
   :'<span class="lvb">미리보기 샘플</span> 이 화면은 샘플 데이터입니다. codingzoaa.github.io/pulse에서 열면 실데이터로 바뀝니다';
@@ -2057,7 +2062,7 @@ let HEALTH=null,brCache=null,liveBusy=false,liveTimer=null;
 const kstNow=()=>{const d=new Date(Date.now()+9*36e5);return{wd:d.getUTCDay(),m:d.getUTCHours()*60+d.getUTCMinutes(),date:d.toISOString().slice(0,10)}};
 const liveEvery=()=>{const k=kstNow();return k.wd%6&&k.m>=8*60&&k.m<20*60?5:30};
 function liveSchedule(min){clearTimeout(liveTimer);liveTimer=setTimeout(liveLoad,(min??liveEvery())*60000)}
-async function liveLoad(){if(liveBusy)return;liveBusy=true;const first=!LIVE;if(first){liveState='loading';liveNote()}
+async function liveLoad(){if(liveBusy)return;liveBusy=true;STALE=null;const first=!LIVE;if(first){liveState='loading';liveNote()}
   try{const k=kstNow(),needBr=!brCache||brCache.day!==k.date;
     const needSt=!STS||Date.now()-stAt>30*60000;if(!KXH)KXH=await fetch('data/krx-kospi.json').then(r=>r.ok?r.json():null).catch(()=>null);const [put,inv,pen,br,dash,hl,det,mi,brf,se,stt,usq,sesl,mkr,spth]=await Promise.all([getJ('/api/put-kospi-daily'),getJ('/api/investor-daily'),getJ('/api/pension-kospi-daily').catch(()=>null),needBr?getJ('/api/breadth-close',40000).catch(()=>null):Promise.resolve(brCache.v),getJ('/api/dashboard',40000).catch(()=>null),getJ('/api/data-health').catch(()=>null),getJ('/api/market-details',40000).catch(()=>null),getJ('/api/market-indicators').catch(()=>null),getJ('/api/market-briefing',40000).catch(()=>null),getJ('/api/sector-etfs').catch(()=>null),needSt?getJ('/api/stock-stats',40000).catch(()=>null):Promise.resolve(null),getJ('/api/us-quotes').catch(()=>null),getJ('/api/session-leaders').catch(()=>null),getJ('/api/macro-kr').catch(()=>null),getJ('/api/sector-path').catch(()=>null)]);
     if(needBr&&br)brCache={day:k.date,v:br};HEALTH=hl||HEALTH;
@@ -2065,7 +2070,7 @@ async function liveLoad(){if(liveBusy)return;liveBusy=true;const first=!LIVE;if(
     SL=LIVE.sl;if(first){SGWs={};sgSel=null}else{const N=SL.NL;Object.keys(SGWs).forEach(id=>{const w=SGWs[id];if(w.b>=N-2){const len=w.b-w.a;SGWs[id]={a:Math.max(0,N-1-len),b:N-1}}else if(w.b>N-1)SGWs[id]={a:Math.max(0,N-1-(w.b-w.a)),b:N-1}})}
     Object.entries(LIVE.flows).forEach(([k,rows])=>{MK[k].d=rows;MK[k].dl=rows;const a=byId(k==='kospi'?'KOSPI':'KOSDAQ');if(a&&a.id===(k==='kospi'?'KOSPI':'KOSDAQ')&&rows.length>1){a.fix=true;a.live=true;a.src='KRX 일별 종가';a.open=rows.at(-2).ix;a.h=a.h.map(()=>rows.at(-1).ix)}});try{lxApply()}catch(e){console.warn('LX_APPLY',e)}tape();
   }catch(e){if(!LIVE)liveState='fail'}
-  liveBusy=false;liveNote();liveSchedule(liveState==='live'?undefined:LIVE_HOST?1:null);
+  liveBusy=false;liveNote();liveSchedule(liveState==='live'&&!STALE?undefined:LIVE_HOST?1:null);
   if(!LIVE&&!LIVE_HOST)clearTimeout(liveTimer);
   healthBadge();liveNote();
   try{go()}catch(e){console.warn('LX_RENDER',e)}rkRender()}
