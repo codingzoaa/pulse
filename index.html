@@ -223,7 +223,7 @@ button{min-height:40px;padding:0 14px}
   .lcal .lc>span:first-child{grid-row:1/9}.lcal .lc>b{grid-row:1/9}.lcal .lc>span:not(:first-child){grid-column:3}
   .lcal .lc.today{outline:0;background:var(--soft)}
   #rrg{height:360px!important}
-  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
   .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;text-decoration:none;font-size:12px;color:var(--mut)}
   .tabbar a svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .tabbar a[aria-current=page]{color:var(--ink);font-weight:700}
@@ -821,7 +821,6 @@ button{min-height:40px;padding:0 14px}
 
 <footer class="band">
   <div class="wrap sm mut">
-    <p style="display:flex;gap:16px;flex-wrap:wrap"><a href="#us">미장 자세히</a><a href="#reports">리포트</a><a href="#journal">매매일지</a><a href="#research">리서치 노트</a><a href="#status">데이터 상태</a></p>
     <p id="ftNote"><b style="color:var(--ink)">펄스</b> 프로토타입. 이 페이지의 시세, 수급, 이슈, 리포트, 실적, 전략 성과, 일정, 리서치 글은 화면 구성을 보여 주기 위한 샘플이며 투자 권유가 아닙니다.</p>
   </div>
 </footer>
@@ -1436,9 +1435,10 @@ let sgBound=0;
 const NAV=[['시장',[['today','오늘의 시장'],['flows','투자자 수급'],['calendar','통합 일정']]],
  ['섹터',[['sector-cal','강세 섹터 캘린더'],['sector-lead','주도 섹터'],['rotation','섹터 순환매'],['sector-map','종목 섹터맵']]],
  ['종목',[['top','거래대금/상승률 상위'],['leaders','주도주 분석'],['rs','RS 강한 종목'],['watch','관심종목'],['drawdown','종목 낙폭 분석']]],
- ['전략',[['signals','시장 신호'],['strategy','전략 검증']]]];
-const ICON={'시장':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 6-8"/><path d="M3 21h18"/></svg>','섹터':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/></svg>','종목':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>','전략':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>'};
-const EXTRA={fear:'시장',us:'시장',reports:'종목',journal:'전략',research:'전략',status:''};
+ ['전략',[['signals','시장 신호'],['strategy','전략 검증']]],
+ ['기록',[['reports','리포트'],['journal','매매일지'],['research','리서치 노트'],['status','데이터 상태']]]];
+const ICON={'시장':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 6-8"/><path d="M3 21h18"/></svg>','섹터':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/></svg>','종목':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>','전략':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>','기록':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18"/><path d="M9 8h6M9 12h6"/></svg>'};
+const EXTRA={fear:'시장',us:'시장'};
 function navRender(){const grp=(NAV.find(g=>g[1].some(x=>x[0]===route))||[EXTRA[route]||''])[0];
   $('#gnav').innerHTML=NAV.map(([g,items])=>`<a href="#${items[0][0]}"${g===grp?' aria-current="page"':''}>${g}</a>`).join('');
   const sub=(NAV.find(g=>g[0]===grp)||[0,[]])[1];
