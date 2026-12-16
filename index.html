@@ -583,6 +583,7 @@ button{min-height:40px;padding:0 14px}
   <div class="wrap">
     <p class="mut sm">종목 · RS 강한 종목</p>
     <h1 id="rsTitle">RS 강한 종목</h1>
+    <p class="sm" id="rsLive" style="margin:8px 0 0"></p>
     <p class="sm mut">RS는 같은 기간 시장 지수(코스피 종목은 코스피, 코스닥 종목은 코스닥) 대비 초과 수익률(%p)입니다. 점수는 RS5·RS20·RS60 백분위를 30·40·30으로 섞은 0~100점이고, 변화는 어제 점수 순위 대비입니다.</p>
     <div class="tabs sm2" id="rsMk"><button data-v="all">전체</button><button data-v="코스피">코스피</button><button data-v="코스닥">코스닥</button></div>
     <div class="scroll"><table class="num" id="rsTable"></table></div>
@@ -1540,14 +1541,21 @@ function secLead(){const L=secRank(),n=+slPer,mx=Math.max(...L.map(x=>Math.abs(x
 
 /* ---------- RS 강한 종목 ---------- */
 let rsMk='all',rsMin=100,rsKey='sc',rsDir=-1;
-function rsCalc(off){const L=U.filter(x=>x.amt>=rsMin).map(x=>{const P=PX[x.n].p,I=ixOf(x).p,f=n=>rN(P,n,off)-rN(I,n,off);return{...x,rs5:f(5),rs20:f(20),rs60:f(60)}});
+function rsLive(off){const S=LTOP.snaps,N=S.length,ret=(c,n)=>c&&c.length>off+n&&c[c.length-1-off-n]>0?(c[c.length-1-off]/c[c.length-1-off-n]-1)*100:null;
+  const sp=(sym,i)=>i>=0&&S[i].by[sym]?S[i].by[sym].price:null,qx=i=>i>=0?LIVE.qixBy[S[i].date]:null,rq=(sym,n)=>{const a=sp(sym,N-1-off),b=sp(sym,N-1-off-n),ia=qx(N-1-off),ib=qx(N-1-off-n);return a&&b&&ia&&ib?((a/b-1)-(ia/ib-1))*100:null};
+  const cur=off?Object.values(S[N-1-off]?.by||{}):LTOP.L;
+  const L=cur.filter(x=>x.amt>=rsMin).map(x=>{let rs5,rs20,rs60;if(x.mk==='코스피'){const c=LIVE.kb[x.sym],I=LIVE.kix,f=n=>{const a=ret(c,n),b=ret(I,n);return a==null||b==null?null:a-b};rs5=f(5);rs20=f(20);rs60=f(60)}else{rs5=rq(x.sym,5);rs20=rq(x.sym,Math.min(20,N-1-off));rs60=null}return{...x,rs5,rs20,rs60}}).filter(x=>x.rs5!=null&&x.rs20!=null);
+  const pr=k=>{const s_=L.map(x=>x[k]).filter(v=>v!=null).sort((a,b)=>a-b);return v=>v==null?null:s_.filter(y=>y<=v).length/s_.length*100};
+  const p5=pr('rs5'),p20=pr('rs20'),p60=pr('rs60');L.forEach(x=>{let a=0,w=0;[[p5(x.rs5),.3],[p20(x.rs20),.4],[p60(x.rs60),.3]].forEach(([v,k])=>{if(v!=null){a+=v*k;w+=k}});x.sc=w?a/w:0});return L.sort((a,b)=>b.sc-a.sc)}
+function rsCalc(off){if(liveState==='live'&&LTOP&&LIVE&&LIVE.kix.length>60)return rsLive(off);const L=U.filter(x=>x.amt>=rsMin).map(x=>{const P=PX[x.n].p,I=ixOf(x).p,f=n=>rN(P,n,off)-rN(I,n,off);return{...x,rs5:f(5),rs20:f(20),rs60:f(60)}});
   const pr=k=>{const s=L.map(x=>x[k]).sort((a,b)=>a-b);return v=>s.filter(y=>y<=v).length/s.length*100};
   const p5=pr('rs5'),p20=pr('rs20'),p60=pr('rs60');L.forEach(x=>x.sc=.3*p5(x.rs5)+.4*p20(x.rs20)+.3*p60(x.rs60));return L.sort((a,b)=>b.sc-a.sc)}
 function rsView(){const T=rsCalc(0),Y=rsCalc(1),yr={};Y.forEach((x,i)=>yr[x.n]=i+1);
   $$('#rsMk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===rsMk));
-  const L=T.map((x,i)=>({...x,rk:i+1})).filter(x=>rsMk==='all'||x.mk===rsMk).sort((p,q)=>(p[rsKey]-q[rsKey])*rsDir);const sk=(k,t)=>`<th class="r sk${rsKey===k?' on':''}" data-k="${k}" aria-sort="${rsKey===k?(rsDir<0?'descending':'ascending'):'none'}">${t} ${rsKey===k?(rsDir<0?'▼':'▲'):'<span class="mut">⇅</span>'}</th>`;
+  const L=T.map((x,i)=>({...x,rk:i+1})).filter(x=>rsMk==='all'||x.mk===rsMk).sort((p,q)=>((p[rsKey]??-1e9)-(q[rsKey]??-1e9))*rsDir);const sk=(k,t)=>`<th class="r sk${rsKey===k?' on':''}" data-k="${k}" aria-sort="${rsKey===k?(rsDir<0?'descending':'ascending'):'none'}">${t} ${rsKey===k?(rsDir<0?'▼':'▲'):'<span class="mut">⇅</span>'}</th>`;
   const top=L.slice(0,3).map(x=>x.n).join(', ');$('#rsTitle').textContent=`시장보다 강한 종목: ${top}`;
-  const c=v=>`<td class="r ${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(2)}</td>`;
+  const c=v=>v==null?'<td class="r mut">—</td>':`<td class="r ${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(2)}</td>`;
+  if($('#rsLive'))$('#rsLive').innerHTML=liveState==='live'&&LTOP&&LIVE&&LIVE.kix.length>60?'<span class="lvb on">실데이터</span> 코스피 종목은 서버 일봉(약 65거래일, 무수정 종가)으로 RS5·20·60을, 코스닥 종목은 최근 20거래일 거래대금 상위 기록으로 RS5·RS20만 계산합니다. 빈 값은 점수에서 빼고 비중을 나눕니다.':'<span class="lvb">샘플</span> 샘플 데이터입니다';
   $('#rsTable').innerHTML=`<thead><tr><th>#</th><th>종목</th><th class="r">등락률</th><th class="r hm">대금(억)</th><th class="hm">섹터</th>${sk('rs5','RS5')}${sk('rs20','RS20')}${sk('rs60','RS60')}${sk('sc','점수')}<th class="r hm">변화</th></tr></thead><tbody>${L.map(x=>{const p=yr[x.n],d=p?p-x.rk:null;return`<tr><td class="mut">${x.rk}</td><td style="white-space:normal"><b>${esc(x.n)}</b> <span class="sm mut">${x.mk==='코스닥'?'Q':'K'}</span></td><td class="r ${x.ch>=0?'up':'dn'}">${pct(x.ch)}</td><td class="r hm">${x.amt.toLocaleString()}</td><td class="hm">${esc(x.t)}</td>${c(x.rs5)}${c(x.rs20)}${c(x.rs60)}<td class="r"><b>${x.sc.toFixed(1)}</b><span class="scb"><i style="width:${x.sc}%"></i></span></td><td class="r hm">${d==null?'<span class="up">신규</span>':d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'<span class="mut">–</span>'}</td></tr>`}).join('')}</tbody>`}
 $('#rsTable').addEventListener('click',e=>{const h=e.target.closest('th[data-k]');if(!h)return;const k=h.dataset.k;if(rsKey===k)rsDir=-rsDir;else{rsKey=k;rsDir=-1}rsView()});
 $('#rsMk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rsMk=b.dataset.v;rsView()});
@@ -2014,7 +2022,9 @@ function buildLive(put,inv,penR,br){
     lastBelow:last(below),lastPen:pen[NL-1],lastCorr:last(corr),corr21:(()=>{const c=cut(corr);return c.length>21?c.at(-21):null})()};
   const flowsLive={};['KOSPI','KOSDAQ'].forEach((k,j)=>{const rows=((inv.markets||{})[k]||[]).filter(r=>r.index>0);if(rows.length<5)return;
     flowsLive[j?'kosdaq':'kospi']=rows.map((r,i)=>({dt:ymd2D(r.date),ix:r.index,ch:i?r.index/rows[i-1].index-1:0,p:r.individual,f:r.foreign,i:r.institution}))});
-  return{sl,sig,flows:flowsLive,asOf:P.at(-1).indexAt||put.latestDate,lastDate:P.at(-1).date,kospi:ix.at(-1),kch:ch.at(-1),invAt:inv.updatedAt||null,penInfo:penR&&penR.date?penR:null,breadthDays:Object.keys(BW).length}}
+  const kb={},kix=((br&&br.record&&br.record.indices)||[]).map(q=>q.close).filter(v=>v>0);((br&&br.record&&br.record.stocks)||[]).forEach(st=>{const c=(st.bars||[]).map(q=>q.close).filter(v=>v>0);if(c.length>=6)kb[st.symbol]=c});
+  const qixBy={};((inv.markets||{}).KOSDAQ||[]).forEach(r=>{if(r.index>0)qixBy[r.date]=r.index});
+  return{kb,kix,qixBy,sl,sig,flows:flowsLive,asOf:P.at(-1).indexAt||put.latestDate,lastDate:P.at(-1).date,kospi:ix.at(-1),kch:ch.at(-1),invAt:inv.updatedAt||null,penInfo:penR&&penR.date?penR:null,breadthDays:Object.keys(BW).length}}
 function liveNote(){const t=liveState==='live'?`<span class="lvb on">실데이터</span> 마켓노트 서버 · ${esc(LIVE.lastDate)} 기준${liveAt?' · '+esc(new Date(liveAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))+' 받음':''}`
   :liveState==='loading'?'<span class="lvb">불러오는 중</span> 마켓노트 서버에서 실데이터를 받는 중입니다'
   :LIVE_HOST?'<span class="lvb wait">수집 대기</span> 서버 응답이 없어 값을 표시하지 않습니다. 잠시 뒤 다시 시도합니다'
@@ -2026,7 +2036,7 @@ async function liveLoad(){liveState='loading';liveNote();
     SL=LIVE.sl;SGWs={};sgSel=null;
     Object.entries(LIVE.flows).forEach(([k,rows])=>{MK[k].d=rows;MK[k].dl=rows;const a=byId(k==='kospi'?'KOSPI':'KOSDAQ');if(a&&a.id===(k==='kospi'?'KOSPI':'KOSDAQ')&&rows.length>1){a.fix=true;a.open=rows.at(-2).ix;a.h=a.h.map(()=>rows.at(-1).ix)}});tape();
   }catch(e){liveState='fail';if(LIVE_HOST)setTimeout(liveLoad,5*60000)}
-  liveNote();if(route==='signals')signals();if(route==='flows')flows();if(route==='top')topList();if(route==='drawdown')ddDetail();if(route==='sector-lead')secLead();rkRender()}
+  liveNote();if(route==='signals')signals();if(route==='flows')flows();if(route==='top')topList();if(route==='drawdown')ddDetail();if(route==='sector-lead')secLead();if(route==='rs')rsView();rkRender()}
 
 addEventListener('hashchange',()=>{go();scrollTo(0,0)});
 resetForm();tape();cal();go();rkRender();liveLoad();
