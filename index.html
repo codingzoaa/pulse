@@ -1975,8 +1975,9 @@ $('#modePanel').addEventListener('click',e=>{const tr=e.target.closest('[data-sp
 /* ---------- 순위 띠: 거래대금·상승률 TOP10 ---------- */
 let rkCat='amt',rkI=0,rkOpen=false;
 function rkData(){const m=modeSel==='auto'?autoMode():modeSel,s=sessionPts();
-  if(m==='kpre'&&liveState==='live'&&PRE.length)return{src:PRE,sub:`NXT 프리마켓 · 전일 종가 대비 · ${esc(LXSL.pre||'')} 실데이터`,chN:'상승률'};
-  if(m==='after'&&liveState==='live'&&AFT.length)return{src:AFT,sub:`NXT 애프터마켓 · ${esc(LXSL.after||'')} 실데이터`,chN:'등락률'};
+  if(m==='kpre'&&liveState==='live'&&PRE.length)return{src:PRE,sub:`프리장 · NXT 기준 · 전일 종가 대비 · ${esc(LXSL.pre||'')} 실데이터`,chN:'상승률'};
+  if(m==='after'&&liveState==='live'&&AFT.length)return{src:AFT,sub:`애프터장 · 거래대금 KRX+NXT 당일 누적 · 등락은 오늘 KRX 종가 대비 · ${esc(LXSL.after||'')} 실데이터`,chN:'상승률'};
+  if(liveState==='live'&&REG.length&&!['kpre','after','pre','uspre','uslive'].includes(m))return{src:REG.filter(x=>x.amt>=100),sub:`정규장 · KRX+NXT 통합 · 종목만 · ${esc(LXSL.regular||'')} 실데이터`,chN:'상승률'};
   if(liveState==='live'&&LTOP&&(m==='kpre'||m==='after'||m==='live'||m==='close'||m==='kclose'||!['pre','uspre','uslive'].includes(m)))return{src:LTOP.L.filter(x=>x.amt>=100),sub:`코스피+코스닥 · 종목만 · ${esc(LTOP.date)} ${hm(new Date(LTOP.asOf))} 수집 · 정규장 실데이터`,chN:'상승률'};
   if(m==='kpre')return{src:PRE,sub:'NXT 프리마켓 · 전일 종가 대비',chN:'상승률'};
   if(m==='after')return{src:AFT,sub:'NXT 애프터마켓 · 정규장 종가 대비',chN:'등락률'};
@@ -2067,7 +2068,7 @@ async function liveLoad(){if(liveBusy)return;liveBusy=true;const first=!LIVE;if(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&LIVE&&Date.now()-liveAt>liveEvery()*60000)liveLoad()});
 
 /* ---------- 실데이터 확장: 시세·장중 수급·뉴스·일정·해외·섹터·공탐지수 ---------- */
-var KXH=null,LXI=0,LXB=null,LXD=null,LXM=null,LXBR=null,LXSE=null,STS=null,STSby=null,stAt=0,LXQ=null,LXS=null,LXSL={},FGN=4,FGMISS='신용잔고·채권',LXK=null,LXP=null;
+var KXH=null,REG=[],LXI=0,LXB=null,LXD=null,LXM=null,LXBR=null,LXSE=null,STS=null,STSby=null,stAt=0,LXQ=null,LXS=null,LXSL={},FGN=4,FGMISS='신용잔고·채권',LXK=null,LXP=null;
 const has=id=>A.some(a=>a.id===id);
 const LX_US={SPX:'sp500',IXIC:'nasdaq',DJI:'dow',SOX:'sox',USDKRW:'usdKrw',US10Y:'us10y',WTI:'wti'};
 const LX_NEW=[['NQF','나스닥100 선물','us','nasdaqFutures','pt',2],['GOLD','금','m','gold','USD',1],['BTC','비트코인','m','bitcoin','USD',0],['N225','닛케이225','m','nikkei','pt',2],['HSI','항셍','m','hangseng','pt',2],['SSEC','상해종합','m','shanghai','pt',2],['TWII','대만 가권','m','taiwan','pt',2]];
@@ -2108,9 +2109,10 @@ function lxLists(){
   if(LXM){MOV.length=0;USSEC.length=0;((LXQ&&LXQ.rows)||[]).filter(r=>r.group==='sector'&&Number.isFinite(r.changePct)).sort((a,b)=>b.changePct-a.changePct).forEach(r=>USSEC.push({n:r.name,t:r.id,c:r.changePct}));
    ['NVDA','AAPL','MSFT','GOOGL','AMZN','META','TSLA'].filter(has).map(byId).filter(a=>Math.abs(chg(a))>=3).forEach(a=>MOV.push({n:a.n,tk:a.id,ch:chg(a),px:a.h.at(-1),cap:'',ss:'정규',why:'빅테크 ±3% 이상'}));USX.length=0;[['NQF','나스닥100 선물'],['US10Y','미 10년물'],['USDKRW','달러/원'],['WTI','WTI'],['GOLD','금'],['BTC','비트코인']].forEach(([id,n])=>{if(has(id))USX.push({n,a:byId(id)})})}}
 function lxNXT(){const S=LXS&&LXS.sessions;LXSL={};const thm={};if(LTOP)LTOP.L.forEach(x=>thm[x.sym]=x.t);
-  const conv=(rows,reg)=>(rows||[]).filter(t=>t&&t.name&&Number.isFinite(t.changePct)&&t.turnoverKRW>0).map(t=>({n:t.name,sym:t.symbol,t:thm[t.symbol]||'기타',ch:t.changePct,amt:Math.max(1,Math.round(t.turnoverKRW/1e8)),mk:t.market==='KOSDAQ'?'코스닥':'코스피',...(reg?{reg:(reg[t.symbol]??null)}:{})}));
+  const conv=(rows,reg,aft)=>(rows||[]).filter(t=>t&&t.name&&Number.isFinite(aft?t.afterChangePct:t.changePct)&&t.turnoverKRW>0).map(t=>({n:t.name,sym:t.symbol,t:thm[t.symbol]||(t.themes&&t.themes[0])||'기타',ch:aft?t.afterChangePct:t.changePct,amt:Math.max(1,Math.round(t.turnoverKRW/1e8)),mk:t.market==='KOSDAQ'?'코스닥':'코스피',...(reg?{reg:(reg[t.symbol]??null)}:{})}));
   const today=S&&S.regular&&S.regular.date;if(S&&S.pre&&S.pre.date===kstNow().date){PRE.length=0;conv(S.pre.stocks).forEach(x=>PRE.push(x));LXSL.pre=hm(new Date(S.pre.asOf))+' 기준'}
-  if(S&&S.after&&S.after.date===kstNow().date){const reg={};if(LTOP)LTOP.L.forEach(x=>reg[x.sym]=x.ch);AFT.length=0;conv(S.after.stocks,reg).forEach(x=>AFT.push(x));LXSL.after=hm(new Date(S.after.asOf))+' 기준'}}
+  if(S&&S.after&&S.after.date===kstNow().date){const reg={};if(LTOP)LTOP.L.forEach(x=>reg[x.sym]=x.ch);(S.after.stocks||[]).forEach(t=>{if(Number.isFinite(t.changePct)&&Number.isFinite(t.afterChangePct))reg[t.symbol]=Math.round(((1+t.changePct/100)/(1+t.afterChangePct/100)-1)*10000)/100});AFT.length=0;conv(S.after.stocks,reg,true).forEach(x=>AFT.push(x));LXSL.after=hm(new Date(S.after.asOf))+' 기준'}
+  REG.length=0;if(S&&S.regular&&S.regular.date===kstNow().date){conv(S.regular.stocks).forEach(x=>REG.push(x));LXSL.regular=hm(new Date(S.regular.asOf))+' 기준'}}
 function lxStats(){if(!STS||!LTOP)return;const by=STSby,ix=STS.index||{};
   DD.length=0;[['코스피','kospi','KOSPI'],['코스닥','kosdaq','KOSDAQ']].forEach(([n,k,K])=>{const q=ix[K];if(q)DD.push({n,t:'지수',mk:'지수',ix:k,h52:q.dd,h20:q.dd20,reb:q.reb,mdd:q.mdd,fr:false,path:q.p})});
   [...LTOP.L].sort((a,b)=>b.amt-a.amt).slice(0,150).forEach(x=>{const q=by[x.sym];if(q&&[q.dd,q.dd20,q.reb,q.mdd].every(Number.isFinite)&&q.p&&q.p.length>2)DD.push({n:x.n,t:x.t,mk:x.mk,sym:x.sym,h52:q.dd,h20:q.dd20,reb:q.reb,mdd:q.mdd,fr:(q.r5||0)>=3,path:q.p})});
