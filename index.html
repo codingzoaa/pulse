@@ -95,6 +95,10 @@ form.j .w{grid-column:1/-1}
 footer{border-top:3px solid var(--ink)}
 nav.sub{max-width:1240px;margin:0 auto;padding:0 max(calc(5*var(--vw)),16px);display:flex;gap:2px;border-top:1px solid var(--line)}
 nav.sub a{padding:10px 12px;font-size:15px;font-weight:400}nav.sub a[aria-current=page]{font-weight:700}
+.smbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.smbar input{flex:1 1 180px;min-width:0;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;border-radius:8px}
+#smEdit[aria-pressed="true"]{background:var(--ink);color:var(--bg)}#smap.edit .smt>div{cursor:pointer;outline:1px dashed color-mix(in srgb,var(--ink) 40%,transparent);outline-offset:-3px}
+.smmore{margin-top:6px}.smed .xpc{max-width:460px;display:flex;flex-direction:column;gap:8px}.smed select,.smed input{padding:9px 10px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.smbtn{display:flex;gap:8px}.smbtn button:first-child{background:var(--ink);color:var(--bg)}
+details.secf{margin-top:22px}details.secf>summary h2{margin:0}
 .smg{margin-top:18px}.smh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-top:3px solid var(--ink);padding:6px 0}
 .smt{display:flex;flex-wrap:wrap;gap:3px}.smt>div{min-height:64px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;font-size:14px}
 .rk{display:inline-block;min-width:30px;text-align:center;padding:2px 6px}
@@ -530,10 +534,6 @@ button{min-height:40px;padding:0 14px}
     <p class="sm mut">종합은 등락률과 거래대금의 백분위를 반씩 섞은 점수입니다. 오른쪽 막대는 섹터 안에서 오른 종목의 비율입니다.</p>
     <div id="slBody"></div><div id="slDet"></div>
     <div hidden><div id="secs"></div></div>
-    <h2 style="margin-top:26px">섹터 상대강도</h2>
-    <p class="sm mut" id="rsMeta"></p>
-    <div class="tabs" id="rsTabs" role="group" aria-label="기간"><button aria-pressed="false" data-v="1">1일</button><button aria-pressed="false" data-v="5">1주</button><button aria-pressed="true" data-v="20">1개월</button></div>
-    <div id="rsList"></div>
     <h2 style="margin-top:26px">오늘의 특징 테마</h2>
     <div class="sec" id="themes" style="margin-top:14px"></div>
     <p class="sm mut" data-live="마켓노트 서버 실데이터입니다." style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
@@ -548,8 +548,14 @@ button{min-height:40px;padding:0 14px}
     <button type="button" class="xpb" id="rrgBig">⤢ 크게 보기</button>
     <svg id="rrg" role="img" aria-label="섹터 상대강도와 모멘텀 사분면" style="width:100%;height:clamp(340px,calc(48*var(--vw)),520px);display:block;margin-top:16px"></svg>
     <p class="sm mut" id="roNote">가로축은 최근 20거래일 코스피200 대비 상대강도, 세로축은 그 상대강도가 지난 5거래일 동안 얼마나 바뀌었는지입니다. 꼬리는 15거래일 전부터 5거래일 간격의 이동 경로입니다. 보통 개선 → 주도 → 약화 → 소외 순서로 시계 방향으로 돕니다.</p>
-    <h2 style="margin-top:24px">상대강도 순위 변화</h2>
+    <details class="fold secf" open><summary><h2>섹터 상대강도</h2></summary>
+    <p class="sm mut" id="rsMeta"></p>
+    <div class="tabs" id="rsTabs" role="group" aria-label="기간"><button aria-pressed="false" data-v="1">1일</button><button aria-pressed="false" data-v="5">1주</button><button aria-pressed="true" data-v="20">1개월</button></div>
+    <div id="rsList"></div>
+    </details>
+    <details class="fold secf" open><summary><h2>상대강도 순위 변화</h2></summary>
     <div class="scroll"><table class="num" id="roGrid" data-xp="1" style="margin-top:10px"></table></div>
+    </details>
     <p class="sm mut" id="roSrc" style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
   </div>
 </section>
@@ -558,8 +564,10 @@ button{min-height:40px;padding:0 14px}
   <div class="wrap">
     <p class="mut sm">섹터 · 종목 섹터맵</p>
     <h1 id="smTitle">종목 섹터맵</h1>
-    <p class="sm mut">칸의 크기는 거래대금, 색은 등락률입니다. 진할수록 많이 움직였습니다.</p>
-    <div class="tabs" id="smTabs" role="group" aria-label="시장"><button aria-pressed="true" data-v="all">전체</button><button aria-pressed="false" data-v="코스피">코스피</button><button aria-pressed="false" data-v="코스닥">코스닥</button></div>
+    <p class="sm mut">색은 등락률입니다. 진할수록 많이 움직였습니다. 3종목 이상 섹터끼리 비교합니다.</p>
+    <div class="smbar"><div class="tabs sm2" id="smScope" role="group" aria-label="범위"><button data-v="top">거래대금 상위</button><button data-v="all">전 종목</button></div><div class="tabs sm2" id="smTabs" role="group" aria-label="시장"><button aria-pressed="true" data-v="all">전체</button><button aria-pressed="false" data-v="코스피">코스피</button><button aria-pressed="false" data-v="코스닥">코스닥</button></div></div>
+    <div class="smbar"><input id="smQ" type="search" placeholder="종목 이름 찾기" aria-label="종목 이름 찾기"><button type="button" class="xpb" id="smEdit" aria-pressed="false">✎ 섹터 수정</button></div>
+    <p class="sm mut" id="smInfo"></p>
     <div id="smap"></div>
     <p class="sm mut" data-live="마켓노트 서버의 거래대금 상위 종목 자료입니다. ETF·ETN은 뺐습니다." style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
   </div>
@@ -1493,17 +1501,38 @@ function topList(){
 }
 [['#tpSort',v=>tpSort=v],['#tpMk',v=>tpMk=v]].forEach(([s,f])=>$(s).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset.v);topList()}));
 
-let smMk='all';
-function secMap(){
-  $$('#smTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===smMk));
-  const L=U.filter(x=>smMk==='all'||x.mk===smMk),g={};L.forEach(x=>(g[x.t]??=[]).push(x));
-  const G=Object.entries(g).map(([t,st])=>({t,st:st.sort((a,b)=>b.amt-a.amt),amt:st.reduce((a,x)=>a+x.amt,0),ch:st.reduce((a,x)=>a+x.ch*x.amt,0)/st.reduce((a,x)=>a+x.amt,0)})).sort((a,b)=>b.amt-a.amt);
-  const best=[...G].sort((a,b)=>b.ch-a.ch)[0],worst=[...G].sort((a,b)=>a.ch-b.ch)[0];
+let smMk='all',smScope=store.get('pulse.sm.scope','all'),smQ='',smEditOn=false,smExp=new Set(),SMAP=null,SMAPst=0;
+const SOVR=store.get('pulse.sec.ovr',{});
+const NV2P={'반도체와반도체장비':'반도체','제약':'바이오','생물공학':'바이오','건강관리장비와용품':'바이오','생명과학도구및서비스':'바이오','건강관리업체및서비스':'바이오','건강관리기술':'바이오','자동차부품':'자동차','자동차':'자동차','화학':'소재','철강':'소재','비철금속':'소재','포장재':'소재','종이와목재':'소재','IT서비스':'IT서비스','소프트웨어':'IT서비스','컴퓨터와주변기기':'IT서비스','기계':'기계','전자장비와기기':'전자부품','디스플레이장비및부품':'전자부품','전자제품':'전자부품','디스플레이패널':'전자부품','핸드셋':'전자부품','사무용전자제품':'전자부품','식품':'음식료','음료':'음식료','담배':'음식료','식품과기본식료품소매':'음식료','창업투자':'금융·증권','증권':'금융·증권','은행':'금융·증권','손해보험':'금융·증권','생명보험':'금융·증권','기타금융':'금융·증권','카드':'금융·증권','섬유,의류,신발,호화품':'소비재','가정용기기와용품':'소비재','가정용품':'소비재','가구':'소비재','레저용장비와제품':'소비재','문구류':'소비재','교육서비스':'소비재','호텔,레스토랑,레저':'소비재','다각화된소비자서비스':'소비재','건설':'건설·EPC','건축자재':'건설·EPC','건축제품':'건설·EPC','전기제품':'전력기기','전기장비':'전력기기','화장품':'화장품','방송과엔터테인먼트':'엔터·콘텐츠','게임엔터테인먼트':'엔터·콘텐츠','광고':'엔터·콘텐츠','출판':'엔터·콘텐츠','통신장비':'통신','무선통신서비스':'통신','다각화된통신서비스':'통신','우주항공과국방':'방산','에너지장비및서비스':'에너지','석유와가스':'에너지','조선':'조선','해운사':'운송','항공화물운송과물류':'운송','항공사':'운송','운송인프라':'운송','도로와철도운송':'운송','부동산':'부동산','복합기업':'지주사','양방향미디어와서비스':'인터넷','인터넷과카탈로그소매':'인터넷','백화점과일반상점':'유통','판매업체':'유통','무역회사와판매업체':'유통','전문소매':'유통','가스유틸리티':'유틸리티','전기유틸리티':'유틸리티','복합유틸리티':'유틸리티'};
+async function smapLoad(){if(SMAP||SMAPst)return;SMAPst=1;try{const r=await fetch('data/stock-sectors.json',{cache:'no-cache'});if(r.ok){SMAP=(await r.json()).map||{};if(route==='sector-map')secMap()}}catch{}SMAPst=SMAP?2:0}
+const secOf=(sym,name,nv,cur)=>SOVR[sym]||SOVR['n:'+name]||(SMAP&&sym&&SMAP[sym]&&SMAP[sym][1])||cur||NV2P[nv]||'기타';
+function smAll(){const H=LXD&&LXD.details&&LXD.details.heatmap&&LXD.details.heatmap.stocks;if(!Array.isArray(H))return null;const T={};U.forEach(x=>{if(x.s)T[x.s]=x});
+  return H.filter(x=>x&&x.name&&/^\d{6}$/.test(x.symbol)&&!/^(KODEX|TIGER|ACE|RISE|PLUS|SOL|HANARO|KOSEF|ARIRANG|KBSTAR|TIMEFOLIO)\b/.test(x.name)).map(x=>({n:x.name,s:x.symbol,mk:x.market==='KOSDAQ'?'코스닥':'코스피',ch:Number.isFinite(x.changePct)?x.changePct:0,cap:x.marketCap>0?x.marketCap/1e8:0,amt:T[x.symbol]?T[x.symbol].amt:0,nv:x.sector||'',t:secOf(x.symbol,x.name,x.sector,T[x.symbol]&&PSEC().has(T[x.symbol].t)?T[x.symbol].t:null)}))}
+let PSECc=null;const PSEC=()=>PSECc&&PSECc.k===!!SMAP?PSECc.s:(PSECc={k:!!SMAP,s:new Set([...Object.values(NV2P),...(SMAP?Object.values(SMAP).map(x=>x[1]):[])])}).s;
+function secMap(){smapLoad();
+  $$('#smTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===smMk));$$('#smScope button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===smScope));$('#smEdit').setAttribute('aria-pressed',smEditOn);$('#smap').classList.toggle('edit',smEditOn);
+  const all=smScope==='all'?smAll():null,src=all||U.map(x=>({...x,t:secOf(x.s,x.n,'',x.t)})),key=all?'cap':'amt';
+  const L=src.filter(x=>(smMk==='all'||x.mk===smMk)&&(!smQ||x.n.toLowerCase().includes(smQ))),g={};L.forEach(x=>(g[x.t]??=[]).push(x));
+  const nO=Object.keys(SOVR).length;
+  $('#smInfo').innerHTML=`${all?`전 종목 ${src.length.toLocaleString()}개 · 칸 크기는 시가총액`:`거래대금 상위 ${src.length}개 · 칸 크기는 거래대금`}${smScope==='all'&&!all?' · 전 종목 자료를 불러오는 중':''}${nO?` · 내가 수정한 분류 ${nO}개 <button type="button" class="xpb" id="smReset">모두 되돌리기</button>`:''}${smEditOn?' · <b>수정 모드</b>: 종목 칸을 누르면 섹터를 바꿀 수 있습니다':''}`;
+  if(!L.length){$('#smTitle').textContent='종목 섹터맵';$('#smap').innerHTML=`<p class="mut">${smQ?'찾는 종목이 없습니다.':'데이터 없음'}</p>`;return}
+  const G=Object.entries(g).map(([t,st])=>{const w=st.reduce((a,x)=>a+(x[key]||0),0)||st.length;return{t,st:st.sort((a,b)=>(b[key]||0)-(a[key]||0)),w,amt:st.reduce((a,x)=>a+(x.amt||0),0),ch:st.reduce((a,x)=>a+x.ch*((x[key]||0)||1),0)/w}}).sort((a,b)=>b.w-a.w);
+  const GG=G.filter(x=>x.st.length>=3).length>=2?G.filter(x=>x.st.length>=3):G,best=[...GG].sort((a,b)=>b.ch-a.ch)[0],worst=[...GG].sort((a,b)=>a.ch-b.ch)[0];
   $('#smTitle').textContent=`${best.t} ${pct(best.ch,1)}로 가장 강하고, ${worst.t} ${pct(worst.ch,1)}로 가장 약합니다`;
-  const mx=Math.max(...L.map(x=>x.amt)),ph=Math.min(innerWidth,480)<760;
-  $('#smap').innerHTML=G.map(s=>`<div class="smg"><div class="smh"><b>${esc(s.t)}</b><span class="sm ${s.ch>=0?'up':'dn'}">${pct(s.ch,1)} · ${s.amt.toLocaleString()}억</span></div><div class="smt">${s.st.map(x=>{const a=Math.min(Math.abs(x.ch)/10,1),w=Math.round(ph?(48+Math.sqrt(x.amt/mx)*110):(70+Math.sqrt(x.amt/mx)*170));return`<div style="flex:${w} 1 ${w}px;background:color-mix(in srgb,${x.ch>=0?'var(--up)':'var(--dn)'} ${Math.round(18+a*70)}%,var(--bg));color:${a>.45?'#fff':'var(--ink)'}"><b>${esc(x.n)}</b><span>${x.ch>=29.9?'상한가':pct(x.ch,1)}</span></div>`}).join('')}</div></div>`).join('');
+  const mx=Math.max(...L.map(x=>x[key]||0),1),ph=Math.min(innerWidth,480)<760,lim=smQ?200:all?15:999;
+  $('#smap').innerHTML=G.map(s=>{const open=smExp.has(s.t),show=open?s.st:s.st.slice(0,lim);return`<div class="smg"><div class="smh"><b>${esc(s.t)} <span class="sm mut">${s.st.length}</span></b><span class="sm ${s.ch>=0?'up':'dn'}">${pct(s.ch,1)}${all?` · 시총 ${(s.w/1e4).toFixed(1)}조`:` · ${s.amt.toLocaleString()}억`}</span></div><div class="smt">${show.map(x=>{const a=Math.min(Math.abs(x.ch)/10,1),w=Math.round(ph?(48+Math.sqrt((x[key]||0)/mx)*110):(70+Math.sqrt((x[key]||0)/mx)*170)),ed=SOVR[x.s]||SOVR['n:'+x.n];return`<div data-s="${esc(x.s||'')}" data-n="${esc(x.n)}" data-t="${esc(x.t)}" style="flex:${w} 1 ${w}px;background:color-mix(in srgb,${x.ch>=0?'var(--up)':'var(--dn)'} ${Math.round(18+a*70)}%,var(--bg));color:${a>.45?'#fff':'var(--ink)'}"><b>${esc(x.n)}${ed?' ✎':''}</b><span>${x.ch>=29.9?'상한가':pct(x.ch,1)}</span></div>`}).join('')}</div>${s.st.length>lim?`<button type="button" class="xpb smmore" data-t="${esc(s.t)}">${open?'접기':`+${s.st.length-lim}개 더 보기`}</button>`:''}</div>`}).join('');
 }
+function smEditor(tile){const sym=tile.dataset.s,name=tile.dataset.n,cur=tile.dataset.t,secs=[...new Set([...Object.values(NV2P),...(SMAP?Object.values(SMAP).map(x=>x[1]):[]),...U.map(x=>x.t),...Object.values(SOVR)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ko'));
+  const v=document.createElement('div');v.className='xpv smed';v.setAttribute('role','dialog');v.innerHTML=`<header><b>${esc(name)} 섹터 수정</b><button type="button" data-x>닫기 ✕</button></header><div class="xpc"><p class="sm mut">지금 섹터: <b>${esc(cur)}</b>${sym?` · ${esc(sym)}`:''}</p><label class="sm" for="smSel">목록에서 고르기</label><select id="smSel">${secs.map(t=>`<option${t===cur?' selected':''}>${esc(t)}</option>`).join('')}</select><label class="sm" for="smNew">또는 새 섹터 이름</label><input id="smNew" maxlength="20" placeholder="예: 유리기판"><div class="smbtn"><button type="button" data-save>저장</button>${SOVR[sym]||SOVR['n:'+name]?'<button type="button" data-undo>원래 분류로</button>':''}</div><p class="sm mut">수정한 분류는 이 브라우저에만 저장됩니다. 주도 섹터·섹터맵 계산에 바로 반영됩니다.</p></div>`;
+  const close=()=>xpClose(v),k=sym||('n:'+name);
+  v.addEventListener('click',e=>{if(e.target.closest('[data-x]'))close();else if(e.target.closest('[data-save]')){const t=(v.querySelector('#smNew').value.trim()||v.querySelector('#smSel').value).slice(0,20);if(t){SOVR[k]=t;store.set('pulse.sec.ovr',SOVR)}close();secMap()}else if(e.target.closest('[data-undo]')){delete SOVR[sym];delete SOVR['n:'+name];store.set('pulse.sec.ovr',SOVR);close();secMap()}});
+  document.body.appendChild(v);v.querySelector('#smSel').focus()}
 $('#smTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;smMk=b.dataset.v;secMap()});
+$('#smScope').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;smScope=b.dataset.v;store.set('pulse.sm.scope',smScope);smExp.clear();secMap()});
+$('#smQ').addEventListener('input',e=>{smQ=e.target.value.trim().toLowerCase();secMap()});
+$('#smEdit').addEventListener('click',()=>{smEditOn=!smEditOn;secMap()});
+$('#smInfo').addEventListener('click',e=>{if(e.target.id==='smReset'){for(const k of Object.keys(SOVR))delete SOVR[k];store.set('pulse.sec.ovr',SOVR);secMap()}});
+$('#smap').addEventListener('click',e=>{const m=e.target.closest('.smmore');if(m){const t=m.dataset.t;smExp.has(t)?smExp.delete(t):smExp.add(t);secMap();return}if(!smEditOn)return;const t=e.target.closest('.smt>div');if(t){e.preventDefault();smEditor(t)}});
 
 /* ---------- 섹터 순환매 ---------- */
 function rrgData(){if(LXSE)return LXSE.rows.filter(r=>[r.rs5,r.rs20,r.rs60].every(Number.isFinite)).map(r=>{const p={x:r.rs20,y:r.rs5-r.rs20/4};return{n:r.sector,pts:[p,p,p,p],ranks:[r.rs60,r.rs20,r.rs5,Number.isFinite(r.rsComposite)?r.rsComposite:r.rs20]}});const k=MK.kospi.d.slice(-40).map(x=>x.ch),cum=a=>(a.reduce((p,c)=>p*(1+c),1)-1)*100;
@@ -1513,7 +1542,7 @@ let roK=3,roDir=1;
 $('#roGrid').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=+th.dataset.k;if(roK===k)roDir=-roDir;else{roK=k;roDir=1}rotRest(rrgData())});
 $('#rrgBig').addEventListener('click',()=>{const v=document.createElement('div');v.className='xpv';v.setAttribute('role','dialog');v.innerHTML='<header><b>섹터 순환매 크게 보기</b><button type="button">닫기 ✕</button></header><div class="xpc"><svg class="rrgx" role="img" aria-label="섹터 상대강도와 모멘텀 사분면 확대"></svg></div>';v.querySelector('button').onclick=()=>xpClose(v);document.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){xpClose(v);document.removeEventListener('keydown',k)}});document.body.appendChild(v);drawRRG(v.querySelector('svg'),rrgData())});
 const QD=(x,y)=>x>=0&&y>=0?['주도','up']:x>=0?['약화','warn']:y>=0?['개선','ok']:['소외','dn'];
-function rotation(){const D=rrgData();drawRRG($('#rrg'),D);rotRest(D)}
+function rotation(){const D=rrgData();drawRRG($('#rrg'),D);rotRest(D);relStr()}
 function drawRRG(svg,D){
   const W=svg.clientWidth||700,H=svg.clientHeight||440,P=36,PR=Math.max(P,Math.min(96,W*.2)),PL=Math.max(P,Math.min(56,W*.1));
   const ax=Math.max(...D.flatMap(d=>d.pts.map(p=>Math.abs(p.x))))*1.1,ay=Math.max(...D.flatMap(d=>d.pts.map(p=>Math.abs(p.y))))*1.15;
@@ -1559,7 +1588,7 @@ const rN=(P,n,off=0)=>(P[NT-1-off]/P[NT-1-off-n]-1)*100;
 let slOpen=null,slLiveRange=null,slPer=store.get('pulse.sl.per','1'),slSort=store.get('pulse.sl.sort','ch'),slView=store.get('pulse.sl.view','rank');
 function secRank(){const n=+slPer,r=rng(77+n),g={};
   if(liveState==='live'&&LTOP&&LTOP.snaps.length>1){const S=LTOP.snaps,k=Math.min(n,S.length-1),base=S[S.length-1-k],win=S.slice(-n);
-    LTOP.L.forEach(x=>{if(x.t==='기타')return;const b=base.by[x.sym],c=n===1?x.ch:b&&b.price>0?(x.price/b.price-1)*100:null;if(c==null)return;
+    LTOP.L.forEach(x0=>{const x={...x0,t:secOf(x0.sym,x0.n,'',x0.t)};if(x.t==='기타')return;const b=base.by[x.sym],c=n===1?x.ch:b&&b.price>0?(x.price/b.price-1)*100:null;if(c==null)return;
       const amt2=win.reduce((a,sn)=>a+(sn.by[x.sym]?sn.by[x.sym].amt:0),0);(g[x.t]??=[]).push({...x,c,amt2})});
     slLiveRange=[S[S.length-1-(n===1?0:k)].date,S.at(-1).date,n>1&&k<n?k:null];}
   else{slLiveRange=null;U.forEach(x=>{const c=n===1?x.ch:rN(PX[x.n].p,n),amt=n===1?x.amt:Math.round(x.amt*n*(.6+r()*.6));(g[x.t]??=[]).push({...x,c,amt2:amt})})}
@@ -2154,7 +2183,7 @@ function lxIntra(){const D=LXD&&LXD.details;LXB=null;if(!D)return;
        if(ix&&Number.isFinite(ix.changePct))E.x=ix.changePct;const pl=(pf[K]||[]).filter(r=>Number.isFinite(r.netBuy)&&tmin(hhmm(r.time))<=430).at(-1);if(pl)E.pg=Math.round(pl.netBuy)}}});
   LXI=fh.length}
 function lxLists(){
-  if(LTOP){const cv=L=>L.map(x=>({n:x.n,t:x.t,ch:x.ch,amt:x.amt,mk:x.mk}));LD.today=cv(LTOP.L);const ps=LTOP.snaps.at(-2);LD.prev=ps?cv(Object.values(ps.by)):[];
+  if(LTOP){const cv=L=>L.map(x=>({n:x.n,t:x.t,ch:x.ch,amt:x.amt,mk:x.mk,s:x.sym}));LD.today=cv(LTOP.L);const ps=LTOP.snaps.at(-2);LD.prev=ps?cv(Object.values(ps.by)):[];
     U.length=0;LD.today.forEach(x=>U.push(x));NH.length=0;U.filter(x=>x.amt>=100&&x.ch>=29.5).forEach(x=>NH.push({...x,tag:'상한가'}));PRE.length=0;AFT.length=0;
     LEAD.length=0;LTOP.snaps.slice(-20).forEach(q=>{const G=leadersOf(cv(Object.values(q.by)));LEAD.push({d:ymd2D(q.date),t:G[0]?G[0].t:'해당 없음',st:G[0]?G[0].st.slice(0,3).map(x=>[x.n,x.ch,x.amt]):[]})})}
   const ob=LXBR&&LXBR.observation;if(ob&&Array.isArray(ob.sectors)&&ob.sectors.length){THEMES.length=0;ob.sectors.slice(0,6).forEach(q=>THEMES.push({n:q.name,why:`${q.count}종목 평균 ${pct(q.change,1)} · 거래대금 ${amtF(Math.round((q.turnover||0)/1e8))} · ${hm(new Date(ob.asOf))} 기준`,st:(q.leaders||[]).slice(0,4).map(l=>[l.name,l.changePct])}))}
@@ -2185,8 +2214,8 @@ function sectorNames(){const n=new Set();(LXD&&LXD.details&&LXD.details.heatmap&
 function naverUrl(txt){const t=String(txt||'').trim().replace(/\s+/g,' ');if(!t||t.length>30)return null;const N=nameIndex();if(N[t])return'https://m.stock.naver.com/domestic/stock/'+N[t]+'/total';
   if(sectorNames().has(t)){const sp=SPATH.find(x=>x.n===t&&x.full),full=sp?sp.full:t;return'https://search.naver.com/search.naver?where=nexearch&query='+encodeURIComponent(full+' 관련주')}return null}
 function nvText(el){return(el.textContent||'').split('\n')[0].replace(/\s*[+\-−]?\d[\d,.]*\s*(%|억|조|원)?.*$/,'').replace(/\s+(Q|K|역대 신고가|52주 신고가|상한가|주도|1위)$/,'').trim()}
-document.addEventListener('click',e=>{if(!e.target.closest('main,.rkbar,.rkpop,.xpv .xpc')||e.target.closest('.xpb,.xpv header,button,input,select,label,.tabs,.chips,#dNav'))return;let el=e.target.closest('b,strong,.nm,.cn,td,h3,span,a');for(let i=0;el&&i<3;i++){const u=naverUrl(nvText(el))||(el.firstChild&&naverUrl(el.firstChild.textContent));if(u){e.preventDefault();e.stopPropagation();window.open(u,'_blank','noopener');return}el=el.parentElement&&el.parentElement.closest('b,strong,.nm,.cn,td,h3,span,a')}},true);
-document.addEventListener('mouseover',e=>{if(!e.target.closest('main,.rkbar,.rkpop,.xpv'))return;const el=e.target.closest('b,.nm,td,h3,.cn');if(!el||el.dataset.nv)return;el.dataset.nv='1';if(naverUrl(nvText(el)))el.classList.add('nvl')});
+document.addEventListener('click',e=>{if(!e.target.closest('main,.rkbar,.rkpop,.xpv .xpc')||e.target.closest('.xpb,.xpv header,button,input,select,label,.tabs,.chips,#dNav')||(e.target.closest('.slx')&&!e.target.closest('.sldet'))||e.target.closest('#smap.edit'))return;let el=e.target.closest('b,strong,.nm,.cn,td,h3,span,a');for(let i=0;el&&i<3;i++){const u=naverUrl(nvText(el))||(el.firstChild&&naverUrl(el.firstChild.textContent));if(u){e.preventDefault();e.stopPropagation();window.open(u,'_blank','noopener');return}el=el.parentElement&&el.parentElement.closest('b,strong,.nm,.cn,td,h3,span,a')}},true);
+document.addEventListener('mouseover',e=>{if(!e.target.closest('main,.rkbar,.rkpop,.xpv')||(e.target.closest('.slx')&&!e.target.closest('.sldet'))||e.target.closest('#smap.edit'))return;const el=e.target.closest('b,.nm,td,h3,.cn');if(!el||el.dataset.nv)return;el.dataset.nv='1';if(naverUrl(nvText(el)))el.classList.add('nvl')});
 /* 표 크게 보기 */
 function xpClose(v){if(v&&v.parentNode)v.parentNode.removeChild(v)}
 function xpOpen(tb,title){const v=document.createElement('div');v.className='xpv';v.setAttribute('role','dialog');v.innerHTML=`<header><b>${esc(title||'표 크게 보기')}</b><button type="button">닫기 ✕</button></header><div class="xpc"></div>`;const c=tb.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));v.querySelector('.xpc').appendChild(c);v.querySelector('button').onclick=()=>xpClose(v);document.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){xpClose(v);document.removeEventListener('keydown',k)}});document.body.appendChild(v)}
