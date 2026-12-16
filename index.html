@@ -1769,13 +1769,13 @@ function status(){const R=healthRows();
 
 /* ---------- 공탐지수 ---------- */
 const FGC=[
- {k:'mom',n:'모멘텀',d:'코스피 ÷ 125일 이동평균 − 1'},
- {k:'hi',n:'신고가 강도',d:'코스피 종목 중 (52주 신고가 − 신저가) 비율'},
- {k:'adv',n:'상승 거래량 폭',d:'20거래일 (상승 종목 거래량 − 하락 종목 거래량) ÷ 전체 거래량'},
- {k:'vol',n:'변동성',d:'−(20일 실현변동성 ÷ 50일 실현변동성 − 1). 변동성이 낮아질수록 큽니다'},
+ {k:'mom',n:'시장 모멘텀',d:'코스피 ÷ 125일 이동평균 − 1'},
+ {k:'hi',n:'주가 강도',d:'코스피 종목 중 (52주 신고가 − 신저가) 비율'},
+ {k:'adv',n:'시장 폭',d:'20거래일 (상승 종목 거래량 − 하락 종목 거래량) ÷ 전체 거래량'},
+ {k:'vol',n:'시장 변동성',d:'−(20일 실현변동성 ÷ 50일 실현변동성 − 1). 변동성이 낮아질수록 큽니다'},
  {k:'svb',n:'주식 vs 채권',d:'코스피 20일 수익률 대비 국고채 3년 20일 추정 수익률',lag:0},
- {k:'frg',n:'외국인 순매수',d:'외국인 20거래일 누적 순매수 대금 ÷ 코스피 시가총액'},
- {k:'crd',n:'신용잔고',d:'신용융자잔고 20거래일 증감률',lag:1},
+ {k:'frg',n:'외국인 수급',d:'외국인 20거래일 누적 순매수 대금 ÷ 코스피 시가총액'},
+ {k:'crd',n:'신용 잔고',d:'신용융자잔고 20거래일 증감률',lag:1},
  {k:'fx',n:'원/달러',d:'달러/원 환율 20거래일 변화를 반대로 본 값(원화 강세일수록 큼)',lag:0}
 ];
 const fgLab=v=>v<20?'공포':v<40?'두려움':v<60?'중립':v<80?'탐욕':'과열';
@@ -2066,7 +2066,7 @@ async function liveLoad(){if(liveBusy)return;liveBusy=true;const first=!LIVE;if(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&LIVE&&Date.now()-liveAt>liveEvery()*60000)liveLoad()});
 
 /* ---------- 실데이터 확장: 시세·장중 수급·뉴스·일정·해외·섹터·공탐지수 ---------- */
-var LXI=0,LXB=null,LXD=null,LXM=null,LXBR=null,LXSE=null,STS=null,STSby=null,stAt=0,LXQ=null,LXS=null,LXSL={},FGN=4,FGMISS='신용잔고·채권',LXK=null,LXP=null;
+var FCAP=false,LXI=0,LXB=null,LXD=null,LXM=null,LXBR=null,LXSE=null,STS=null,STSby=null,stAt=0,LXQ=null,LXS=null,LXSL={},FGN=4,FGMISS='신용잔고·채권',LXK=null,LXP=null;
 const has=id=>A.some(a=>a.id===id);
 const LX_US={SPX:'sp500',IXIC:'nasdaq',DJI:'dow',SOX:'sox',USDKRW:'usdKrw',US10Y:'us10y',WTI:'wti'};
 const LX_NEW=[['NQF','나스닥100 선물','us','nasdaqFutures','pt',2],['GOLD','금','m','gold','USD',1],['BTC','비트코인','m','bitcoin','USD',0],['N225','닛케이225','m','nikkei','pt',2],['HSI','항셍','m','hangseng','pt',2],['SSEC','상해종합','m','shanghai','pt',2],['TWII','대만 가권','m','taiwan','pt',2]];
@@ -2117,13 +2117,22 @@ function lxStats(){if(!STS||!LTOP)return;const by=STSby,ix=STS.index||{};
   $('#ddTagNote').textContent='낙폭이 25% 넘는 종목 중 최근 5거래일 3% 넘게 오른 종목에는 "반등 중" 표시를 붙였습니다. 종목별 외국인 수급은 아직 수집하지 않습니다.'}
 function lxFG(){const S=LIVE&&LIVE.sl;if(!S||S.NL<300)return;const k=S.ix,N0=S.NL,ret=k.map((v,i)=>i?v/k[i-1]-1:0);
   const ma=(i,n)=>{let t=0;for(let j=i-n+1;j<=i;j++)t+=k[j];return t/n},sd=(i,n)=>{let m=0;for(let j=i-n+1;j<=i;j++)m+=ret[j];m/=n;let t=0;for(let j=i-n+1;j<=i;j++)t+=(ret[j]-m)**2;return Math.sqrt(t/n)};
+  const hp=LXD&&LXD.details&&LXD.details.heatmap,capNow=hp&&Array.isArray(hp.stocks)?hp.stocks.reduce((a,x)=>a+(x.market==='KOSPI'&&x.marketCap>0?x.marketCap:0),0):0,capPt=capNow>1e14?capNow/k[N0-1]:8.2e11;FCAP=capNow>1e14;
   const fr={},fl=(LIVE.flows&&LIVE.flows.kospi)||[];fl.forEach((r,i)=>{if(i>=19){let t=0;for(let j=i-19;j<=i;j++)t+=fl[j].f;fr[+r.dt]=t}});
-  const raw={mom:[],vol:[],frg:[],brd:[],hi:[],adv:[],fx:[],svb:[],crd:[]};const sk=d=>+ymd2D(String(d).replace(/-/g,'')),ser=(STS&&STS.series&&STS.series.KOSPI)||[],HI={},AD={};
-  ser.forEach((r,i)=>{if(r.newHigh!=null&&r.n52>=200)HI[sk(r.date)]=(r.newHigh-r.newLow)/r.n52*100;if(i>=19){let t=0,n=0;for(let j=i-19;j<=i;j++)if(ser[j].advVolPct!=null){t+=ser[j].advVolPct;n++}if(n>=15)AD[sk(r.date)]=t/n}});
-  const fxr=((LXQ&&LXQ.daily&&LXQ.daily.series&&LXQ.daily.series.usdKrw)||[]).map(r=>({t:+ymd2D(r.date.replace(/-/g,'')),v:r.close})).filter(r=>r.v>0);const asof=(rows,strict)=>{const a=(rows||[]).map(r=>({t:+ymd2D(String(r[0]).replace(/-/g,'')),v:r[1]})).filter(r=>r.v>0),o={};let j=-1;S.dts.forEach(dt=>{const t=+dt;while(j+1<a.length&&(strict?a[j+1].t<t:a[j+1].t<=t))j++;if(j>=0)o[t]=j});return{a,o}};const KS=(LXK&&LXK.series)||{},YB=asof(KS.ktb3,false),CR=asof(KS.credit,true),SV={},CD={};S.dts.forEach((dt,i)=>{const t=+dt,j=YB.o[t];if(i>=20&&j!=null){const j0=YB.o[+S.dts[i-20]];if(j0!=null&&YB.a[j]&&YB.a[j0])SV[t]=(k[i]/k[i-20]-1)*100+2.8*(YB.a[j].v-YB.a[j0].v)}const c=CR.o[t];if(c!=null&&c>=20)CD[t]=(CR.a[c].v/CR.a[c-20].v-1)*100});const FX={};{let j=0;S.dts.forEach(dt=>{const t=+dt;while(j+1<fxr.length&&fxr[j+1].t<=t)j++;if(fxr[j]&&fxr[j].t<=t&&j>=20)FX[t]=-(fxr[j].v/fxr[j-20].v-1)*100})}
-  for(let i=0;i<N0;i++){raw.mom.push(i>=124?(k[i]/ma(i,125)-1)*100:null);raw.vol.push(i>=50?-(sd(i,20)/(sd(i,50)||1e-9)-1)*100:null);const f=fr[+S.dts[i]];raw.frg.push(f==null?null:f);raw.brd.push(S.below[i]==null?null:100-S.below[i]);const t_=+S.dts[i];raw.hi.push(HI[t_]??null);raw.adv.push(AD[t_]??null);raw.fx.push(FX[t_]??null);raw.svb.push(SV[t_]??null);raw.crd.push(CD[t_]??null)}
+  const raw={mom:[],hi:[],adv:[],vol:[],svb:[],crd:[],frg:[],brd:[],fx:[]};const sk=d=>+ymd2D(String(d).replace(/-/g,'')),ser=(STS&&STS.series&&STS.series.KOSPI)||[],HI={},AD={};
+  ser.forEach((r,i)=>{if(r.newHigh!=null&&r.n52>=200&&r.n>0)HI[sk(r.date)]=(r.newHigh-r.newLow)/r.n*100;if(i>=19){let t=0,n=0;for(let j=i-19;j<=i;j++)if(ser[j].advVolPct!=null){t+=ser[j].advVolPct;n++}if(n>=15)AD[sk(r.date)]=t/n}});
+  const fxr=((LXQ&&LXQ.daily&&LXQ.daily.series&&LXQ.daily.series.usdKrw)||[]).map(r=>({t:+ymd2D(r.date.replace(/-/g,'')),v:r.close})).filter(r=>r.v>0);const asof=(rows,strict)=>{const a=(rows||[]).map(r=>({t:+ymd2D(String(r[0]).replace(/-/g,'')),v:r[1]})).filter(r=>r.v>0),o={};let j=-1;S.dts.forEach(dt=>{const t=+dt;while(j+1<a.length&&(strict?a[j+1].t<t:a[j+1].t<=t))j++;if(j>=0)o[t]=j});return{a,o}};const KS=(LXK&&LXK.series)||{},YB=asof(((LXQ&&LXQ.daily&&LXQ.daily.series&&LXQ.daily.series.ktbEtf)||[]).map(r=>[r.date,r.close]),false),CR=asof(KS.credit,true),SV={},CD={};S.dts.forEach((dt,i)=>{const t=+dt,j=YB.o[t];if(i>=20&&j!=null){const j0=YB.o[+S.dts[i-20]];if(j0!=null&&j-j0>=15&&YB.a[j]&&YB.a[j0])SV[t]=(k[i]/k[i-20]-1)*100-(YB.a[j].v/YB.a[j0].v-1)*100}const c=CR.o[t];if(c!=null&&c>=20)CD[t]=(CR.a[c].v/CR.a[c-20].v-1)*100});const FX={};{let j=0;S.dts.forEach(dt=>{const t=+dt;while(j+1<fxr.length&&fxr[j+1].t<=t)j++;if(fxr[j]&&fxr[j].t<=t&&j>=20)FX[t]=-(fxr[j].v/fxr[j-20].v-1)*100})}
+  for(let i=0;i<N0;i++){raw.mom.push(i>=124?(k[i]/ma(i,125)-1)*100:null);raw.vol.push(i>=50?-(sd(i,20)/(sd(i,50)||1e-9)-1)*100:null);const f=fr[+S.dts[i]];raw.frg.push(f==null?null:f*1e8/(capPt*k[i])*100);raw.brd.push(S.below[i]==null?null:100-S.below[i]);const t_=+S.dts[i];raw.hi.push(HI[t_]??null);raw.adv.push(AD[t_]??null);raw.fx.push(FX[t_]??null);raw.svb.push(SV[t_]??null);raw.crd.push(CD[t_]??null)}
   ['brd','hi','adv','svb','crd','fx','frg'].forEach(key=>{const a=raw[key];let j=a.length-1,n=0;while(j>=0&&a[j]==null&&n<3){j--;n++}if(n&&j>=0&&a[j]!=null)for(let q=j+1;q<a.length;q++)a[q]=a[j]});
-  const C=[{k:'mom',n:'모멘텀',d:'코스피 ÷ 125일 이동평균 − 1'},{k:'vol',n:'변동성',d:'−(20일 실현변동성 ÷ 50일 실현변동성 − 1). 변동성이 낮아질수록 큽니다'},{k:'frg',n:'외국인 순매수',d:'외국인 20거래일 누적 순매수 (KRX+NXT, 억원)',u:'억'},{k:'brd',n:'20일선 위 종목',d:'코스피 종목 중 종가가 20일 이동평균 위에 있는 비율'},{k:'hi',n:'신고가 강도',d:'코스피 종목 중 (52주 신고가 − 신저가) 비율'},{k:'adv',n:'상승 거래량 폭',d:'20거래일 평균 (상승 종목 거래량 − 하락 종목 거래량) ÷ 전체 거래량'},{k:'fx',n:'원/달러',d:'달러/원 20거래일 변화를 반대로 본 값(원화 강세일수록 큼)'},{k:'svb',n:'주식 vs 채권',d:'코스피 20일 수익률 − 국고채 3년 20일 추정 수익률(듀레이션 2.8 가정) · 한국은행 ECOS'},{k:'crd',n:'신용잔고',d:'신용융자잔고 20영업일 증감률 · 금융투자협회(다음 영업일 공시라 하루 늦게 반영)'}].filter(c=>raw[c.k].filter(v=>v!=null).length>=20);FGN=C.length;FGMISS=[...(C.some(c=>c.k==='crd')?[]:['신용잔고']),...(C.some(c=>c.k==='svb')?[]:['채권']),...(C.some(c=>c.k==='hi')?[]:['신고가']),...(C.some(c=>c.k==='adv')?[]:['거래량']),...(C.some(c=>c.k==='fx')?[]:['환율'])].join('·');
+  const C=[{k:'mom',n:'시장 모멘텀',d:'코스피와 125일 이동평균의 이격률: (코스피 ÷ 125일 이동평균 − 1) × 100'},
+   {k:'hi',n:'주가 강도',d:'(코스피 52주 신고가 종목 수 − 52주 신저가 종목 수) ÷ 코스피 종목 수 × 100'},
+   {k:'adv',n:'시장 폭',d:'코스피 일별 (상승 종목 거래량 − 하락 종목 거래량) ÷ 전체 거래량 × 100 의 20일 평균'},
+   {k:'vol',n:'시장 변동성',d:'−(σ20 ÷ σ50 − 1) × 100. σ는 코스피 일간 수익률의 표준편차'},
+   {k:'svb',n:'주식 vs 채권',d:'코스피 20일 수익률 − KODEX 국고채3년(114260) 20일 수익률'},
+   {k:'crd',n:'신용 잔고',d:'(신용융자잔고 최근 ÷ 20영업일 전 잔고 − 1) × 100 · 금융투자협회(다음 영업일 공시)'},
+   {k:'frg',n:'외국인 수급',d:'최근 20거래일 코스피 외국인 순매수 합계(KRX+NXT) ÷ 코스피 시가총액 × 100'},
+   {k:'brd',n:'20일선 위 종목',d:'종가가 20일 이동평균보다 높은 코스피 종목 수 ÷ 코스피 전체 종목 수 × 100'},
+   {k:'fx',n:'원/달러',d:'−(달러원 ÷ 20거래일 전 달러원 − 1) × 100. 원화 강세일수록 큼'}].filter(c=>raw[c.k].filter(v=>v!=null).length>=20);FGN=C.length;FGMISS=[...(C.some(c=>c.k==='crd')?[]:['신용잔고']),...(C.some(c=>c.k==='svb')?[]:['채권']),...(C.some(c=>c.k==='hi')?[]:['신고가']),...(C.some(c=>c.k==='adv')?[]:['거래량']),...(C.some(c=>c.k==='fx')?[]:['환율'])].join('·');
   const sc={};C.forEach(c=>{const a=raw[c.k];sc[c.k]=a.map((v,i)=>{if(v==null)return null;let n=0,le=0;for(let j=i;j>=0&&n<200;j--)if(a[j]!=null){n++;if(a[j]<=v)le++}return n<20?null:le/n*100})});
   const s0=sc.mom.findIndex(v=>v!=null);if(s0<0)return;const ix=[];for(let i=s0;i<N0;i++)ix.push(i);
   FG.val=ix.map(i=>{const v=C.map(c=>sc[c.k][i]).filter(x=>x!=null);return v.reduce((a,b)=>a+b,0)/v.length});
