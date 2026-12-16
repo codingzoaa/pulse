@@ -416,6 +416,7 @@ button{min-height:40px;padding:0 14px}
 .xpb{display:inline-flex;align-items:center;gap:4px;margin:6px 0 4px;padding:3px 9px;font-size:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;cursor:pointer}
 .xpv{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}.xpv header{position:static;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:2px solid var(--brand)}.xpv .xpc{overflow:auto;flex:1;padding:10px 14px}.xpv table{font-size:16px;min-width:100%}.xpv table td,.xpv table th{padding:8px 10px;white-space:nowrap}.xpv button{font-size:14px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer}
 .nvl{cursor:pointer;text-decoration:underline dotted color-mix(in srgb,var(--acc) 60%,transparent);text-underline-offset:3px}
+.ddhits{position:absolute;top:100%;left:0;right:0;z-index:30;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.12);max-height:300px;overflow:auto}.ddhits button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:9px 10px;font-size:14px;color:var(--ink)}.ddhits button:hover,.ddhits button:focus{background:var(--soft,rgba(0,0,0,.05))}.ddhits .mut{font-size:12px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -645,6 +646,7 @@ button{min-height:40px;padding:0 14px}
     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:end;margin-top:14px">
       <label class="sm mut" style="display:grid;gap:4px;width:200px">정렬<select id="ddSort"><option value="h52">52주 고점 대비 낙폭</option><option value="h20">20일 고점 대비 낙폭</option><option value="reb">52주 저점 대비 반등</option></select></label>
       <label class="sm mut" style="display:grid;gap:4px;width:200px">섹터<select id="ddSec"></select></label>
+      <label class="sm mut ddq" style="display:grid;gap:4px;width:220px;position:relative">종목 검색<input id="ddQ" type="search" placeholder="종목명 또는 코드" autocomplete="off"><div id="ddHits" class="ddhits" hidden></div></label>
     </div>
     <div class="card ddd" id="ddDetail" hidden>
       <div class="hd"><h2 id="ddName"></h2><button type="button" id="ddClose" class="sm">닫기</button></div>
@@ -654,7 +656,7 @@ button{min-height:40px;padding:0 14px}
       <p class="sm mut" style="margin:14px 0 0">수정종가</p><svg class="chart" id="ddPx" role="img" aria-label="가격 추이"></svg>
       <p class="sm mut" style="margin:8px 0 0">고점 대비 낙폭 (%)</p><svg class="chart sh" id="ddDd" role="img" aria-label="고점 대비 낙폭"></svg>
       <h3 style="margin-top:14px">주요 하락 구간 TOP5 <span class="sm mut">서로 겹치지 않는 고점~회복 구간</span></h3>
-      <div class="scroll"><table class="num" id="ddEps"></table></div>
+      <div class="scroll"><table class="num" id="ddEps" data-xp="1"></table></div>
     </div>
     <p class="sm mut" style="margin-top:12px">종목이나 지수를 누르면 장기 낙폭 분석이 열립니다.</p>
     <div class="scroll"><table class="num" id="ddTable" data-xp="1" style="margin-top:6px"></table></div>
@@ -1662,11 +1664,23 @@ $('#rsMk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 let ddSel=null,ddY=store.get('pulse.dd.y',20);
 function ddEps(s){let pk=0,ep=null;const eps=[];for(let i=0;i<s.length;i++){if(s[i]>=s[pk]){if(ep){ep.rec=i;eps.push(ep);ep=null}pk=i}else{const d=s[i]/s[pk]-1;if(!ep)ep={pk,tr:i,dd:d};if(d<ep.dd){ep.dd=d;ep.tr=i}}}if(ep)eps.push(ep);return eps.sort((a,b)=>a.dd-b.dd)}
 function ddFootSet(){if(liveState==='live'&&STS)$('#ddFoot').textContent=`목록은 마켓노트 서버의 종목 일봉 통계(${STS.date} 마감, 무수정 종가)이고, 종목을 눌러 여는 상세 분석은 20년 일별 종가로 계산합니다.`}
+const DDX={},DDP={};
+async function ddFetch(sym,k){const r=await getJ('/api/drawdown?symbol='+sym,40000);if(r&&r.status==='FETCHING'&&k<8){DDP[sym]=r.progress&&r.progress.rows?r.progress.rows.toLocaleString()+'일치 받음':'준비 중';const n=Object.keys(DDL).find(n=>(SYM[n]||(DDX[n]&&DDX[n].sym))===sym);if(n&&ddSel===n)ddDetail();await new Promise(f=>setTimeout(f,5000));return ddFetch(sym,k+1)}delete DDP[sym];return r}
+function ddPool(){const m=new Map();DD.forEach(x=>m.set(x.n,{n:x.n,s:x.sym||SYM[x.n]||'',mk:x.mk||'',t:x.t||''}));(LXD&&LXD.details&&LXD.details.heatmap&&LXD.details.heatmap.stocks||[]).forEach(x=>{if(x&&x.name&&/^\d{6}$/.test(x.symbol)&&!m.has(x.name))m.set(x.name,{n:x.name,s:x.symbol,mk:x.market==='KOSDAQ'?'코스닥':'코스피',t:x.sector||''})});U.forEach(x=>{if(!m.has(x.n))m.set(x.n,{n:x.n,s:x.s||SYM[x.n]||'',mk:x.mk||'',t:x.t||''})});return[...m.values()]}
+function ddHits(){const q=$('#ddQ').value.trim().toLowerCase().replace(/\s+/g,''),box=$('#ddHits');if(!q){box.hidden=true;return}
+  const L=ddPool().map(x=>{const n=x.n.toLowerCase().replace(/\s+/g,'');const sc=n===q||x.s===q?0:n.startsWith(q)||x.s.startsWith(q)?1:n.includes(q)?2:9;return[sc,x]}).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length).slice(0,8);
+  box.innerHTML=L.length?L.map(([,x])=>`<button type="button" data-n="${esc(x.n)}"><b>${esc(x.n)}</b><span class="mut">${esc([x.mk,x.t].filter(Boolean).join(' · '))}</span></button>`).join(''):'<p class="sm mut" style="padding:9px 10px;margin:0">찾는 종목이 없습니다</p>';box.hidden=false}
+function ddPick(n){const x=ddPool().find(y=>y.n===n);if(!x)return;if(!DD.find(y=>y.n===n)){DDX[n]={n:x.n,t:x.t||'기타',mk:x.mk,sym:x.s};if(x.s)SYM[n]=SYM[n]||x.s}
+  $('#ddHits').hidden=true;$('#ddQ').value='';$('#ddQ').blur();ddSel=n;ddDetail();$('#ddDetail').scrollIntoView({behavior:'smooth',block:'start'})}
+$('#ddQ').addEventListener('input',ddHits);$('#ddQ').addEventListener('focus',ddHits);
+$('#ddQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('#ddHits button');if(b)ddPick(b.dataset.n)}else if(e.key==='Escape')$('#ddHits').hidden=true});
+$('#ddHits').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)ddPick(b.dataset.n)});
+document.addEventListener('click',e=>{if(!e.target.closest('.ddq'))$('#ddHits').hidden=true});
 function ddDetail(){ddFootSet();const box=$('#ddDetail');if(!ddSel){box.hidden=true;return}box.hidden=false;
-  const x=DD.find(y=>y.n===ddSel);if(!x){box.hidden=true;return}const sym=SYM[x.n]||x.sym,lvd=liveState==='live'&&sym;
-  if(lvd&&!DDL[x.n]){DDL[x.n]='loading';getJ('/api/drawdown?symbol='+sym,40000).then(r=>{const pts=(r.points||[]).filter(q=>q.close>0);if(pts.length<30)throw 0;DDL[x.n]={p:pts.map(q=>q.close),dt:pts.map(q=>ymd2D(q.date)),src:r.source||'',adj:r.adjusted}}).catch(()=>{DDL[x.n]='fail'}).then(()=>{if(ddSel===x.n)ddDetail()})}
+  const x=DD.find(y=>y.n===ddSel)||DDX[ddSel];if(!x){box.hidden=true;return}const sym=SYM[x.n]||x.sym,lvd=liveState==='live'&&sym;
+  if(lvd&&!DDL[x.n]){DDL[x.n]='loading';ddFetch(sym,0).then(r=>{const pts=(r.points||[]).filter(q=>q.close>0);if(pts.length<30)throw 0;DDL[x.n]={p:pts.map(q=>q.close),dt:pts.map(q=>ymd2D(q.date)),src:r.source||'',adj:r.adjusted}}).catch(()=>{DDL[x.n]='fail'}).then(()=>{if(ddSel===x.n)ddDetail()})}
   $('#ddFoot').textContent=liveState==='live'?(STS?`목록은 마켓노트 서버의 종목 일봉 통계(${STS.date} 마감, 무수정 종가)이고, 종목을 눌러 여는 상세 분석은 20년 일별 종가로 계산합니다.`:'목록의 낙폭 수치는 아직 샘플이고, 종목을 눌러 여는 상세 분석은 마켓노트 서버의 실제 일별 종가로 계산합니다.'):'이 화면의 숫자는 샘플입니다.';
-  if(lvd&&DDL[x.n]==='loading'){$('#ddName').textContent=x.n;$('#ddRange').textContent='마켓노트 서버에서 20년 일별 종가를 받는 중입니다';return}
+  if(lvd&&DDL[x.n]==='loading'){$('#ddName').textContent=x.n;$('#ddRange').textContent='마켓노트 서버에서 20년 일별 종가를 받는 중입니다'+(DDP[sym]?` (${DDP[sym]})`:'')+'. 처음 여는 종목은 30초쯤 걸립니다.';return}
   const LD_=lvd&&typeof DDL[x.n]==='object'?DDL[x.n]:null;if(!LD_&&!x.ix&&!PX[x.n]){$('#ddName').textContent=x.n;$('#ddRange').textContent='장기 일별 종가를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.';if(DDL[x.n]==='fail')delete DDL[x.n];return}const P=LD_?LD_.p:x.ix?IXH[x.ix].p:PX[x.n].p,n=Math.min(LD_?P.length:NT,Math.round(ddY*261)),s=P.slice(-n),dt=(LD_?LD_.dt:TD20).slice(-n);
   let pk=s[0];const dd=s.map(v=>(pk=Math.max(pk,v),v/pk-1));const mdd=Math.min(...dd),ti=dd.indexOf(mdd),eps=ddEps(s),top=eps[0];
   const days=(a,b)=>Math.round((b-a)/864e5),fd=i=>ymdD(dt[i]);
