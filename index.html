@@ -101,7 +101,7 @@ nav.sub a{padding:10px 12px;font-size:15px;font-weight:400}nav.sub a[aria-curren
 details.secf{margin-top:22px}details.secf>summary h2{margin:0}
 .smsub{margin:2px 0 6px}.smi{font-style:normal;font-size:11px;opacity:.8;line-height:1.2}.smt>div b{line-height:1.2}
 details.smg>summary{cursor:pointer;list-style:none}details.smg>summary::-webkit-details-marker{display:none}details.smg>summary b::before{content:'▾ ';font-size:12px;color:var(--mut)}details.smg:not([open])>summary b::before{content:'▸ '}.smsub{margin:4px 0 8px;gap:6px}.smsub .chip{font-size:12px;padding:4px 9px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.smsub .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-#topList{table-layout:fixed;width:100%}#topList td,#topList th{overflow:hidden;text-overflow:ellipsis}
+#topList,.usmv,.usma{table-layout:fixed;width:100%}.usmv td,.usmv th{overflow:hidden;text-overflow:ellipsis}#topList td,#topList th{overflow:hidden;text-overflow:ellipsis}
 .hero[hidden]{display:none}
 .wmemo{margin-top:14px}.wmemo textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical;box-sizing:border-box}.wmemo p{margin:4px 0 0}.waxis{display:flex;justify-content:space-between;gap:4px;margin:2px 0 0}
 .smg{margin-top:18px}.smh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-top:3px solid var(--ink);padding:6px 0}
@@ -2036,6 +2036,22 @@ function drawTd(){const svg=$('#tdFlow'),svg2=$('#tdProg');if(!svg)return;const{
   if(tdFv==='cum')drawFlow(svg,lab,INV.map(v=>({n:v.n,c:v.c,ys:pts.map(p=>p[v.k])})),idx,false);
   else drawFlow(svg,lab,INV.map(v=>({n:v.n,c:v.c,ys:pts.map((p,i)=>p[v.k]-(i?pts[i-1][v.k]:0))})),idx,true);
   drawFlow(svg2,lab,[{n:'비차익',c:'var(--ink)',ys:pts.map(p=>p.pg)}],idx,false)}
+let usMv='value';
+function usMaHTML(){const S=LXQ&&LXQ.daily&&LXQ.daily.series||{},rows=(LXQ&&LXQ.rows||[]).filter(r=>r.group==='sector');
+  const L=rows.map(r=>{const d=S[r.id];if(!Array.isArray(d)||d.length<200||!(r.value>0))return null;const c=d.filter(x=>!r.quoteDate||x.date<r.quoteDate).map(x=>x.close);c.push(r.value);if(c.length<200)return null;
+    const ma=n=>c.slice(-n).reduce((a,b)=>a+b,0)/n,m20=ma(20),m200=ma(200);return{n:r.name,t:r.id,v:r.value,c:r.changePct,g20:(r.value/m20-1)*100,g200:(r.value/m200-1)*100}}).filter(Boolean);
+  if(!L.length)return sect('섹터별 20일선 · 200일선','',`<p class="sm mut">섹터 ETF 일봉을 받는 중입니다. 다음 수집(15분 간격) 뒤에 표가 채워집니다.</p>`);
+  const sc=x=>(x.g20>=0)+(x.g200>=0)*2;L.sort((a,b)=>sc(b)-sc(a)||b.g20-a.g20);
+  const a20=L.filter(x=>x.g20>=0).length,a200=L.filter(x=>x.g200>=0).length,cell=g=>`<td class="r ${g>=0?'up':'dn'}"><b>${g>=0?'위':'아래'}</b> <span class="sm">${g>=0?'+':''}${g.toFixed(1)}%</span></td>`;
+  return sect('섹터별 20일선 · 200일선',`S&P 500 업종 ETF 현재가 기준 · 20일선 위 <b>${a20}</b>/${L.length} · 200일선 위 <b>${a200}</b>/${L.length} · 괄호 값은 이평선과의 거리`,
+   `<div class="scroll"><table class="num usma" data-xp="1"><colgroup><col><col style="width:68px"><col style="width:96px"><col style="width:96px"></colgroup><thead><tr><th>섹터</th><th class="r">등락률</th><th class="r">20일선</th><th class="r">200일선</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.n)}</b> <span class="sm mut">${esc(x.t)}</span></td><td class="r ${x.c>=0?'up':'dn'}">${pct(x.c)}</td>${cell(x.g20)}${cell(x.g200)}</tr>`).join('')}</tbody></table></div>`)}
+function usMoversHTML(){const M=LXQ&&LXQ.movers;if(!M||!M.gainers)return'';const k=usMv==='ch'?'gainers':'value',L=M[k]||[],pv=M.prev&&M.prev[k]||null;if(!L.length)return'';
+  const usd=v=>{const e=v/1e8;return(e>=100?Math.round(e).toLocaleString():e.toFixed(1))+'억 달러'},tot=L.reduce((a,x)=>a+x.value,0);
+  const sub=k==='value'?`거래대금 1위 ${esc(L[0].name)} ${usd(L[0].value)}, 상위 10종목 합계 ${usd(tot)}`:`상승률 1위 ${esc(L[0].name)} ${pct(L[0].changePct)}`;
+  const at=new Date(M.asOf);
+  return sect('시가총액 300억 달러 이상 TOP10',`${sub}<br><span class="lvb on">실데이터</span> Nasdaq 종목 스크리너 · 뉴욕 ${esc(M.date)} · 한국 시간 ${hm(at)} 수집 · 대상 ${M.count||'-'}종목${pv?' · 순위 변화는 전 거래일 대비':''}`,
+   `<div class="tgs">${tgl('umv',usMv,[['value','거래대금 순'],['ch','상승률 순']])}</div><div class="scroll"><table class="num usmv" data-xp="1"><colgroup><col style="width:52px"><col><col style="width:84px"><col style="width:104px"></colgroup><thead><tr><th>순위</th><th>종목</th><th class="r">등락률</th><th class="r">거래대금</th></tr></thead><tbody>${L.map((x,i)=>{const p=pv?pv.indexOf(x.symbol)+1:0,d=p?p-(i+1):null;
+     return`<tr><td><b>${i+1}</b><br><span class="sm">${!pv?'<span class="mut">–</span>':!p?'<span class="up">NEW</span>':d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'<span class="mut">–</span>'}</span></td><td style="white-space:normal"><b>${esc(x.name)}</b><br><span class="sm mut">${esc(x.symbol)}${x.ko?' · '+esc(x.ko):''}</span></td><td class="r ${x.changePct>=0?'up':'dn'}"><b>${pct(x.changePct)}</b></td><td class="r">${usd(x.value)}</td></tr>`}).join('')}</tbody></table></div>`)}
 function modePanel(){
   const am=autoMode(),m=modeSel==='auto'?am:modeSel,k=byId('KOSPI'),sp=byId('SPX'),q=byId('IXIC'),sx=byId('SOX');
   $('#modeTabs').innerHTML=`<button aria-pressed="${modeSel==='auto'}" data-v="auto">자동 · ${MODES[am][0]}</button>`+Object.entries(MODES).map(([v,n])=>`<button aria-pressed="${modeSel===v}" data-v="${v}">${n[0]}</button>`).join('');
@@ -2046,6 +2062,7 @@ function modePanel(){
   if(m==='pre'){const up=USSEC.filter(s=>s.c>0).length;t=`간밤 미장: S&P 500 ${pct(chg(sp))}, 나스닥 ${pct(chg(q))}`;
     h=sect('지수 마감','뉴욕 종가 기준 · 전일 대비',usIdx())
      +(USSEC.length?sect('S&P 500 섹터 11개',`상승 ${up} · 하락 ${11-up} · 가장 강한 섹터 ${esc(USSEC[0].n)}, 가장 약한 섹터 ${esc(USSEC.at(-1).n)}`,secB()):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
+     +(LXQ?usMaHTML()+usMoversHTML():'')
      +sect('미장 핵심 뉴스·이슈','',newsList(ISS.filter(i=>i.m==='미장').map(i=>({...i,chips:issChips(i)}))))
      +(!MOV.length?'':sect('특징주','빅테크 ±3%, 시총 100억 달러 이상 ±5%',`<div class="movers num">${MOV.map(x=>{const a=A.find(y=>y.id===x.tk),c=a?chg(a):x.ch;return`<div><span class="sm mut">${esc(x.ss)} · ${esc(x.tk)}</span><h3>${esc(x.n)}</h3><b class="big num ${c>=0?'up':'dn'}">${pct(c,1)}</b><p class="sm mut" style="margin:2px 0 0">${esc(x.why)}</p></div>`}).join('')}</div>`))}
   else if(m==='kpre'){const L=[...PRE].sort((a,b)=>tdTop==='amt'?b.amt-a.amt:b.ch-a.ch).slice(0,10);t=PRE.length?`프리장: 대금 1위 ${[...PRE].sort((a,b)=>b.amt-a.amt)[0].n}, 상승률 1위 ${[...PRE].sort((a,b)=>b.ch-a.ch)[0].n}`:`프리장: 간밤 미장 나스닥 ${pct(chg(q))}, 아침 뉴스 ${MNEWS.length}건`;
@@ -2075,6 +2092,7 @@ function modePanel(){
   else{t=`미장 장중: 나스닥 ${pct(chg(q))}, S&P 500 ${pct(chg(sp))}`;
     h=sect('시장 등락',`${usState()[0]} · 전일 대비`,usIdx())
      +(USSEC.length?sect('S&P 500 섹터 등락','',secB()):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
+     +(LXQ?usMaHTML()+usMoversHTML():'')
      }
   $('#tdTitle').textContent=t;$('#modePanel').innerHTML=h;
   dNavSync();$('#tdMeta').textContent=VD?`${kst(new Date(VD+'T15:30:00+09:00'),{month:'long',day:'numeric',weekday:'short'})} 지난 거래일 · 지수·수급·TOP10·업종·브리핑은 이날 기준, 그 외 지표는 최신 · `:`${kst(new Date(),{month:'long',day:'numeric',weekday:'short'})} ${hm(new Date())} · ${MODES[m][0]} ${MODES[m][1]}${modeSel==='auto'?' · 자동 전환':''} · ${liveState==='live'?'실데이터':'샘플'}`;
@@ -2083,7 +2101,7 @@ function modePanel(){
 }
 $('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;modeSel=b.dataset.v;store.set('pulse.mode2',modeSel);modePanel()});
 $('#modePanel').addEventListener('toggle',e=>{if(e.target.id==='shd')spOpen=e.target.open},true);
-$('#modePanel').addEventListener('click',e=>{const tr=e.target.closest('[data-sp]');if(tr){spHi=spHi===tr.dataset.sp?null:tr.dataset.sp;$$('.sht tr[data-sp]').forEach(x=>x.classList.toggle('hi',x.dataset.sp===spHi));drawSec();return}const b=e.target.closest('button');if(!b)return;const a=b.dataset.act||b.parentElement.dataset.act,v=b.dataset.v;if(!a)return;if(a==='fgo')fgOpen=!fgOpen;if(a==='top')tdTop=v;if(a==='fm')tdFm=v;if(a==='fv')tdFv=v;if(a==='ld')tdLd=v;modePanel()});
+$('#modePanel').addEventListener('click',e=>{const tr=e.target.closest('[data-sp]');if(tr){spHi=spHi===tr.dataset.sp?null:tr.dataset.sp;$$('.sht tr[data-sp]').forEach(x=>x.classList.toggle('hi',x.dataset.sp===spHi));drawSec();return}const b=e.target.closest('button');if(!b)return;const a=b.dataset.act||b.parentElement.dataset.act,v=b.dataset.v;if(!a)return;if(a==='fgo')fgOpen=!fgOpen;if(a==='top')tdTop=v;if(a==='fm')tdFm=v;if(a==='fv')tdFv=v;if(a==='ld')tdLd=v;if(a==='umv')usMv=v;modePanel()});
 
 /* ---------- 순위 띠: 거래대금·상승률 TOP10 ---------- */
 let rkCat='amt',rkI=0,rkOpen=false;
