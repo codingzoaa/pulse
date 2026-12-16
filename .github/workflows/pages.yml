@@ -2,6 +2,9 @@ name: Deploy Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '30 23 * * 0-4'
+    - cron: '40 7 * * 1-5'
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +21,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p _site && cp index.html _site/ && touch _site/.nojekyll
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: mkdir -p _site && cp index.html _site/ && cp -r data _site/ && touch _site/.nojekyll
+      - name: KIND 투자주의환기·거래정지 목록
+        continue-on-error: true
+        run: node scripts/kind-flags.mjs > /tmp/flags.json && cp /tmp/flags.json _site/data/stock-flags.json
       - uses: actions/configure-pages@v5
         with:
           enablement: true
