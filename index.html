@@ -2132,7 +2132,7 @@ function lxFG(){const S=LIVE&&LIVE.sl;if(!S||S.NL<300)return;const k=S.ix,N0=S.N
    {k:'crd',n:'신용 잔고',d:'(신용융자잔고 최근 ÷ 20영업일 전 잔고 − 1) × 100 · 금융투자협회(다음 영업일 공시)'},
    {k:'frg',n:'외국인 수급',d:'최근 20거래일 코스피 외국인 순매수 합계(KRX+NXT) ÷ 코스피 시가총액 × 100'},
    {k:'brd',n:'20일선 위 종목',d:'종가가 20일 이동평균보다 높은 코스피 종목 수 ÷ 코스피 전체 종목 수 × 100'},
-   {k:'fx',n:'원/달러',d:'−(달러원 ÷ 20거래일 전 달러원 − 1) × 100. 원화 강세일수록 큼'}].filter(c=>raw[c.k].filter(v=>v!=null).length>=20);FGN=C.length;FGMISS=[...(C.some(c=>c.k==='crd')?[]:['신용잔고']),...(C.some(c=>c.k==='svb')?[]:['채권']),...(C.some(c=>c.k==='hi')?[]:['신고가']),...(C.some(c=>c.k==='adv')?[]:['거래량']),...(C.some(c=>c.k==='fx')?[]:['환율'])].join('·');
+   {k:'fx',n:'원/달러',d:'−(달러원 ÷ 20거래일 전 달러원 − 1) × 100. 원화 강세일수록 큼'}].filter(c=>raw[c.k].filter(v=>v!=null).length>=20);FGN=C.length;FGMISS=[...(C.some(c=>c.k==='crd')?[]:['신용 잔고']),...(C.some(c=>c.k==='svb')?[]:['주식 vs 채권']),...(C.some(c=>c.k==='hi')?[]:['주가 강도']),...(C.some(c=>c.k==='adv')?[]:['시장 폭']),...(C.some(c=>c.k==='fx')?[]:['원/달러'])].join(', ');
   const sc={};C.forEach(c=>{const a=raw[c.k];sc[c.k]=a.map((v,i)=>{if(v==null)return null;let n=0,le=0;for(let j=i;j>=0&&n<200;j--)if(a[j]!=null){n++;if(a[j]<=v)le++}return n<20?null:le/n*100})});
   const s0=sc.mom.findIndex(v=>v!=null);if(s0<0)return;const ix=[];for(let i=s0;i<N0;i++)ix.push(i);
   FG.val=ix.map(i=>{const v=C.map(c=>sc[c.k][i]).filter(x=>x!=null);return v.reduce((a,b)=>a+b,0)/v.length});
