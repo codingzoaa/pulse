@@ -343,7 +343,7 @@ button{min-height:40px;padding:0 14px}
 .ctag{display:inline-block;font-size:12px;font-weight:700;color:var(--k);border:1px solid color-mix(in srgb,var(--k) 45%,var(--bg));background:color-mix(in srgb,var(--k) 8%,var(--bg));padding:1px 8px;margin-right:6px}
 .star{color:var(--mut)}
 .evc{border-left:3px solid var(--k);padding:4px 0 10px 12px;margin-bottom:14px}.evc h3{font-size:17px;margin:6px 0 4px}.evc p{margin:2px 0}
-.evt{margin-top:8px}.evt th,.evt td{padding:5px 8px 5px 0;font-size:13px}
+.evt{margin-top:8px}.evt th,.evt td{padding:5px 8px 5px 0;font-size:13px}.evt{width:100%}.evt td:first-child{white-space:normal;word-break:keep-all}@media(max-width:380px){.evt th,.evt td{padding-right:5px;font-size:12px}}
 .calup{margin:6px 0 10px;border-top:1px solid var(--line);padding-top:8px}.calup summary{cursor:pointer;font-weight:700}
 .uprow{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;font-size:14px;padding:5px 0}
 .lgrp{margin-bottom:10px}.lgh{background:var(--soft);padding:6px 8px;font-size:13px;font-weight:700}.lgrp.td .lgh{background:var(--brand);color:#fff;border-color:var(--brand)}
@@ -766,7 +766,7 @@ button{min-height:40px;padding:0 14px}
         <h2 id="calSelT"></h2>
         <div id="calSelL"></div>
         <details id="calUp" class="calup"></details>
-        <p class="sm mut">종목이슈: 전시회·컨퍼런스·만기 · 공모: 상장 예정과 청약 · 실적: 실적 발표와 기업 설명회 · 경제지표: 한국·미국 주요 지표. 미국 지표는 미 동부 시각을 함께 적었습니다.</p>
+        <p class="sm mut">종목이슈: 전시회·컨퍼런스·만기 · 공모: 상장 예정과 청약 · 실적: 국내 실적 발표 기록과 미국 시가총액 300억 달러 이상 종목 · 경제지표: 한국·미국 주요 지표(이전·예상·발표 수치 포함). 미국 지표는 미 동부 시각을 함께 적었습니다.</p>
       </div>
     </div>
     <h2 style="margin-top:26px">CME 선물 거래시간, 한국 시간으로</h2>
@@ -1105,7 +1105,7 @@ function ipoHTML(e){const d=e.ipo;if(!d)return'';const band=ipoWon(d.priceLow)&&
   <p class="sm"><a href="${esc(e.url||'https://kind.krx.co.kr/listinvstg/pubofrprogcom.do?method=searchPubofrProgComMain')}" target="_blank" rel="noopener noreferrer">KIND 공모 상세 ↗</a></p></details>`}
 function evCard(e){const past=e.at<Date.now();
   return`<article class="evc" style="--k:${CK[e.k].c}"><div>${evTag(e)}</div><h3>${esc(e.n)}</h3>${e.biz?`<p class="sm biz">${esc(e.biz)}</p>`:''}<p class="sm">${esc(e.day)} · ${evTime(e)} · ${esc(e.sc)}</p>${e.et?`<p class="sm mut">${esc(etLine(e))}</p>`:''}${e.co&&e.co.length?`<p class="sm">${esc(e.co.join(', '))}${e.coN>e.co.length?` 외 ${e.coN-e.co.length}곳`:''}</p>`:''}<p class="sm mut">${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.src)}</a>`:esc(e.src)} · 중요도 ${['낮음','보통','높음'][e.i-1]}</p>${e.k==='공모'?ipoHTML(e):''}
-  ${e.r?`<table class="num evt"><thead><tr><th>지표</th><th class="r">이전</th><th class="r">예상</th><th class="r">발표</th></tr></thead><tbody>${e.r.map(([a,p,f,v])=>{const fv=parseFloat(f),vv=parseFloat(v),cl=v&&!isNaN(fv)&&!isNaN(vv)&&vv!==fv?(vv>fv?'up':'dn'):'';return`<tr><td>${esc(a)}</td><td class="r">${esc(p)}</td><td class="r">${esc(f)}</td><td class="r ${cl}"><b>${v?esc(v):past?'집계 중':'발표 전'}</b></td></tr>`}).join('')}</tbody></table>`:''}</article>`}
+  ${e.r?`<table class="num evt" data-xp="1"><thead><tr><th>지표</th><th class="r">이전</th><th class="r">예상</th><th class="r">발표</th></tr></thead><tbody>${e.r.map(([a,p,f,v])=>{const fv=parseFloat(f),vv=parseFloat(v),cl=v&&!isNaN(fv)&&!isNaN(vv)&&vv!==fv?(vv>fv?'up':'dn'):'';return`<tr><td>${esc(a)}</td><td class="r">${esc(p)}</td><td class="r">${esc(f)}</td><td class="r ${cl}"><b>${v?esc(v):past?'집계 중':'발표 전'}</b></td></tr>`}).join('')}</tbody></table>${e.rsrc?`<p class="sm mut">수치·예상치: ${esc(e.rsrc)} · 단위는 각 지표 기준</p>`:''}`:''}</article>`}
 function cal(){
   const n=Date.now(),list=evFilt(),ks=krState();
   $('#calMeta').textContent=`${kst(new Date(),{month:'2-digit',day:'2-digit'})} ${hm(new Date())} KST · ${ks[0]} · 모든 시각은 한국 시간`;
@@ -2139,10 +2139,13 @@ function lxLists(){
     ISS.length=0;[...pick('국장').slice(0,7),...pick('미장').slice(0,7)].forEach(i=>ISS.push({...i,n:0,o:0}));MNEWS.length=0;it.slice(0,8).forEach(i=>MNEWS.push({...i,x:[]}))}
   const ev=(LXBR&&LXBR.events)||[];if(ev.length){const imp={'높음':3,'보통':2,'낮음':1};CEV.length=0;
     ev.forEach((e,ix)=>{const at=Date.parse(e.at);if(!Number.isFinite(at)||!CK[e.category])return;if(String(e.id||'').startsWith('kind-ir-'))return;const co=(e.companies||[]).map(c=>c&&c.name).filter(Boolean);
-      CEV.push({id:ix,k:e.category,n:String(e.title||''),i:imp[e.importance]||2,sc:e.sectors||'',src:e.source||'',url:okUrl(e.sourceUrl),co:co.slice(0,8),coN:co.length,at,nt:!!e.dateOnly,day:ymd(at),ipo:e.ipo&&typeof e.ipo==='object'?e.ipo:null,biz:e.profile&&typeof e.profile.ko==='string'?e.profile.ko:''})});
+      CEV.push({id:ix,k:e.category,n:String(e.title||''),i:imp[e.importance]||2,sc:e.sectors||'',src:e.source||'',url:okUrl(e.sourceUrl),co:co.slice(0,8),coN:co.length,at,nt:!!e.dateOnly,day:ymd(at),ipo:e.ipo&&typeof e.ipo==='object'?e.ipo:null,biz:e.profile&&typeof e.profile.ko==='string'?e.profile.ko:'',r:macroRows(e.metrics),rsrc:Array.isArray(e.metrics)&&e.metrics.length?(e.metrics[0].source||''):''})});
     CEV.sort((a,b)=>a.at-b.at||b.i-a.i);E.length=0;CEV.filter(e=>e.k==='경제지표'||(e.k==='실적'&&/^미국 실적/.test(e.n))).forEach(e=>E.push({at:e.at,c:/미국|FOMC|연준|美/.test(e.n)?'미국':/중국/.test(e.n)?'중국':/일본/.test(e.n)?'일본':/유로|ECB|독일|영국/.test(e.n)?'유럽':'한국',n:e.n,i:e.i,f:''}))}
   if(LXM){MOV.length=0;USSEC.length=0;((LXQ&&LXQ.rows)||[]).filter(r=>r.group==='sector'&&Number.isFinite(r.changePct)).sort((a,b)=>b.changePct-a.changePct).forEach(r=>USSEC.push({n:r.name,t:r.id,c:r.changePct}));
    ['NVDA','AAPL','MSFT','GOOGL','AMZN','META','TSLA'].filter(has).map(byId).filter(a=>Math.abs(chg(a))>=3).forEach(a=>MOV.push({n:a.n,tk:a.id,ch:chg(a),px:a.h.at(-1),cap:'',ss:'정규',why:'빅테크 ±3% 이상'}));USX.length=0;[['NQF','나스닥100 선물'],['US10Y','미 10년물'],['USDKRW','달러/원'],['WTI','WTI'],['GOLD','금'],['BTC','비트코인']].forEach(([id,n])=>{if(has(id))USX.push({n,a:byId(id)})})}}
+const MKO=[[/^Core CPI m\/m/i,'근원 CPI 전월비'],[/^Core CPI n\.s\.a/i,'근원 CPI 전월비(계절 미조정)'],[/^Core CPI y\/y/i,'근원 CPI 전년비'],[/^CPI m\/m/i,'CPI 전월비'],[/^CPI y\/y/i,'CPI 전년비'],[/^CPI n\.s\.a/i,'CPI 지수(계절 미조정)'],[/^CPI$/i,'CPI 지수'],[/^Core PPI m\/m/i,'근원 PPI 전월비'],[/^PPI m\/m/i,'PPI 전월비'],[/^Core PCE Price Index m\/m/i,'근원 PCE 전월비'],[/^Core PCE Price Index y\/y/i,'근원 PCE 전년비'],[/^PCE Price Index m\/m/i,'PCE 전월비'],[/^PCE Price Index y\/y/i,'PCE 전년비'],[/^Nonfarm Payrolls/i,'비농업 고용'],[/^Unemployment Rate/i,'실업률'],[/^Average Hourly Earnings m\/m/i,'시간당 임금 전월비'],[/^Average Hourly Earnings y\/y/i,'시간당 임금 전년비'],[/^JOLTS/i,'구인 건수'],[/^Fed Interest Rate Decision/i,'기준금리 (상단)'],[/^Initial Jobless Claims/i,'신규 실업수당 청구'],[/^Continuing Jobless Claims/i,'연속 실업수당 청구'],[/^GDP Growth Rate QoQ Adv/i,'GDP 성장률 속보(연율)'],[/^GDP Growth Rate/i,'GDP 성장률(연율)'],[/^Retail Sales m\/m/i,'소매판매 전월비'],[/^Retail Sales Ex Autos/i,'자동차 제외 소매판매'],[/^ISM Manufacturing PMI/i,'ISM 제조업 PMI'],[/^ISM Services PMI/i,'ISM 서비스업 PMI'],[/^Michigan Consumer Sentiment/i,'미시간 소비자심리'],[/^CB Consumer Confidence/i,'CB 소비자신뢰'],[/^Durable Goods Orders/i,'내구재 주문'],[/^Building Permits/i,'건축 허가'],[/^Housing Starts/i,'주택 착공'],[/^Existing Home Sales/i,'기존주택 판매'],[/^New Home Sales/i,'신규주택 판매'],[/^Industrial Production/i,'산업생산'],[/^ADP/i,'ADP 민간 고용']];
+function macroRows(m){if(!Array.isArray(m)||!m.length)return null;const fmt=(v,x)=>{if(v==null||!Number.isFinite(+v))return'';v=+v;const sf=x.multiplier==='millions'?'M':x.multiplier==='thousands'?'K':x.multiplier==='billions'?'B':'';const n=Math.abs(v)>=100&&!sf?v.toLocaleString('en-US',{maximumFractionDigits:3}):String(+v.toFixed(3));return n+sf+(x.unit==='percent'?'%':'')};
+  return m.slice(0,8).map(x=>{const nm=String(x.name||'');const ko=(MKO.find(([re])=>re.test(nm))||[])[1];return[ko||nm,fmt(x.previous,x)||'미확인',fmt(x.forecast,x)||'미집계',fmt(x.actual,x)]})}
 function viewDate(){return VD||kstNow().date}
 function dShift(d,n){const t=new Date(d+'T12:00:00Z');do{t.setUTCDate(t.getUTCDate()+n)}while([0,6].includes(t.getUTCDay()));return t.toISOString().slice(0,10)}
 let vdMode=null;function dNavSync(){const d=viewDate(),t=kstNow().date;$('#dLab').textContent=kst(new Date(d+'T12:00:00+09:00'),{month:'numeric',day:'numeric',weekday:'short'});$('#dNext').disabled=d>=t;$('#dToday').hidden=!VD;$('#dPrev').disabled=d<='2021-11-05'}
