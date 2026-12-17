@@ -1539,7 +1539,7 @@ const smSkip=x=>/스팩/.test(x.n)||/(\d?우[A-C]?|우\(전환\))$/.test(x.n)||(
 const secOf=(sym,name,nv,cur)=>SOVR[sym]||SOVR['n:'+name]||(SMAP&&sym&&SMAP[sym]&&SMAP[sym][1])||cur||NV2P[nv]||'기타';
 let THOT=[];
 function smAll(){const H=LXD&&LXD.details&&LXD.details.heatmap&&LXD.details.heatmap.stocks;if(!Array.isArray(H))return null;const T={};U.forEach(x=>{if(x.s)T[x.s]=x});
-  const base=H.filter(x=>x&&x.name&&/^\d{6}$/.test(x.symbol)).map(x=>({n:x.name,s:x.symbol,mk:x.market==='KOSDAQ'?'코스닥':'코스피',ch:Number.isFinite(x.changePct)?x.changePct:0,cap:x.marketCap>0?x.marketCap/1e8:0,amt:T[x.symbol]?T[x.symbol].amt:0,nv:x.sector||''})).filter(x=>!smSkip(x));
+  const base=H.filter(x=>x&&x.name&&/^[0-9A-Z]{6}$/.test(x.symbol)).map(x=>({n:x.name,s:x.symbol,mk:x.market==='KOSDAQ'?'코스닥':'코스피',ch:Number.isFinite(x.changePct)?x.changePct:0,cap:x.marketCap>0?x.marketCap/1e8:0,amt:T[x.symbol]?T[x.symbol].amt:0,nv:x.sector||''})).filter(x=>!smSkip(x));
   const TM=THM&&THM.map||{},st={};
   base.forEach(x=>{const r5=STSby&&STSby[x.s]&&Number.isFinite(STSby[x.s].r5)?STSby[x.s].r5:null;(TM[x.s]||[]).forEach(t=>{const o=st[t]??={n:0,sum:0,k:0};o.n++;if(r5!=null){o.sum+=r5;o.k++}})});
   const sc={};Object.entries(st).forEach(([t,o])=>{if(o.k>=3&&o.n<=80)sc[t]=o.sum/o.k});
@@ -1653,7 +1653,7 @@ $('#slBody').addEventListener('click',e=>{if(e.target.closest('[data-close]')){s
 
 /* ---------- RS 강한 종목 ---------- */
 let rsMk='all',rsMin=100,rsKey='sc',rsDir=-1,rsTry=0;
-function rsCapBy(){const H=LXD&&LXD.details&&LXD.details.heatmap&&LXD.details.heatmap.stocks,m={};(Array.isArray(H)?H:[]).forEach(x=>{if(x&&/^\d{6}$/.test(x.symbol)&&x.marketCap>0)m[x.symbol]=x.marketCap/1e8});return m}
+function rsCapBy(){const H=LXD&&LXD.details&&LXD.details.heatmap&&LXD.details.heatmap.stocks,m={};(Array.isArray(H)?H:[]).forEach(x=>{if(x&&/^[0-9A-Z]{6}$/.test(x.symbol)&&x.marketCap>0)m[x.symbol]=x.marketCap/1e8});return m}
 const rsOk=(x,cb)=>{const s=x.sym||x.s||SYM[x.n]||'';return!smSkip({n:x.n,s,cap:cb[s]})};
 function rsLive(off){const S=LTOP.snaps,N=S.length,ret=(c,n)=>c&&c.length>off+n&&c[c.length-1-off-n]>0?(c[c.length-1-off]/c[c.length-1-off-n]-1)*100:null;
   const sp=(sym,i)=>i>=0&&S[i].by[sym]?S[i].by[sym].price:null,qx=i=>i>=0?LIVE.qixBy[S[i].date]:null,rq=(sym,n)=>{const a=sp(sym,N-1-off),b=sp(sym,N-1-off-n),ia=qx(N-1-off),ib=qx(N-1-off-n);return a&&b&&ia&&ib?((a/b-1)-(ia/ib-1))*100:null};
@@ -1680,7 +1680,7 @@ function ddEps(s){let pk=0,ep=null;const eps=[];for(let i=0;i<s.length;i++){if(s
 function ddFootSet(){if(liveState==='live'&&STS)$('#ddFoot').textContent=`목록은 마켓노트 서버의 종목 일봉 통계(${STS.date} 마감, 무수정 종가)이고, 종목을 눌러 여는 상세 분석은 20년 일별 종가로 계산합니다.`}
 const DDX={},DDP={};
 async function ddFetch(sym,k){const r=await getJ('/api/drawdown?symbol='+sym,40000);if(r&&r.status==='FETCHING'&&k<8){DDP[sym]=r.progress&&r.progress.rows?r.progress.rows.toLocaleString()+'일치 받음':'준비 중';const n=Object.keys(DDL).find(n=>(SYM[n]||(DDX[n]&&DDX[n].sym))===sym);if(n&&ddSel===n)ddDetail();await new Promise(f=>setTimeout(f,5000));return ddFetch(sym,k+1)}delete DDP[sym];return r}
-function ddPool(){const m=new Map();DD.forEach(x=>m.set(x.n,{n:x.n,s:x.sym||SYM[x.n]||'',mk:x.mk||'',t:x.t||''}));(LXD&&LXD.details&&LXD.details.heatmap&&LXD.details.heatmap.stocks||[]).forEach(x=>{if(x&&x.name&&/^\d{6}$/.test(x.symbol)&&!m.has(x.name))m.set(x.name,{n:x.name,s:x.symbol,mk:x.market==='KOSDAQ'?'코스닥':'코스피',t:x.sector||''})});U.forEach(x=>{if(!m.has(x.n))m.set(x.n,{n:x.n,s:x.s||SYM[x.n]||'',mk:x.mk||'',t:x.t||''})});return[...m.values()]}
+function ddPool(){const m=new Map();DD.forEach(x=>m.set(x.n,{n:x.n,s:x.sym||SYM[x.n]||'',mk:x.mk||'',t:x.t||''}));(LXD&&LXD.details&&LXD.details.heatmap&&LXD.details.heatmap.stocks||[]).forEach(x=>{if(x&&x.name&&/^[0-9A-Z]{6}$/.test(x.symbol)&&!m.has(x.name))m.set(x.name,{n:x.name,s:x.symbol,mk:x.market==='KOSDAQ'?'코스닥':'코스피',t:x.sector||''})});U.forEach(x=>{if(!m.has(x.n))m.set(x.n,{n:x.n,s:x.s||SYM[x.n]||'',mk:x.mk||'',t:x.t||''})});return[...m.values()]}
 function ddHits(){const q=$('#ddQ').value.trim().toLowerCase().replace(/\s+/g,''),box=$('#ddHits');if(!q){box.hidden=true;return}
   const L=ddPool().map(x=>{const n=x.n.toLowerCase().replace(/\s+/g,'');const sc=n===q||x.s===q?0:n.startsWith(q)||x.s.startsWith(q)?1:n.includes(q)?2:9;return[sc,x]}).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length).slice(0,8);
   box.innerHTML=L.length?L.map(([,x])=>`<button type="button" data-n="${esc(x.n)}"><b>${esc(x.n)}</b><span class="mut">${esc([x.mk,x.t].filter(Boolean).join(' · '))}</span></button>`).join(''):'<p class="sm mut" style="padding:9px 10px;margin:0">찾는 종목이 없습니다</p>';box.hidden=false}
@@ -2308,7 +2308,7 @@ function lxAssets(){
   Object.entries(LX_US).forEach(([id,k])=>{const r=rows[k],a=A.find(y=>y.id===id);if(!r||!a)return;const sq=(r.series||[]).filter(q=>q&&q.value>0&&Number.isFinite(q.at));set(a,sq.length>3?[r.previousClose,...sq.map(q=>q.value)]:[r.previousClose,r.value],r.previousClose,Date.parse(r.asOf||r.collectedAt),'Yahoo Finance · '+(r.marketState==='REGULAR'?'장중':'최근 종가'),r.sourceUrl,sq.length>3?[null,...sq.map(q=>q.at)]:null)});
   LX_NEW.forEach(([id,n,g,k,u,d])=>{const r=rows[k];if(!r)return;let a=A.find(y=>y.id===id);if(!a){a={id,g,n,u,d,v:0};A.push(a)}set(a,[r.previousClose,r.value],r.previousClose,Date.parse(r.asOf||r.collectedAt),'Yahoo Finance',r.sourceUrl)});
   if(LTOP){[...LTOP.L].sort((a,b)=>b.amt-a.amt).slice(0,40).forEach(x=>{if(!A.find(a=>a.id===x.sym))A.push({id:x.sym,g:'kr',n:x.n,u:'원',d:0,v:0})});
-    A.filter(a=>a.g==='kr'&&/^\d{6}$/.test(a.id)).forEach(a=>{const cur=LTOP.L.find(x=>x.sym===a.id);if(!cur||!(cur.price>0))return;const sn=LTOP.snaps.filter(q=>q.by[a.id]&&q.by[a.id].price>0),hs=sn.map(q=>q.by[a.id].price),prev=cur.price/(1+cur.ch/100);set(a,hs.length>1?hs:[prev,cur.price],prev,Date.parse(LTOP.asOf),`마켓노트 서버 · ${LTOP.date} 정규장`,'https://m.stock.naver.com/domestic/stock/'+a.id+'/total',null,hs.length>1?sn.map(q=>q.date):null)})}
+    A.filter(a=>a.g==='kr'&&/^[0-9A-Z]{6}$/.test(a.id)).forEach(a=>{const cur=LTOP.L.find(x=>x.sym===a.id);if(!cur||!(cur.price>0))return;const sn=LTOP.snaps.filter(q=>q.by[a.id]&&q.by[a.id].price>0),hs=sn.map(q=>q.by[a.id].price),prev=cur.price/(1+cur.ch/100);set(a,hs.length>1?hs:[prev,cur.price],prev,Date.parse(LTOP.asOf),`마켓노트 서버 · ${LTOP.date} 정규장`,'https://m.stock.naver.com/domestic/stock/'+a.id+'/total',null,hs.length>1?sn.map(q=>q.date):null)})}
   ((LXQ&&LXQ.rows)||[]).forEach(r=>{if(r.group==='sector'||!(r.value>0)||!(r.previousClose>0))return;const id=r.id==='^VIX'?'VIX':r.id;let a=A.find(y=>y.id===id);if(!a){const gl=r.group==='volatility'||r.group==='global';a={id,g:gl?'m':'us',n:r.name,u:gl?'pt':'USD',d:r.value>=1000?1:2,v:0};A.push(a)}set(a,[r.previousClose,r.value],r.previousClose,Date.parse(r.asOf),'Yahoo Finance · 15분 단위',r.sourceUrl)});
   for(let i=A.length-1;i>=0;i--)if(!A[i].live)A.splice(i,1);
   ['kr','us'].forEach(g=>{const h=H[g];h.watch=h.watch.filter(has);if(!h.watch.length)h.watch=A.filter(a=>a.g===g).slice(0,5).map(a=>a.id);if(!has(h.sel))h.sel=h.watch[0]||(A.find(a=>a.g===g)||A[0]).id})}
@@ -2348,8 +2348,8 @@ function dShift(d,n){const t=new Date(d+'T12:00:00Z');do{t.setUTCDate(t.getUTCDa
 let vdMode=null;function dNavSync(){const d=viewDate(),t=kstNow().date;$('#dLab').textContent=kst(new Date(d+'T12:00:00+09:00'),{month:'numeric',day:'numeric',weekday:'short'});$('#dNext').disabled=d>=t;$('#dToday').hidden=!VD;$('#dPrev').disabled=d<='2021-11-05'}
 function dGo(d){const t=kstNow().date;if(d>=t)d=null;if(d&&!VD){vdMode=modeSel;if(modeSel==='auto')modeSel='live'}if(!d&&VD&&vdMode){modeSel=vdMode;vdMode=null}VD=d;LTOP=null;LXS=null;LXP=null;LXD=null;LXBR=null;LXM=null;LXSE=null;PRE.length=0;AFT.length=0;REG.length=0;dNavSync();$('#tdMeta').textContent='불러오는 중…';liveLoad()}
 /* 종목·섹터 이름을 누르면 네이버 증권으로 */
-function nameIndex(){const m={};Object.entries(SYM).forEach(([n,c])=>{if(/^\d{6}$/.test(c))m[n]=c});(STS&&STS.stocks||[]).forEach(q=>{if(q.n&&/^\d{6}$/.test(q.s))m[q.n]=q.s});
-  const S=LXS&&LXS.sessions;S&&Object.values(S).forEach(x=>(x.stocks||[]).forEach(t=>{if(t.name&&/^\d{6}$/.test(t.symbol))m[t.name]=t.symbol}));return m}
+function nameIndex(){const m={};Object.entries(SYM).forEach(([n,c])=>{if(/^[0-9A-Z]{6}$/.test(c))m[n]=c});(STS&&STS.stocks||[]).forEach(q=>{if(q.n&&/^[0-9A-Z]{6}$/.test(q.s))m[q.n]=q.s});
+  const S=LXS&&LXS.sessions;S&&Object.values(S).forEach(x=>(x.stocks||[]).forEach(t=>{if(t.name&&/^[0-9A-Z]{6}$/.test(t.symbol))m[t.name]=t.symbol}));return m}
 function sectorNames(){const n=new Set();(LXD&&LXD.details&&LXD.details.heatmap&&LXD.details.heatmap.stocks||[]).forEach(x=>x.sector&&n.add(x.sector));SPATH.forEach(x=>{n.add(x.n);x.full&&n.add(x.full)});THEMES.forEach(t=>n.add(t.n));return n}
 function naverUrl(txt){const t=String(txt||'').trim().replace(/\s+/g,' ');if(!t||t.length>30)return null;const N=nameIndex();if(N[t])return'https://m.stock.naver.com/domestic/stock/'+N[t]+'/total';
   if(sectorNames().has(t)){const sp=SPATH.find(x=>x.n===t&&x.full),full=sp?sp.full:t;return'https://search.naver.com/search.naver?where=nexearch&query='+encodeURIComponent(full+' 관련주')}return null}
