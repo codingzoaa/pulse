@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: mkdir -p _site && cp index.html _site/ && cp -r data _site/ && touch _site/.nojekyll
+      - run: mkdir -p _site && cp index.html sw.js manifest.webmanifest _site/ && cp -r data icons _site/ && touch _site/.nojekyll
       - name: KIND 투자주의환기·거래정지 목록
         continue-on-error: true
         run: node scripts/kind-flags.mjs > /tmp/flags.json && cp /tmp/flags.json _site/data/stock-flags.json
