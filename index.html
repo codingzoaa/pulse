@@ -2449,7 +2449,7 @@ function fgdOpen(k){const F=LXQ&&LXQ.fng;if(!F||!F.hist)return;fgdK=k||fgdK;let 
   if(!D){D=document.createElement('dialog');D.id='fgDlg';D.className='fgdlg';D.setAttribute('aria-labelledby','fgdH');document.body.appendChild(D);
     D.addEventListener('click',e=>{if(e.target===D||e.target.closest('[data-fgx]'))D.close();const b=e.target.closest('[data-fv]');if(b){fgdK=b.dataset.fv;fgdDraw()}});}
   fgdDraw();if(!D.open)D.showModal()}
-function fgdDraw(){const F=LXQ.fng,D=$('#fgDlg'),fg=fgdK==='fg',L=(fg?F.hist.fg:F.hist.pc)||[];
+function fgdDraw(){const F=LXQ.fng,D=$('#fgDlg'),fg=fgdK==='fg',y1=new Date(Date.now()-366*864e5).toISOString().slice(0,10),L=((fg?F.hist.fg:F.hist.pc)||[]).filter(x=>x[0]>=y1);
   const W=760,H=320,l=44,r=16,t=14,b=28,ys=L.map(x=>x[1]),lo=fg?0:Math.max(0,Math.floor((Math.min(...ys)-.05)*10)/10),hi=fg?100:Math.ceil((Math.max(...ys)+.05)*10)/10;
   const X=i=>l+(W-l-r)*(L.length>1?i/(L.length-1):0),Y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo||1));
   const grid=fg?[0,25,45,55,75,100]:Array.from({length:5},(_,i)=>lo+(hi-lo)*i/4);
