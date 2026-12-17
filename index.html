@@ -348,6 +348,7 @@ button{min-height:40px;padding:0 14px}
 
 /* ---- 통합 일정 ---- */
 .calhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.calhd h1{margin:0}
+.mwb{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}.mwc{margin:2px 0 6px;padding-left:4px;list-style:none}.mwc li{font-size:14px;margin:2px 0}.mwrule ol{margin:4px 0 8px;padding-left:20px}.mwrule p{margin:6px 0}
 .ccats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
 .ccats button{min-height:36px;padding:0 12px;font-size:14px;border:1.5px solid color-mix(in srgb,var(--k) 45%,var(--bg));color:var(--k);background:color-mix(in srgb,var(--k) 7%,var(--bg))}
 .ccats button[aria-pressed=true]{background:var(--k);color:var(--bg);border-color:var(--k)}.ccats .num{opacity:.75;font-weight:400;margin-left:2px}
@@ -791,6 +792,7 @@ button{min-height:40px;padding:0 14px}
 <section class="view band" id="v-calendar">
   <div class="wrap">
     <div class="calhd"><h1>통합 일정</h1><span class="sm mut" id="calMeta"></span></div>
+    <div class="tabs sm2" id="calRg" role="group" aria-label="국가" style="margin-top:10px"><button type="button" data-v="all">전체</button><button type="button" data-v="한국">🇰🇷 한국</button><button type="button" data-v="미국">🇺🇸 미국</button></div>
     <div class="ccats" id="calCats" role="group" aria-label="일정 종류"></div>
     <div class="calbar"><input type="search" id="calQ" placeholder="종목·일정 검색" aria-label="종목·일정 검색"><div class="tabs sm2" id="calView" role="group" aria-label="보기 방식"><button type="button" data-v="month">달력</button><button type="button" data-v="list">목록</button></div></div>
     <div class="calgrid">
@@ -802,6 +804,14 @@ button{min-height:40px;padding:0 14px}
         <h2 id="calSelT"></h2>
         <div id="calSelL"></div>
         <details id="calUp" class="calup"></details>
+        <details class="calup mwrule" id="calRule"><summary>투자경고·투자위험·단기과열 해제 조건</summary>
+          <div class="sm"><p><b>투자경고</b> · 지정일부터 10일째 되는 날 이후를 판단일로 보고, 판단일 종가가 아래 세 가지에 <b>모두 해당하지 않으면</b> 다음 날 해제됩니다.</p>
+          <ol><li>5일 전 종가보다 60% 이상 올랐다</li><li>15일 전 종가보다 100% 이상 올랐다</li><li>최근 15일 종가 중 가장 높다</li></ol>
+          <p>해제되지 않으면 다음 거래일 종가로 매일 다시 판단합니다. 해제 뒤에는 투자주의로 하루 지정될 수 있습니다. 2025년 12월 29일부터 시가총액 상위 100위 종목은 투자경고 지정에서 빠집니다.</p>
+          <p><b>투자위험</b> · 지정 후 10일째 이후 같은 세 가지 기준으로 판단하며, 해제되면 투자경고로 내려갑니다.</p>
+          <p><b>단기과열</b> · 지정일 포함 3거래일 동안 30분 단일가매매 후 다음 거래일에 자동 해제됩니다. 마지막 날 종가가 지정일 전날 종가보다 20% 이상 높으면 3거래일 연장됩니다(1회).</p>
+          <p class="mut">지정 목록은 LS증권 시장경보 조회(평일 3시간마다), 주가 조건은 서버 일봉(무수정 종가)으로 계산한 예상입니다. 확정 해제는 한국거래소 KIND 공시로 확인하세요. 기준은 KRX 공지(투자경고종목 지정해제 및 재지정 예고) 문구를 따랐습니다.</p></div></details>
+        
         <p class="sm mut">종목이슈: 전시회·컨퍼런스·만기 · 공모: 상장 예정과 청약 · 실적: 국내 실적 발표 기록과 미국 시가총액 300억 달러 이상 종목 · 경제지표: 한국·미국 주요 지표(이전·예상·발표 수치 포함). 미국 지표는 미 동부 시각을 함께 적었습니다.</p>
       </div>
     </div>
@@ -1093,7 +1103,7 @@ const E=[
  {d:4,t:'10:00',c:'국내',n:'샘플모빌리티 기업설명회',i:1,f:'',a:'',k:'실적'}
 ].map(e=>{const[h,mi]=e.t.split(':').map(Number);e.at=Date.UTC(MY,MM,MD+e.d,h-9,mi);e.k=e.k||'경제지표';return e}).sort((a,b)=>a.at-b.at);
 /* ---------- 통합 일정 (달력·목록) ---------- */
-const CK={'종목이슈':{c:'#d6336c',s:'이슈'},'공모':{c:'#2e7d32',s:'공모'},'경제지표':{c:'#1d5bd8',s:'지표'},'실적':{c:'#7b3fe4',s:'실적'}};
+const CK={'종목이슈':{c:'#d6336c',s:'이슈'},'공모':{c:'#2e7d32',s:'공모'},'경제지표':{c:'#1d5bd8',s:'지표'},'실적':{c:'#7b3fe4',s:'실적'},'시장경보':{c:'#e8590c',s:'경보'}};
 const pad2=n=>String(n).padStart(2,'0');
 const ymd=ts=>{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date(ts)).forEach(x=>p[x.type]=x.value);return`${p.year}-${pad2(p.month)}-${pad2(p.day)}`};
 const TODAY=ymd(Date.now()),[TY,TM,TD]=TODAY.split('-').map(Number);
@@ -1133,8 +1143,33 @@ const CEV=(()=>{
   return L.map((e,ix)=>{const b=new Date(Date.UTC(TY,TM-1,TD+e.o)),y=b.getUTCFullYear(),m=b.getUTCMonth(),d=b.getUTCDate();let at,nt=false;
     if(e.et){const[h,mi]=e.et.split(':').map(Number);at=wall(y,m,d,h,mi,'America/New_York')}else if(e.t){const[h,mi]=e.t.split(':').map(Number);at=wall(y,m,d,h,mi,'Asia/Seoul')}else{at=wall(y,m,d,0,0,'Asia/Seoul');nt=true}
     return{...e,id:ix,at,nt,day:ymd(at)}}).sort((a,b)=>a.at-b.at||b.i-a.i)})();
-let calView=store.get('pulse.cal.view','month'),calCat='전체',calQ='',calSel=TODAY,calYM=[TY,TM-1];
-const evFilt=()=>CEV.filter(e=>(calCat==='전체'||e.k===calCat)&&(!calQ||(e.n+e.sc+e.k).toLowerCase().includes(calQ)));
+
+/* ---------- 시장경보(투자경고·투자위험·단기과열) 해제 ---------- */
+let MW=null,MWst=0,MWat=0;
+const KRX_OFF=new Set(['2026-12-25','2026-12-31','2027-01-01','2027-02-08','2027-02-09','2027-03-01']);
+const isTd=d=>{const w=new Date(d+'T00:00:00Z').getUTCDay();return w>0&&w<6&&!KRX_OFF.has(d)};
+const tdAdd=(d,n)=>{let t=new Date(d+'T00:00:00Z');const st=n>=0?1:-1;while(n!==0){t=new Date(+t+st*864e5);const k=t.toISOString().slice(0,10);if(isTd(k))n-=st}return t.toISOString().slice(0,10)};
+const MWK={warning:'투자경고',risk:'투자위험',overheat:'단기과열'};
+function mwLoad(){if(MWst===1||(MW&&Date.now()-MWat<30*60e3))return Promise.resolve(MW);MWst=1;
+  return getJ('/api/market-warnings').then(j=>{MWat=Date.now();MWst=0;if(j&&j.lists){MW=j;mwFlags();mwBuild();return MW}return null}).catch(()=>{MWst=0;MWat=Date.now();return null})}
+function mwFlags(){if(!MW||!MW.lists)return;const names=[...(MW.lists.hwangi||[]),...(MW.lists.halt||[])].map(x=>x.name);if(!names.length)return;
+  if(!SFLAG||!SFLAG.set.size){SFLAG={asOf:MW.asOf,set:new Set(names),src:'LS'};if(route==='rs')rsView();if(route==='sector-map')secMap()}}
+function mwCheck(x){const q=STSby&&STSby[x.symbol],P=q&&Array.isArray(q.p)?q.p:null;if(!P||P.length<16)return null;
+  const c=P.at(-1),r5=(c/P.at(-6)-1)*100,r15=(c/P.at(-16)-1)*100,hi=c>=Math.max(...P.slice(-15));
+  const th=Math.min(1.6*P.at(-5),2*P.at(-15),Math.max(...P.slice(-14)));return{c,r5,r15,hi,th,ok:r5<60&&r15<100&&!hi}}
+function mwBuild(){MWEV=[];if(!MW||!MW.lists)return;const base=(STS&&STS.date)||TODAY,ev=(day,n,html,i=2)=>MWEV.push({id:'mw'+MWEV.length,k:'시장경보',rg:'한국',n,i,sc:'시장경보 해제',src:'LS증권 시장경보 목록',at:wall(...day.split('-').map((v,j)=>j===1?v-1:+v),9,0,'Asia/Seoul'),nt:true,day,mw:html});
+  const won=v=>Math.floor(v).toLocaleString('ko-KR')+'원',ck=(b,t)=>`<li>${b?'✅':'❌'} ${t}</li>`;
+  ['warning','risk'].forEach(kind=>(MW.lists[kind]||[]).forEach(x=>{if(!x.since)return;const d10=tdAdd(x.since,9),nxt=tdAdd(base,1),J=d10>nxt?d10:nxt,R=tdAdd(J,1),m=mwCheck(x),lab=MWK[kind];
+    const body=`<div class="mwb"><p class="sm">지정일 <b>${esc(x.since)}</b> · 10일째(첫 판단일) <b>${d10}</b> · 다음 판단일 <b>${J}</b> → 조건을 모두 벗어나면 <b>${R}</b> 해제${kind==='risk'?' (투자위험 해제 시 투자경고로 내려갑니다)':''}</p>${m?`<p class="sm" style="margin:6px 0 2px">최근 종가 ${won(m.c)} 기준 상태</p><ul class="mwc">${ck(m.r5<60,`5일 전 종가 대비 +60% 미만 (현재 ${pct(m.r5,1)})`)}${ck(m.r15<100,`15일 전 종가 대비 +100% 미만 (현재 ${pct(m.r15,1)})`)}${ck(!m.hi,'최근 15일 종가 중 최고가 아님'+(m.hi?' (지금 최고가)':''))}</ul><p class="sm">${J===nxt?`판단일(${J}) 종가가 <b>${won(m.th)} 미만</b>이면 세 조건을 모두 벗어나 ${R} 해제됩니다.`:`${J}이 첫 판단일이라 그날 종가로 다시 판단합니다.`}</p>`:'<p class="sm mut">일봉 자료가 부족해 조건을 계산하지 못했습니다.</p>'}</div>`;
+    ev(R,`${m&&m.ok&&J===nxt?'해제 예상':'해제 가능일'} · ${x.name} (${lab})`,body,m&&m.ok?3:2)}));
+  (MW.lists.overheat||[]).forEach(x=>{if(!x.until)return;const R=tdAdd(x.until,1);
+    ev(R,`해제 예정 · ${x.name} (단기과열)`,`<div class="mwb"><p class="sm">지정일 <b>${esc(x.since||'-')}</b> · 단일가매매 마지막 날 <b>${esc(x.until)}</b> → <b>${R}</b> 자동 해제 예정</p><p class="sm mut">단, 마지막 날 종가가 지정일 전날 종가보다 20% 이상 높으면 3거래일 연장됩니다(1회).</p></div>`,1)});
+  (MW.released||[]).forEach(x=>ev(x.releasedOn,`해제됨 · ${x.name} (${MWK[x.kind]||x.kind})`,`<p class="sm">${esc(x.releasedOn)} 목록에서 빠졌습니다(지정일 ${esc(x.since||'-')}).</p>`,2))}
+
+let calRg=store.get('pulse.cal.rg','all'),MWEV=[],calView=store.get('pulse.cal.view','month'),calCat='전체',calQ='',calSel=TODAY,calYM=[TY,TM-1];
+const evRg=e=>e.rg||(/미국|FOMC|연준|Cboe|Nasdaq|BLS|BEA|CES|JP모건|글로벌 IT/.test((e.n||'')+' '+(e.src||''))?'미국':'한국');
+const allEv=()=>CEV.concat(MWEV).sort((a,b)=>a.at-b.at||b.i-a.i);
+const evFilt=()=>allEv().filter(e=>(calRg==='all'||evRg(e)===calRg)&&(calCat==='전체'||e.k===calCat)&&(!calQ||(e.n+e.sc+e.k).toLowerCase().includes(calQ)));
 const etLine=e=>{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).formatToParts(new Date(e.at)).forEach(x=>p[x.type]=x.value);return`미 동부 ${p.month}.${p.day} ${p.hour}:${p.minute} ${p.timeZoneName}`};
 const evTime=e=>e.nt?'시각 미정':hm(new Date(e.at))+' KST';
 const evTag=e=>`<span class="ctag" style="--k:${CK[e.k].c}">${esc(e.k==='공모'?'공모일정':e.k==='실적'?'실적발표':e.k)}</span>${e.i===3?'<span class="sm star">★ 중요</span>':''}`;
@@ -1147,12 +1182,13 @@ function ipoHTML(e){const d=e.ipo;if(!d)return'';const band=ipoWon(d.priceLow)&&
   <p class="sm mut">${lk.length?'':'6개월 안에 풀리는 보호예수 물량이 없습니다. '}비율은 상장주식수 대비입니다. 보호예수가 풀리는 날 매도 물량이 늘 수 있습니다.</p>`:''}
   <p class="sm"><a href="${esc(e.url||'https://kind.krx.co.kr/listinvstg/pubofrprogcom.do?method=searchPubofrProgComMain')}" target="_blank" rel="noopener noreferrer">KIND 공모 상세 ↗</a></p></details>`}
 function evCard(e){const past=e.at<Date.now();
-  return`<article class="evc" style="--k:${CK[e.k].c}"><div>${evTag(e)}</div><h3>${esc(e.n)}</h3>${e.biz?`<p class="sm biz">${esc(e.biz)}</p>`:''}<p class="sm">${esc(e.day)} · ${evTime(e)} · ${esc(e.sc)}</p>${e.et?`<p class="sm mut">${esc(etLine(e))}</p>`:''}${e.co&&e.co.length?`<p class="sm">${esc(e.co.join(', '))}${e.coN>e.co.length?` 외 ${e.coN-e.co.length}곳`:''}</p>`:''}<p class="sm mut">${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.src)}</a>`:esc(e.src)} · 중요도 ${['낮음','보통','높음'][e.i-1]}</p>${e.k==='공모'?ipoHTML(e):''}
+  return`<article class="evc" style="--k:${CK[e.k].c}"><div>${evTag(e)}</div><h3>${esc(e.n)}</h3>${e.biz?`<p class="sm biz">${esc(e.biz)}</p>`:''}<p class="sm">${esc(e.day)} · ${evTime(e)} · ${esc(e.sc)}</p>${e.et?`<p class="sm mut">${esc(etLine(e))}</p>`:''}${e.co&&e.co.length?`<p class="sm">${esc(e.co.join(', '))}${e.coN>e.co.length?` 외 ${e.coN-e.co.length}곳`:''}</p>`:''}<p class="sm mut">${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.src)}</a>`:esc(e.src)} · 중요도 ${['낮음','보통','높음'][e.i-1]}</p>${e.k==='공모'?ipoHTML(e):''}${e.mw||''}
   ${e.r?`<table class="num evt" data-xp="1"><thead><tr><th>지표</th><th class="r">이전</th><th class="r">예상</th><th class="r">발표</th></tr></thead><tbody>${e.r.map(([a,p,f,v])=>{const fv=parseFloat(f),vv=parseFloat(v),cl=v&&!isNaN(fv)&&!isNaN(vv)&&vv!==fv?(vv>fv?'up':'dn'):'';return`<tr><td>${esc(a)}</td><td class="r">${esc(p)}</td><td class="r">${esc(f)}</td><td class="r ${cl}"><b>${v?esc(v):past?'집계 중':'발표 전'}</b></td></tr>`}).join('')}</tbody></table>${e.rsrc?`<p class="sm mut">수치·예상치: ${esc(e.rsrc)} · 단위는 각 지표 기준</p>`:''}`:''}</article>`}
-function cal(){
+function cal(){if(MW)mwBuild();if(!MW||Date.now()-MWat>30*60e3)mwLoad().then(r=>{if(r&&route==='calendar')cal()});
   const n=Date.now(),list=evFilt(),ks=krState();
   $('#calMeta').textContent=`${kst(new Date(),{month:'2-digit',day:'2-digit'})} ${hm(new Date())} KST · ${ks[0]} · 모든 시각은 한국 시간`;
-  $('#calCats').innerHTML=['전체','종목이슈','공모','경제지표','실적'].map(k=>{const c=k==='전체'?CEV.length:CEV.filter(e=>e.k===k).length,nm=k==='전체'?'전체일정':k==='공모'?'공모일정':k==='실적'?'실적발표':k;return`<button type="button" data-k="${k}" aria-pressed="${k===calCat}" style="--k:${k==='전체'?'var(--ink)':CK[k].c}">${nm} <span class="num">${c}</span></button>`}).join('');
+  const RV=allEv().filter(e=>calRg==='all'||evRg(e)===calRg);$$('#calRg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===calRg));
+  $('#calCats').innerHTML=['전체','종목이슈','공모','경제지표','실적','시장경보'].map(k=>{const c=k==='전체'?RV.length:RV.filter(e=>e.k===k).length,nm=k==='전체'?'전체일정':k==='공모'?'공모일정':k==='실적'?'실적발표':k==='시장경보'?'경보 해제':k;return`<button type="button" data-k="${k}" aria-pressed="${k===calCat}" style="--k:${k==='전체'?'var(--ink)':CK[k].c}">${nm} <span class="num">${c}</span></button>`}).join('');
   $$('#calView button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===calView));
   const[y,m]=calYM;$('#calMon').textContent=`${y}년 ${m+1}월`;
   if(calView==='month'){const dow=new Date(Date.UTC(y,m,1)).getUTCDay(),days=new Date(Date.UTC(y,m+1,0)).getUTCDate(),wk=Math.ceil((dow+days)/7);let h='<div class="mg-h">'+'일월화수목금토'.split('').map((d,i)=>`<span class="${i===0?'up':i===6?'dn':''}">${d}</span>`).join('')+'</div><div class="mg">';
@@ -1173,6 +1209,7 @@ function cal(){
   $('#cme').innerHTML=[['주간 개장',ft(o),'시카고 일요일 17:00'],['매일 정비 시간',`${hm(new Date(mS))}–${hm(new Date(mE))}`,'월–목 시카고 16:00–17:00'],['주간 마감',ft(cl),'시카고 금요일 16:00'],['지금',live?'거래 중':'휴장 또는 정비 중','한국 시간 '+hm(new Date())]].map(r=>`<div><span class="sm mut">${r[0]}</span><b style="display:block;font-size:18px">${esc(r[1])}</b><span class="sm mut">${r[2]}</span></div>`).join('');
   $('#todayEv').innerHTML=E.filter(e=>kst(new Date(e.at),{day:'numeric'})===kst(new Date(),{day:'numeric'})&&e.i>=2).map(e=>`<li style="grid-template-columns:60px minmax(0,1fr)"><b class="num">${hm(new Date(e.at))}</b><span>${esc(e.c)} ${esc(e.n)}</span></li>`).join('')||'<li class="mut" style="display:block">오늘은 중요 발표가 없습니다.</li>';
 }
+$('#calRg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;calRg=b.dataset.v;store.set('pulse.cal.rg',calRg);cal()});
 $('#calCats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;calCat=b.dataset.k;cal()});
 $('#calView').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;calView=b.dataset.v;store.set('pulse.cal.view',calView);cal()});
 $('#calQ').addEventListener('input',e=>{calQ=e.target.value.trim().toLowerCase();cal()});
@@ -1534,7 +1571,7 @@ let SFLAG=null,THM=null,THMst=0;
 function thmLoad(){if(THM||THMst||liveState!=='live')return;THMst=1;getJ('/api/stock-themes',20000).then(r=>{THM=r&&r.map?r:{wait:r&&r.run||null};if(route==='sector-map')secMap()}).catch(()=>{THMst=0})}
 const T2S=[[/HBM|유리기판|CXL|온디바이스|팹리스|파운드리|PIM|낸드|DRAM|메모리|반도체|패키징|웨이퍼|EUV/,'반도체'],[/2차전지|배터리|리튬|양극재|음극재|전해질|분리막|전고체|폐배터리|LFP|나트륨/,'2차전지'],[/원전|원자력|SMR|우라늄/,'원전'],[/변압기|전선|송배전|전력|ESS|스마트그리드|초고압/,'전력기기'],[/휴머노이드|로봇|감속기/,'로봇'],[/방산|방위|군사/,'방산'],[/조선|LNG선|선박/,'조선'],[/우주|위성|UAM|드론|항공우주/,'우주항공'],[/화장품|뷰티|미용/,'화장품'],[/보안|해킹|사이버/,'사이버보안'],[/스테이블코인|가상화폐|비트코인|블록체인|STO|토큰증권|핀테크|간편결제|전자결제/,'핀테크'],[/태양광|풍력|수소|신재생|탄소/,'신재생에너지'],[/바이오|제약|신약|항암|비만|치매|백신|진단|줄기세포|mRNA|CMO|CDMO|유전자|면역|의료기기/,'바이오'],[/엔터|K-POP|아이돌|드라마|영화|게임|웹툰|콘텐츠|음원/,'엔터·콘텐츠'],[/인공지능|AI|챗봇|클라우드|SaaS|소프트웨어|빅데이터|양자|데이터센터/,'IT서비스'],[/전기차|자율주행|자동차|타이어/,'자동차'],[/5G|6G|광통신|통신장비/,'통신'],[/재건|건설|플랜트/,'건설·EPC'],[/K-푸드|라면|음식료|식품/,'음식료']];
 const t2s=t=>{for(const[re,x]of T2S)if(re.test(t))return x;return null};
-async function smapLoad(){thmLoad();if(SMAP||SMAPst)return;SMAPst=1;try{const [r,f]=await Promise.all([fetch('data/stock-sectors.json',{cache:'no-cache'}),fetch('data/stock-flags.json',{cache:'no-cache'}).catch(()=>null)]);if(f&&f.ok){const j=await f.json();SFLAG={asOf:j.asOf,set:new Set([...(j.hwangi||[]),...(j.halt||[])])}}if(r.ok){SMAP=(await r.json()).map||{};if(route==='sector-map')secMap()}}catch{}SMAPst=SMAP?2:0}
+async function smapLoad(){thmLoad();mwLoad();if(SMAP||SMAPst)return;SMAPst=1;try{const [r,f]=await Promise.all([fetch('data/stock-sectors.json',{cache:'no-cache'}),fetch('data/stock-flags.json',{cache:'no-cache'}).catch(()=>null)]);if(f&&f.ok){const j=await f.json();SFLAG={asOf:j.asOf,set:new Set([...(j.hwangi||[]),...(j.halt||[])])};mwFlags()}if(r.ok){SMAP=(await r.json()).map||{};if(route==='sector-map')secMap()}}catch{}SMAPst=SMAP?2:0}
 const smSkip=x=>/스팩/.test(x.n)||/(\d?우[A-C]?|우\(전환\))$/.test(x.n)||(x.s&&!/0$/.test(x.s))||/ETN|ETF/.test(x.n)||/^(KODEX|TIGER|ACE|RISE|PLUS|SOL|HANARO|KOSEF|ARIRANG|KBSTAR|TIMEFOLIO|KIWOOM|KoAct|WON|BNK|1Q|UNICORN|히어로즈|파워|마이다스|에셋플러스|TRUSTON|VITA|FOCUS|ITF|DAISHIN343)\s/.test(x.n)||(SFLAG&&SFLAG.set.has(x.n))||(Number.isFinite(x.cap)&&x.cap>0&&x.cap<1000);
 const secOf=(sym,name,nv,cur)=>SOVR[sym]||SOVR['n:'+name]||(SMAP&&sym&&SMAP[sym]&&SMAP[sym][1])||cur||NV2P[nv]||'기타';
 let THOT=[];
@@ -2336,7 +2373,7 @@ function lxLists(){
     ISS.length=0;[...pick('국장').slice(0,7),...pick('미장').slice(0,7)].forEach(i=>ISS.push({...i,n:0,o:0}));MNEWS.length=0;it.slice(0,8).forEach(i=>MNEWS.push({...i,x:[]}))}
   const ev=(LXBR&&LXBR.events)||[];if(ev.length){const imp={'높음':3,'보통':2,'낮음':1};CEV.length=0;
     ev.forEach((e,ix)=>{const at=Date.parse(e.at);if(!Number.isFinite(at)||!CK[e.category])return;if(String(e.id||'').startsWith('kind-ir-'))return;const co=(e.companies||[]).map(c=>c&&c.name).filter(Boolean);
-      CEV.push({id:ix,k:e.category,n:String(e.title||''),i:imp[e.importance]||2,sc:e.sectors||'',src:e.source||'',url:okUrl(e.sourceUrl),co:co.slice(0,8),coN:co.length,at,nt:!!e.dateOnly,day:ymd(at),ipo:e.ipo&&typeof e.ipo==='object'?e.ipo:null,biz:e.profile&&typeof e.profile.ko==='string'?e.profile.ko:'',r:macroRows(e.metrics),rsrc:Array.isArray(e.metrics)&&e.metrics.length?(e.metrics[0].source||''):''})});
+      CEV.push({id:ix,rg:/미국|FOMC|연준|Cboe|Nasdaq|BLS|BEA|CES|JP모건/.test(String(e.title||'')+' '+String(e.source||''))?'미국':'한국',k:e.category,n:String(e.title||''),i:imp[e.importance]||2,sc:e.sectors||'',src:e.source||'',url:okUrl(e.sourceUrl),co:co.slice(0,8),coN:co.length,at,nt:!!e.dateOnly,day:ymd(at),ipo:e.ipo&&typeof e.ipo==='object'?e.ipo:null,biz:e.profile&&typeof e.profile.ko==='string'?e.profile.ko:'',r:macroRows(e.metrics),rsrc:Array.isArray(e.metrics)&&e.metrics.length?(e.metrics[0].source||''):''})});
     CEV.sort((a,b)=>a.at-b.at||b.i-a.i);E.length=0;CEV.filter(e=>e.k==='경제지표'||(e.k==='실적'&&/^미국 실적/.test(e.n))).forEach(e=>E.push({at:e.at,c:/미국|FOMC|연준|美/.test(e.n)?'미국':/중국/.test(e.n)?'중국':/일본/.test(e.n)?'일본':/유로|ECB|독일|영국/.test(e.n)?'유럽':'한국',n:e.n,i:e.i,f:''}))}
   if(LXM){MOV.length=0;USSEC.length=0;((LXQ&&LXQ.rows)||[]).filter(r=>r.group==='sector'&&Number.isFinite(r.changePct)).sort((a,b)=>b.changePct-a.changePct).forEach(r=>USSEC.push({n:r.name,t:r.id,c:r.changePct}));
    ['NVDA','AAPL','MSFT','GOOGL','AMZN','META','TSLA'].filter(has).map(byId).filter(a=>Math.abs(chg(a))>=3).forEach(a=>MOV.push({n:a.n,tk:a.id,ch:chg(a),px:a.h.at(-1),cap:'',ss:'정규',why:'빅테크 ±3% 이상'}));USX.length=0;[['NQF','나스닥100 선물'],['US10Y','미 10년물'],['USDKRW','달러/원'],['WTI','WTI'],['GOLD','금'],['BTC','비트코인']].forEach(([id,n])=>{if(has(id))USX.push({n,a:byId(id)})})}}
