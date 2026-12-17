@@ -936,7 +936,7 @@ function selView(g){const h=H[g],a=byId(h.sel),c=chg(a);
   $(`#${g}-meta`).textContent=`${h.lab} · ${a.id}${a.cap?` · 시총 약 ${a.cap}조 달러`:''} · ${esc(a.src||'샘플 시세')}`;
   $(`#${g}-time`).textContent=`기준 시각 ${kst(new Date(a.t),{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})} (한국 시간)`;
   const tz=g==='us'&&a.g!=='kr'?'America/New_York':'Asia/Seoul',hr=t=>+new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',hourCycle:'h23'}).format(new Date(t));let ys=a.h,ax=[],cap='';
-  if(Array.isArray(a.ts)&&a.ts.filter(Boolean).length>3){const b=new Map();a.h.forEach((v,i)=>{const t=a.ts[i];if(t)b.set(hr(t),v)});ys=[a.open,...b.values()];ax=['전일',...[...b.keys()].map(x=>x+'시')];cap=`시간별 흐름 · 매시 마지막 값 · ${tz==='Asia/Seoul'?'한국 시간':'미 동부 시간'}`}
+  if(Array.isArray(a.ts)&&a.ts.filter(Boolean).length>3){const b=new Map();a.h.forEach((v,i)=>{const t=a.ts[i];if(t)b.set(hr(t),v)});if(a.t&&a.h.length)b.set(hr(a.t),a.h.at(-1));ys=[a.open,...b.values()];ax=['전일',...[...b.keys()].map(x=>x+'시')];cap=`시간별 흐름 · 매시 마지막 값 · ${tz==='Asia/Seoul'?'한국 시간':'미 동부 시간'}`}
   else if(Array.isArray(a.days)&&a.days.length===a.h.length&&a.h.length>2){ax=[a.days[0],a.days[Math.floor(a.days.length/2)],a.days.at(-1)].map(d=>String(d).slice(5).replace('-','.'));cap=`최근 ${a.h.length}거래일 일별 종가 · 장중 시간별 자료는 아직 없습니다`}
   else{ax=['전일 종가','현재'];cap='전일 종가와 현재 값만 있습니다'}
   $(`#${g}-axis`).innerHTML=(ax.length>8?ax.filter((x,i)=>i===0||i===ax.length-1||i%2===1):ax).map(x=>`<span>${esc(x)}</span>`).join('');$(`#${g}-cap`).textContent=cap;
