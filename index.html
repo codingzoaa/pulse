@@ -429,6 +429,7 @@ button{min-height:40px;padding:0 14px}
 .cbig .cbr{position:sticky;top:-12px;z-index:3;background:var(--bg);padding:4px 0}
 .cbig svg.chart,.cbig svg.sgc{height:min(66vh,620px)!important}.cbig #sgc-p,.cbig #sgc-c{height:min(78vh,700px)!important}.cbig #sgCorrPx{height:min(46vh,420px)!important}
 body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li{margin:2px 0}
+#rfBtn{flex:none;min-height:0;width:34px;height:34px;padding:0;margin-left:8px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}#rfBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#rfBtn.spin svg{animation:rfs .8s linear infinite}@keyframes rfs{to{transform:rotate(360deg)}}
 .ivbt{all:unset;cursor:pointer}.ivbt:hover{text-decoration:underline}.ivbt i{font-style:normal;color:var(--mut);font-size:.8em;margin-left:4px}
 .ivw{max-width:960px;margin:0 auto}.ivw .ivh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.ivw h4{margin:18px 0 8px;font-size:15px}.ivg{display:grid;grid-template-columns:1fr 1fr;gap:10px 36px}.ivg.one{grid-template-columns:1fr}@media(max-width:640px){.ivg{grid-template-columns:1fr}}
 .ivc h5{margin:4px 0 8px;font-size:16px;color:var(--brand)}.ivc h5 span{font-size:12px;color:var(--mut);font-weight:400;margin-left:8px}.ivr{display:grid;grid-template-columns:72px 1fr 112px;align-items:center;gap:10px;padding:5px 0;font-size:14px}.ivr b{text-align:right;white-space:nowrap}
@@ -446,6 +447,7 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
     <a class="logo" href="#today"><i></i>마킨뷰</a>
     <nav class="scroll" aria-label="주요 메뉴" id="gnav"></nav>
     <a href="#status" class="sm" id="stLink" style="margin-left:auto;flex:none;text-decoration:none">데이터 <span class="cnt" id="navBad"></span></a>
+    <button type="button" id="rfBtn" aria-label="새로고침" title="최신 데이터 다시 받기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   </div>
   <nav class="scroll sub" aria-label="하위 메뉴" id="snav"></nav>
 </header>
@@ -2428,6 +2430,7 @@ function liveSchedule(min){clearTimeout(liveTimer);liveTimer=setTimeout(liveLoad
 /* 화면이 숨겨져 있으면(다른 앱·탭) 자동 새로고침을 쉬고, 다시 보일 때 오래됐으면 한 번 받습니다 */
 let liveLast=0,liveSkipped=false;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&liveSkipped&&LIVE_HOST){liveSkipped=false;liveLoad()}});
+$('#rfBtn').addEventListener('click',async()=>{const b=$('#rfBtn');if(b.classList.contains('spin'))return;if(!LIVE_HOST){location.reload();return}b.classList.add('spin');snAt=0;try{pnAt=0}catch{}const t0=Date.now();while(liveBusy&&Date.now()-t0<20000)await new Promise(r=>setTimeout(r,200));await liveLoad();b.classList.remove('spin');toast(liveState==='live'?`최신 데이터로 바꿨습니다 · ${hm(new Date())}`:'데이터를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요')});
 async function liveLoad(){if(LIVE&&document.visibilityState==='hidden'){liveSkipped=true;return}if(liveBusy)return;liveBusy=true;liveLast=Date.now();STALE=null;const first=!LIVE;if(first){liveState='loading';liveNote()}
   try{const k=kstNow(),needBr=!brCache||brCache.day!==k.date;
     const needSt=!STS||Date.now()-stAt>30*60000;if(!KXH)KXH=await fetch('data/krx-kospi.json').then(r=>r.ok?r.json():null).catch(()=>null);const [put,inv,pen,br,dash,hl,det,mi,brf,se,stt,usq,sesl,mkr,spth,ivt]=await Promise.all([getJ('/api/put-kospi-daily'),getJ('/api/investor-daily'),getJ('/api/pension-kospi-daily').catch(()=>null),needBr?getJ('/api/breadth-close',40000).catch(()=>null):Promise.resolve(brCache.v),getJ('/api/dashboard',40000).catch(()=>null),getJ('/api/data-health').catch(()=>null),getJ('/api/market-details',40000).catch(()=>null),getJ('/api/market-indicators').catch(()=>null),getJ('/api/market-briefing',40000).catch(()=>null),getJ('/api/sector-etfs').catch(()=>null),needSt?getJ('/api/stock-stats',40000).catch(()=>null):Promise.resolve(null),getJ('/api/us-quotes').catch(()=>null),getJ('/api/session-leaders').catch(()=>null),getJ('/api/macro-kr').catch(()=>null),getJ('/api/sector-path').catch(()=>null),getJ('/api/investor-top').catch(()=>null)]);
