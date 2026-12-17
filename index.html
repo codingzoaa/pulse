@@ -349,7 +349,7 @@ button{min-height:40px;padding:0 14px}
 /* ---- 통합 일정 ---- */
 .calhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.calhd h1{margin:0}
 .mwb{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}.mwc{margin:2px 0 6px;padding-left:4px;list-style:none}.mwc li{font-size:14px;margin:2px 0}.mwrule ol{margin:4px 0 8px;padding-left:20px}.mwrule p{margin:6px 0}
-.ccats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
+.ccats{display:flex;gap:8px;flex-wrap:nowrap;margin:12px 0 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;cursor:grab;padding-bottom:2px}.ccats::-webkit-scrollbar{display:none}.ccats.dragging{cursor:grabbing}.ccats button{flex:0 0 auto;white-space:nowrap}
 .ccats button{min-height:36px;padding:0 12px;font-size:14px;border:1.5px solid color-mix(in srgb,var(--k) 45%,var(--bg));color:var(--k);background:color-mix(in srgb,var(--k) 7%,var(--bg))}
 .ccats button[aria-pressed=true]{background:var(--k);color:var(--bg);border-color:var(--k)}.ccats .num{opacity:.75;font-weight:400;margin-left:2px}
 .calbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}.calbar input{max-width:280px;min-height:38px}.calbar .tabs{margin:0;flex:none}
@@ -2270,7 +2270,7 @@ async function getJ(p,ms=20000){if(VD&&DATED.test(p))p+=(p.includes('?')?'&':'?'
   catch(e){const o=await jcGet(key);if(o){STALE=Math.min(STALE||Infinity,o.at);return o.data}throw e}finally{clearTimeout(t)}}
 /* 마우스로 끌어서 옆으로 넘기기 (터치는 기본 스크롤) */
 (function(){let el=null,x0=0,s0=0,moved=false;
-  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const t=e.target.closest('#modeTabs,.tabs,nav.scroll,.chips,.scroll');if(!t||t.scrollWidth<=t.clientWidth+2)return;el=t;x0=e.clientX;s0=t.scrollLeft;moved=false});
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const t=e.target.closest('#modeTabs,.tabs,nav.scroll,.chips,.scroll,.ccats');if(!t||t.scrollWidth<=t.clientWidth+2)return;el=t;x0=e.clientX;s0=t.scrollLeft;moved=false});
   document.addEventListener('pointermove',e=>{if(!el)return;const dx=e.clientX-x0;if(Math.abs(dx)>4){moved=true;el.classList.add('dragging')}if(moved)el.scrollLeft=s0-dx});
   document.addEventListener('pointerup',()=>{if(el)el.classList.remove('dragging');el=null});
   document.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true)})();
