@@ -89,6 +89,7 @@ td.r,th.r{text-align:right}
 .note[aria-selected=true] h3{color:var(--acc)}
 .note p{margin:4px 0 0}
 article.reader{border-top:3px solid var(--ink);padding-top:16px}
+.pni{border-top:1px solid var(--line);padding:8px 0}.pni p{margin:2px 0}.pni.done{opacity:.85}.pnu{margin:4px 0 0;padding-left:16px}.pnu li{margin:3px 0;line-height:1.55}.pnl{font-size:12px}.pnk{display:flex;gap:8px;flex-wrap:wrap}.pnkv code{word-break:break-all;font-size:12px}
 .pnbox{border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:8px;padding:12px 14px;background:var(--soft)}.pnbox h3{margin:0 0 6px}.pnbox p{margin:6px 0 0}
 .pnc{margin:8px 0 0;padding-left:18px}.pnc li{margin:6px 0;line-height:1.6}.pnm{font-weight:700}.pnm.up{color:var(--up)}.pnm.down{color:var(--dn)}.pnm.flat{color:var(--mut)}
 #nM{margin:4px 0 0}
@@ -1246,6 +1247,26 @@ let tagF=null,cur=store.get('pulse.note',null),tags=[];
 const PN_UP=/오를|오른다|상승|반등|매수|사고 싶|좋아|기대|돌파|강세|낙관|바닥|저점|싸다|싼|기회|담았|담을|불타|간다/g,PN_DN=/떨어|하락|빠질|빠진|조정|매도|팔고|팔았|손절|불안|걱정|무섭|위험|고점|과열|비싸|약세|비관|쉬어|거품|폭락|경계/g,PN_EMO=/불안|무섭|조급|후회|FOMO|포모|물타|뇌동|멘붕|화나|짜증|패닉|욕심/;
 const PN_ML={up:'낙관',flat:'중립',down:'비관'};
 let nMood='',nEdit=null;
+/* 서버 동기화: 본인 비밀키로 잠근 노트 저장 + 매일 업데이트되는 관찰 포인트 */
+let PNI=[],PNE=null,pnSt='',pnAt=0,pnBusy=false,pnShowKey=false;let PNT=store.get('pulse.notes.del',[]);
+const pnKey=()=>store.get('pulse.pn.key','');
+function pnNewKey(){const b=new Uint8Array(32);crypto.getRandomValues(b);return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function pnReq(method,body){const r=await fetch(API+'/api/pnotes',{method,headers:{Authorization:'Bearer '+pnKey(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'HTTP'+r.status),{code:j.error,status:r.status});return j}
+function pnMerge(srv){const all=new Map();[...N,...PNT].forEach(n=>all.set(n.id,n));(srv||[]).forEach(n=>{const o=all.get(n.id);if(!o||(n.at||0)>(o.at||0))all.set(n.id,n)});const L=[...all.values()];N=L.filter(n=>!n.del);PNT=L.filter(n=>n.del).slice(-300);saveN();store.set('pulse.notes.del',PNT)}
+const pnSame=(a,b)=>JSON.stringify((a||[]).map(n=>[n.id,n.at||0,!!n.del]).sort())===JSON.stringify(b.map(n=>[n.id,n.at||0,!!n.del]).sort());
+async function pnSync(force){if(!LIVE_HOST||pnBusy||(!force&&Date.now()-pnAt<60000))return;if(!pnKey()&&!N.length&&!PNT.length)return;pnBusy=true;pnAt=Date.now();
+  try{if(!pnKey())store.set('pulse.pn.key',pnNewKey());let r=await pnReq('GET');pnMerge(r.notes);const mine=[...N,...PNT];
+    if(!r.claimed||!pnSame(r.notes,mine))r=await pnReq('PUT',{notes:mine});PNI=r.items||[];PNE=r.evaluatedFor||null;pnSt='ok'}
+  catch(e){pnSt=e.code==='NOTE_KEY_MISMATCH'?'mismatch':'fail'}pnBusy=false;if(route==='research')research(true)}
+function pnPush(){clearTimeout(pnPush.t);pnPush.t=setTimeout(()=>{pnAt=0;pnSync(true)},800)}
+const PNTL={index:'지수 흐름',level:'가격 돌파',warn:'시장경보 해제',pair:'같이 움직이는지',theme:'테마 강세 지속',stock:'종목 흐름'};
+function pnTitle(i){const w=v=>Math.round(v).toLocaleString('ko-KR')+'원';return i.type==='index'?`${i.market==='KOSDAQ'?'코스닥':'코스피'} 흐름`:i.type==='level'?`${i.names[0]} ${w(i.level)} ${i.dir==='below'?'지지':'돌파'}`:i.type==='warn'?`${i.names[0]} 시장경보 해제${i.hold?'까지 버티는지':''}${i.date?` (${+i.date.slice(5,7)}/${+i.date.slice(8)})`:''}`:i.type==='pair'?`${i.names.join('·')} 같이 움직이는지`:i.type==='theme'?`${i.theme==='보안주'?'보안':i.theme} 테마 강세 지속`:`${i.names[0]} 흐름`}
+const pnMD=d=>`${+d.slice(5,7)}/${+d.slice(8,10)}`;
+function pnItemsHTML(L,full){return L.map(i=>{const U=[...(i.updates||[])].reverse(),last=U[0];return`<div class="pni${i.status==='done'?' done':''}"><p><b>${esc(pnTitle(i))}</b> <span class="sm mut">${pnMD(i.start)} ~ ${pnMD(i.end)} · ${i.status==='done'?'판정 완료':'추적 중'}</span></p>${i.verdict?`<p class="sm"><b>판정</b> ${esc(i.verdict)}</p>`:''}${full?`<ul class="pnu">${U.map(u=>`<li class="sm"><b>${pnMD(u.date)}</b> ${esc(u.text)}</li>`).join('')||'<li class="sm mut">다음 장 마감 뒤(16:35)에 첫 확인을 합니다.</li>'}</ul>`:last?`<p class="sm"><b>${pnMD(last.date)}</b> ${esc(last.text)}</p>`:'<p class="sm mut">다음 장 마감 뒤에 첫 확인을 합니다.</p>'}<p class="sm mut pnl">노트: “${esc(i.line)}”</p></div>`}).join('')}
+function pnSyncHTML(){if(!LIVE_HOST)return'<p class="sm mut">서버 동기화는 마킨뷰 사이트(codingzoaa.github.io/pulse)에서만 켜집니다.</p>';
+  const st=pnSt==='ok'?`서버 동기화 켜짐${PNE?` · 마지막 확인 ${pnMD(PNE)} 장`:''}`:pnSt==='mismatch'?'<b class="dn">이 기기의 키가 서버 노트의 키와 다릅니다. 처음 쓴 기기에서 키를 복사해 아래에 넣어 주세요.</b>':pnSt==='fail'?'서버에 연결하지 못했습니다. 노트는 이 브라우저에 저장돼 있습니다.':pnKey()?'동기화 중…':'첫 노트를 저장하면 서버 동기화가 켜집니다.';
+  return`<p class="sm">${st}</p><div class="pnk"><button type="button" class="sm" id="pnKeyBtn">${pnShowKey?'키 숨기기':'내 노트 키 보기'}</button><button type="button" class="sm" id="pnKeyIn">다른 기기의 키 넣기</button></div>${pnShowKey&&pnKey()?`<p class="sm">이 키가 있으면 다른 기기에서도 같은 노트를 봅니다. 남에게 알려 주지 마세요.</p><p class="pnkv"><code>${esc(pnKey())}</code> <button type="button" class="sm" id="pnCopy">복사</button></p>`:''}`}
+
 const pnToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
 const pnTxt=n=>(n.b||[]).join(' ');
 function pnMood(n){if(n.m)return n.m;const t=pnTxt(n),u=(t.match(PN_UP)||[]).length,d=(t.match(PN_DN)||[]).length;return u>d?'up':d>u?'down':'flat'}
@@ -1277,7 +1298,7 @@ function pnComment(n){if(liveState!=='live')return'<p class="sm mut">시장 데�
   const emo=t.match(PN_EMO);if(emo)out.push(`‘${esc(emo[0])}’ 같은 감정이 적혀 있습니다. 이런 날은 매매 전에 미리 정한 기준(비중·손절선)을 한 번 더 확인해 보세요.`);
   return`<ul class="pnc">${out.map(x=>`<li>${x}</li>`).join('')||'<li class="mut">이 노트와 맞춰 볼 시장 자료가 없습니다.</li>'}</ul>`}
 function pnSummary(){const box=$('#pnSum');if(!box)return;const L=[...N].filter(n=>/^\d{4}-\d{2}-\d{2}$/.test(n.d)).sort((a,b)=>b.d.localeCompare(a.d));
-  if(!L.length){box.innerHTML='';return}
+  if(!L.length){box.innerHTML=LIVE_HOST&&(pnKey()||pnSt)?`<div class="pnbox">${pnSyncHTML()}</div>`:'';return}
   const rec=L.slice(0,10),cnt={up:0,flat:0,down:0};rec.forEach(n=>cnt[pnMood(n)]++);
   const R_=pnRows();let hit=0,tot=0;L.forEach(n=>{const m=pnMood(n);if(m==='flat')return;const{i,exact}=pnDay(n.d);if(!exact||i<0||i>=R_.length-1)return;tot++;if((R_[i+1].ch>0)===(m==='up'))hit++});
   const mc={};L.forEach(n=>{const t=pnTxt(n);pnStocks(t).forEach(x=>mc[x.name]=(mc[x.name]||0)+1);pnThemes(t).forEach(x=>mc[x.n]=(mc[x.n]||0)+1)});
@@ -1286,8 +1307,9 @@ function pnSummary(){const box=$('#pnSum');if(!box)return;const L=[...N].filter(
   let wk=null;if(R_.length>5)wk=(R_.at(-1).ix/R_.at(-6).ix-1)*100;
   let say=`최근 노트 ${rec.length}개 중 낙관 ${cnt.up} · 중립 ${cnt.flat} · 비관 ${cnt.down}. `;
   if(wk!=null&&liveState==='live')say+=dom==='down'&&wk>1?`요즘 비관 쪽 생각이 많았는데, 최근 5거래일 코스피는 <b class="up">${pct(wk)}</b> 올랐습니다. 걱정이 가격에 앞서 가고 있지는 않은지 볼 때입니다.`:dom==='up'&&wk<-1?`요즘 낙관 쪽 생각이 많았는데, 최근 5거래일 코스피는 <b class="dn">${pct(wk)}</b> 밀렸습니다. 낙관의 근거가 아직 유효한지 점검해 볼 때입니다.`:`최근 5거래일 코스피는 <b class="${wk>=0?'up':'dn'}">${pct(wk)}</b>로, 요즘 생각(${PN_ML[dom]})과 크게 어긋나지 않습니다.`;
-  box.innerHTML=`<div class="pnbox"><h3>마킨뷰가 읽은 내 생각</h3><p>${say}</p>${tot?`<p class="sm">낙관·비관을 적은 노트 ${tot}개 중 <b>${hit}개</b>가 다음 거래일 코스피 방향과 맞았습니다(${Math.round(hit/tot*100)}%).</p>`:''}${top.length?`<p class="sm">자주 생각한 종목·테마: ${top.map(([k,c])=>{const v=liveState==='live'?now(k):null;return`<b>${esc(k)}</b> ${c}회${v!=null?` <span class="${v>=0?'up':'dn'}">오늘 ${pct(v,1)}</span>`:''}`}).join(' · ')}</p>`:''}<p class="sm mut">노트의 단어와 마켓노트 서버의 시장 데이터를 규칙에 따라 맞춰 쓴 코멘트입니다. 투자 권유가 아닙니다.</p></div>`}
-function research(){if(!$('#nD').value)$('#nD').value=pnToday();
+  const act=PNI.filter(i=>i.status==='active'),done=PNI.filter(i=>i.status==='done').slice(-3);
+  box.innerHTML=`<div class="pnbox"><h3>마킨뷰가 읽은 내 생각</h3><p>${say}</p>${act.length||done.length?`<h4 style="margin:12px 0 4px">매일 확인하는 관찰 포인트 · 추적 중 ${act.length}개</h4>${pnItemsHTML([...act.slice(0,8),...done],false)}`:''}<div class="rule" style="margin-top:10px;padding-top:8px">${pnSyncHTML()}</div>${tot?`<p class="sm">낙관·비관을 적은 노트 ${tot}개 중 <b>${hit}개</b>가 다음 거래일 코스피 방향과 맞았습니다(${Math.round(hit/tot*100)}%).</p>`:''}${top.length?`<p class="sm">자주 생각한 종목·테마: ${top.map(([k,c])=>{const v=liveState==='live'?now(k):null;return`<b>${esc(k)}</b> ${c}회${v!=null?` <span class="${v>=0?'up':'dn'}">오늘 ${pct(v,1)}</span>`:''}`}).join(' · ')}</p>`:''}<p class="sm mut">노트의 단어와 마켓노트 서버의 시장 데이터를 규칙에 따라 맞춰 쓴 코멘트입니다. 투자 권유가 아닙니다.</p></div>`}
+function research(fromSync){if(!$('#nD').value)$('#nD').value=pnToday();if(!fromSync)pnSync();
   N.forEach(n=>{if(!n.g||!n.g.length){const t=pnTxt(n);n.ag=[...pnStocks(t).map(x=>x.name),...pnThemes(t).map(x=>x.n)].slice(0,5)}});
   const G=n=>(n.g&&n.g.length?n.g:n.ag||[]);
   tags=[...new Set(N.flatMap(G))].sort((a,b)=>N.filter(n=>G(n).includes(b)).length-N.filter(n=>G(n).includes(a)).length);if(tagF&&!tags.includes(tagF))tagF=null;
@@ -1300,21 +1322,25 @@ function research(){if(!$('#nD').value)$('#nD').value=pnToday();
   $('#tagMap').innerHTML=tags.map(t=>{const c=N.filter(n=>G(n).includes(t)).length;return`<div class="tagrow"><button class="pick" style="min-height:32px" data-t="${esc(t)}">${esc(t)}</button><div class="bar"><i style="width:${c/mx*100}%;${t===tagF?'background:var(--acc)':''}"></i></div><span class="num">${c}</span></div>`}).join('')||'<p class="sm mut">노트에 종목·테마가 나오거나 태그를 달면 여기에 모입니다.</p>';
   pnSummary();
   const n=N.find(x=>x.id===cur)||list[0];if(!n){$('#reader').innerHTML='<h2 style="margin:6px 0 12px">개인 노트가 비어 있습니다</h2><p class="mut">오늘 시장을 보며 든 생각을 편하게 적어 보세요. 저장하면 마킨뷰가 그날 시장 데이터와 맞춰 코멘트를 붙입니다. 노트는 이 브라우저에만 저장됩니다.</p>';return}
-  $('#reader').innerHTML=`<span class="sm mut">${esc(dl(n.d))} · <span class="pnm ${pnMood(n)}">${PN_ML[pnMood(n)]}</span>${n.m?'':' (글에서 추정)'}</span><div style="display:flex;gap:8px;margin:10px 0"><button type="button" class="sm" data-ed="${n.id}">수정</button><button type="button" class="sm" data-del="${n.id}">노트 삭제</button></div>${G(n).length?`<div class="chips">${G(n).map(g=>`<button data-t="${esc(g)}">${esc(g)}</button>`).join('')}</div>`:''}${(n.b||[]).map(p=>`<p>${esc(p)}</p>`).join('')}<div class="rule"><h3>마킨뷰 코멘트</h3>${pnComment(n)}</div>`;
+  $('#reader').innerHTML=`<span class="sm mut">${esc(dl(n.d))} · <span class="pnm ${pnMood(n)}">${PN_ML[pnMood(n)]}</span>${n.m?'':' (글에서 추정)'}</span><div style="display:flex;gap:8px;margin:10px 0"><button type="button" class="sm" data-ed="${n.id}">수정</button><button type="button" class="sm" data-del="${n.id}">노트 삭제</button></div>${G(n).length?`<div class="chips">${G(n).map(g=>`<button data-t="${esc(g)}">${esc(g)}</button>`).join('')}</div>`:''}${(n.b||[]).map(p=>`<p>${esc(p)}</p>`).join('')}<div class="rule"><h3>마킨뷰 코멘트</h3>${pnComment(n)}</div>${(()=>{const L=PNI.filter(i=>i.noteId===n.id);return L.length?`<div class="rule"><h3>매일 업데이트</h3><p class="sm mut">노트에서 뽑은 관찰 포인트를 거래일마다 장 마감 뒤(16:35)와 저녁(20:15)에 확인해 쌓습니다. 기한이 지나면 맞았는지 판정합니다.</p>${pnItemsHTML(L,true)}</div>`:LIVE_HOST&&pnSt==='ok'?'<div class="rule"><h3>매일 업데이트</h3><p class="sm mut">이 노트에서는 추적할 종목·가격·테마·지수를 찾지 못했습니다. 종목 이름이나 “126만원”, “12/22”, “다음주까지” 같은 표현을 넣으면 관찰 포인트가 생깁니다.</p></div>':''})()}`;
 }
 $('#nM').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nMood=nMood===b.dataset.v?'':b.dataset.v;$$('#nM button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===nMood))});
 const pnReset=()=>{nEdit=null;nMood='';$('#nForm').reset();$('#nD').value=pnToday();$$('#nM button').forEach(x=>x.setAttribute('aria-pressed','false'));$('#nSave').textContent='노트 저장';$('#nCancel').hidden=true};
 $('#nCancel').addEventListener('click',pnReset);
+$('#pnSum').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='pnKeyBtn'){pnShowKey=!pnShowKey;research(1)}
+  else if(b.id==='pnCopy'){try{await navigator.clipboard.writeText(pnKey());toast('키를 복사했습니다')}catch{toast('복사하지 못했습니다. 길게 눌러 직접 복사해 주세요')}}
+  else if(b.id==='pnKeyIn'){const k=(prompt('다른 기기에서 복사한 노트 키를 붙여 넣으세요')||'').trim();if(!k)return;if(!/^[A-Za-z0-9_-]{32,128}$/.test(k)){toast('키 모양이 맞지 않습니다');return}store.set('pulse.pn.key',k);pnSt='';pnAt=0;await pnSync(true);toast(pnSt==='ok'?'이 기기도 같은 노트를 씁니다':'키가 맞지 않습니다')}});
 $('#v-research').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),n=e.target.closest('[data-n]'),dl=e.target.closest('[data-del]'),ed=e.target.closest('[data-ed]');
   if(ed){const o=N.find(x=>x.id===ed.dataset.ed);if(!o)return;nEdit=o.id;$('#nD').value=/^\d{4}-/.test(o.d)?o.d:pnToday();$('#nB').value=(o.b||[]).join('\n');$('#nG').value=(o.g||[]).join(', ');nMood=o.m||'';$$('#nM button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===nMood));$('#nSave').textContent='수정 저장';$('#nCancel').hidden=false;$('#nForm').scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(dl){const old=[...N];N=N.filter(x=>x.id!==dl.dataset.del);saveN();cur=null;research();toast('삭제했습니다',()=>{N=old;saveN();research()});return}
+  if(dl){const old=[...N],id=dl.dataset.del;N=N.filter(x=>x.id!==id);PNT=[...PNT.filter(x=>x.id!==id),{id,del:true,at:Date.now()}];store.set('pulse.notes.del',PNT);saveN();cur=null;research(1);pnPush();toast('삭제했습니다',()=>{N=old;PNT=PNT.filter(x=>x.id!==id);store.set('pulse.notes.del',PNT);const o=N.find(x=>x.id===id);if(o)o.at=Date.now();saveN();research(1);pnPush()});return}
   if(t){tagF=t.dataset.t&&t.dataset.t!==tagF?t.dataset.t:null;research()}
   else if(n){cur=n.dataset.n;store.set('pulse.note',cur);research();if(Math.min(innerWidth,480)<860)$('#reader').scrollIntoView({behavior:'smooth'})}});
 $('#v-research').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.n){e.preventDefault();e.target.click()}});
 $('#q').addEventListener('input',research);
 $('#nForm').addEventListener('submit',e=>{e.preventDefault();const b=$('#nB').value.trim(),d=$('#nD').value||pnToday();if(!b)return;
   const o={id:nEdit||'u'+Date.now(),d,m:nMood,g:$('#nG').value.split(/[,#]+/).map(x=>x.trim()).filter(Boolean).slice(0,6),b:b.split(/\n+/).map(x=>x.trim()).filter(Boolean),at:Date.now()};o.t=o.b[0].slice(0,40);o.s=o.b[0].slice(0,80);
-  if(nEdit)N=N.map(x=>x.id===nEdit?o:x);else N.unshift(o);saveN();cur=o.id;store.set('pulse.note',cur);const was=nEdit;pnReset();research();toast(was?'수정했습니다':'저장했습니다');if(Math.min(innerWidth,480)<860)$('#reader').scrollIntoView({behavior:'smooth'})});
+  if(nEdit)N=N.map(x=>x.id===nEdit?o:x);else N.unshift(o);saveN();pnPush();cur=o.id;store.set('pulse.note',cur);const was=nEdit;pnReset();research();toast(was?'수정했습니다':'저장했습니다');if(Math.min(innerWidth,480)<860)$('#reader').scrollIntoView({behavior:'smooth'})});
 
 /* ---------- 매매일지 ---------- */
 const td=new Date(),ds=k=>{const d=new Date(td);d.setDate(d.getDate()-k);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
