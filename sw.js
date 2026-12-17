@@ -2,7 +2,7 @@
    - 페이지(index.html)와 data/*.json은 네트워크 우선, 끊겼을 때만 저장본을 씁니다(새 배포가 바로 반영됨).
    - 아이콘·매니페스트는 저장본 우선.
    - 마켓노트 서버 등 다른 주소 요청은 건드리지 않습니다(페이지가 직접 캐시 관리). */
-const V='pulse-shell-v2';
+const V='pulse-shell-v3';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('pulse-shell-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

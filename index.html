@@ -2608,7 +2608,20 @@ function healthRows(){if(!HEALTH||!Array.isArray(HEALTH.sources))return null;con
     return{n:x.id==='news'&&!nwin&&x.outcome!=='failure'?n+' · 수집 시간 08:50–17:00':n,ev,age,last,bad,warn,out:x.outcome,reason:x.reason||x.lastFailureReason,fails:x.failureCount||0,attempt:x.lastAttemptAt}})}
 function healthBadge(){const R=healthRows();if(!R)return;const nb2=R.filter(x=>x.bad).length;$('#navBad').textContent=nb2||'';$('#navBad').hidden=!nb2}
 const REASON={COLLECTION_FAILED:'수집 실패',SOURCE_UNAVAILABLE:'원본 연결 실패',PARTIAL_DATA:'일부 값 누락',LS_KEYS_REQUIRED:'인증키 필요'};
-addEventListener('hashchange',()=>{go();scrollTo(0,0)});
+addEventListener('hashchange',()=>{if(window.__bkSkip)return;go();scrollTo(0,0)});
+/* 홈 화면 앱으로 열었을 때: 뒤로가기 = 열린 창 닫기 → 첫 화면(오늘의 시장) → 2초 안에 한 번 더 누르면 종료 */
+(()=>{const SA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(!SA)return;let atBase=false,tm=0;
+  const skip=()=>{window.__bkSkip=1;setTimeout(()=>window.__bkSkip=0,50)};
+  const guard=h=>{skip();history.replaceState({bk:'base'},'',h);history.pushState({bk:'guard'},'',h);atBase=false};
+  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||a.target||e.defaultPrevented||e.ctrlKey||e.metaKey)return;const h=a.getAttribute('href');if(h.length<2)return;e.preventDefault();if(location.hash!==h){skip();history.replaceState(history.state,'',h);go();scrollTo(0,0)}});
+  const closeOne=()=>{const v=[...document.querySelectorAll('.xpv')].pop();if(v){xpClose(v);return true}if(CBK){const k=CBK;CBK=null;cbApply();cbRedraw(k);return true}const d=document.querySelector('#modeTabs details[open],#rkBar [aria-expanded=true]');if(d&&d.tagName==='DETAILS'){d.open=false;return true}return false};
+  guard(location.hash||'#today');
+  addEventListener('popstate',e=>{if(e.state&&e.state.bk==='guard'){atBase=false;return}
+    const here='#'+route;
+    if(closeOne()){guard(here);return}
+    if(route!=='today'){guard('#today');go();scrollTo(0,0);return}
+    atBase=true;skip();history.replaceState({bk:'base'},'','#today');toast('뒤로가기를 한 번 더 누르면 앱을 닫습니다');clearTimeout(tm);tm=setTimeout(()=>{if(atBase){history.pushState({bk:'guard'},'','#today');atBase=false}},2000)});
+})();
 resetForm();tape();cal();go();rkRender();liveLoad();
 let lw=0;const ro=new ResizeObserver(()=>{const w=innerWidth;if(w===lw)return;lw=w;if(route==='watch')selView(wTab);if(route==='rotation')rotation();if(route==='strategy')strat();if(route==='flows')flows();if(route==='signals')signals();if(route==='today')modePanel();if(route==='fear')fearView();if(route==='drawdown')ddDetail()});ro.observe(document.body);
 function tick(){A.forEach(a=>{if(a.fix)return;const x=a.h.at(-1)*(1+(Math.random()-.5)*a.v*2);a.h.push(x);a.h.shift();a.t=Date.now()});tape();if(route==='watch'){watchList(wTab);selView(wTab)}if(route==='today')today()}
