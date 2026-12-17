@@ -7,13 +7,13 @@
 <meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="펄스">
+<meta name="apple-mobile-web-app-title" content="마킨뷰">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="format-detection" content="telephone=no">
-<title>펄스 투자 리서치</title>
+<title>마킨뷰 MARKINVIEW · 시장의 모든 정보를 한눈에</title>
 <meta name="claude:search" content="국장(코스피·코스닥)과 미장(S&amp;P 500·나스닥) 중심의 한국어 투자 정보 사이트 프로토타입. 시장·섹터·종목·전략 네 갈래 메뉴, 시간대에 맞춰 바뀌는 첫 화면, 섹터 순환매 사분면, 종목 섹터맵, 낙폭 분석, 신호 백테스트, 시장 신호(20일선 하락비율·RSI·풋옵션·수급 상관), 섹터 상대강도, 오늘의 핵심 이슈, 국장·미장 지수 보드, 투자자 수급, 주도주 달력과 특징 테마, 미국 섹터와 빅테크, 실적 속보, 목표주가 변동 리포트, 경제 일정, 매매일지, 데이터 수집 상태를 봅니다. 휴대폰에서는 하단 탭바가 있는 앱처럼 동작하며, 흰 바탕에 검정 글씨, 상승 빨강·하락 파랑의 증권 화면 구성입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&family=Noto+Sans+KR:wght@400;600;800&display=swap">
@@ -433,7 +433,7 @@ button{min-height:40px;padding:0 14px}
 <body>
 <header>
   <div class="top">
-    <a class="logo" href="#today"><i></i>펄스</a>
+    <a class="logo" href="#today"><i></i>마킨뷰</a>
     <nav class="scroll" aria-label="주요 메뉴" id="gnav"></nav>
     <a href="#status" class="sm" id="stLink" style="margin-left:auto;flex:none;text-decoration:none">데이터 <span class="cnt" id="navBad"></span></a>
   </div>
@@ -872,7 +872,7 @@ button{min-height:40px;padding:0 14px}
 
 <footer class="band">
   <div class="wrap sm mut">
-    <p id="ftNote"><b style="color:var(--ink)">펄스</b> 프로토타입. 시세·수급·뉴스·일정은 마켓노트 서버에서 받은 실데이터만 표시합니다. 투자 권유가 아닙니다.</p>
+    <p id="ftNote"><b style="color:var(--ink)">마킨뷰</b> 프로토타입. 시세·수급·뉴스·일정은 마켓노트 서버에서 받은 실데이터만 표시합니다. 투자 권유가 아닙니다.</p>
   </div>
 </footer>
 <nav class="tabbar" id="tabbar" aria-label="하단 메뉴"></nav>
@@ -1906,7 +1906,7 @@ function status(){const R=healthRows();
   if(R){const nb2=R.filter(x=>x.bad).length,f=d=>esc(kst(d,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}));
     $('#dsMeta').textContent='데이터 상태 · 마켓노트 서버 실측';
     $('#dsTitle').textContent=nb2?`${R.length}개 소스 중 ${nb2}개를 확인해야 합니다`:'모든 소스가 정상입니다';
-    $('#dsSub').textContent=`서버 확인 ${kst(new Date(HEALTH.observedAt),{hour:'2-digit',minute:'2-digit',hour12:false})} · 펄스는 장중 5분, 그 밖에는 30분마다 새 값을 받습니다${nb2?' · '+R.filter(x=>x.bad).map(x=>x.n.split(' (')[0]).join(', '):''}`;
+    $('#dsSub').textContent=`서버 확인 ${kst(new Date(HEALTH.observedAt),{hour:'2-digit',minute:'2-digit',hour12:false})} · 마킨뷰는 장중 5분, 그 밖에는 30분마다 새 값을 받습니다${nb2?' · '+R.filter(x=>x.bad).map(x=>x.n.split(' (')[0]).join(', '):''}`;
     $('#dsTable').innerHTML='<thead><tr><th>소스</th><th>마지막 정상 수집</th><th>상태</th><th>실패 기록</th></tr></thead><tbody>'+R.map(x=>`<tr><td><b>${esc(x.n)}</b><br><span class="sm mut">수집 주기 ${x.ev<60?x.ev+'분':x.ev/60+'시간'}</span></td><td>${x.last?f(new Date(x.last))+`<br><span class="sm mut">${ago(x.age)}</span>`:'<span class="mut">기록 없음</span>'}</td><td><span class="dot ${x.bad?'bad':x.warn?'warn':'ok'}"></span>${x.bad?(x.out==='failure'?'실패':'지연'):'정상'}${x.bad&&x.reason?`<br><span class="sm up">${esc(REASON[x.reason]||x.reason)}</span>`:''}${x.attempt?`<br><span class="sm mut">마지막 시도 ${f(new Date(x.attempt))}</span>`:''}</td><td class="num">${x.fails.toLocaleString()}건</td></tr>`).join('')+'</tbody>';
     const ob=HEALTH.observations||{},ex=(ob.expected||[]).slice().reverse(),miss=new Set(ob.missing||[]);
     $('#dsDays').innerHTML=ex.map(d=>`<i class="${miss.has(d)?'no':''}" title="${esc(d)}${miss.has(d)?' 누락':' 정상'}"></i>`).join('');return}
@@ -2427,7 +2427,7 @@ function lxUS(){const L=['SPX','IXIC','DJI','SOX','NQF','US10Y','USDKRW','WTI','
   $('#usFoot').textContent=`지수·금리·환율·원자재는 Yahoo Finance 값을 마켓노트 서버가 ${LXM.targetIntervalMinutes||15}분마다 모은 것입니다. ${LXQ?'빅테크·업종 ETF·VIX도 15분마다 받습니다. ':'개별 종목과 업종 ETF는 아직 수집하지 않습니다. '}실적 일정은 Nasdaq 공개 실적 일정, FOMC는 연준 공식 일정입니다. 실적 발표 결과는 아직 연결된 소스가 없습니다.`;
   $('#us-side').innerHTML=`<h3>미국장 시간 (한국 시간)</h3><ul class="list sm" style="margin-top:6px">${usHours().map(([n,t])=>`<li style="grid-template-columns:minmax(0,1fr) auto"><span>${n}</span><b class="num">${t}</b></li>`).join('')}</ul><p class="sm">지금: <b>${usState()[0]}</b> · 서머타임에 맞춰 자동으로 바뀝니다.</p>`}
 function lxLabels(){if(liveState!=='live')return;$$('[data-live]').forEach(e=>e.textContent=e.dataset.live.replace('신용잔고·환율·채권·신고가 지표는 아직 수집하지 않아 4개 지표만 씁니다.',FGMISS?`${FGMISS} 지표는 아직 수집하지 않아 ${FGN}개 지표만 씁니다.`:`${FGN}개 지표를 모두 씁니다.`).replace('4개 점수의',`${FGN}개 점수의`));
-  $('#ftNote').innerHTML='<b style="color:var(--ink)">펄스</b> · 시세·수급·뉴스·일정은 마켓노트 서버(LS증권·KRX·네이버·Yahoo Finance 등)에서 받은 실데이터입니다. 리포트와 자동매매 성과는 아직 연결된 소스가 없습니다. 투자 권유가 아닙니다.';
+  $('#ftNote').innerHTML='<b style="color:var(--ink)">마킨뷰</b> · 시세·수급·뉴스·일정은 마켓노트 서버(LS증권·KRX·네이버·Yahoo Finance 등)에서 받은 실데이터입니다. 리포트와 자동매매 성과는 아직 연결된 소스가 없습니다. 투자 권유가 아닙니다.';
   $('#btMeta').textContent='전략 · 전략 검증 · 실데이터';if(LIVE&&LIVE.sl)$('#btNote').textContent=`시장 신호가 처음 켜진 날 코스피를 샀다면 어땠는지, ${LIVE.sl.NL.toLocaleString()}거래일 실제 코스피로 검산합니다. 연기금 값은 최근 자료만 있어 그 신호는 아직 거의 잡히지 않습니다.`;
   if(LXSE){$('#roNote').textContent='가로축은 최근 20거래일 코스피200 대비 상대강도(%p), 세로축은 최근 5거래일 상대강도가 20일 평균 속도보다 앞서는 정도입니다. 섹터 ETF 일봉 기준입니다.';
     if($('#roSrc'))$('#roSrc').textContent=`섹터 ETF ${LXSE.rows.length}개 · ${LXSE.source||'LS증권'} · ${LXSE.mode==='INTRADAY'?'장중 ':''}${esc(LXSE.date)} 기준`;

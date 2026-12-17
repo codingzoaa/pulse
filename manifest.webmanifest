@@ -1,7 +1,7 @@
 {
-  "name": "펄스 투자 리서치",
-  "short_name": "펄스",
-  "description": "국장·미장 시장 흐름, 수급, 섹터, 종목을 한눈에 보는 투자 리서치",
+  "name": "마킨뷰 MARKINVIEW",
+  "short_name": "마킨뷰",
+  "description": "시장의 모든 정보를 한눈에. 국장·미장 시장 흐름, 수급, 섹터, 종목 투자 리서치",
   "lang": "ko",
   "id": "./",
   "start_url": "./#today",
