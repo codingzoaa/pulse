@@ -1339,7 +1339,7 @@ function flows(){ivTop();
     figs=[...INV.map(v=>[v.n,L[v.k],v.c,null,v.k]),['프로그램 비차익',L.pg,''],[`${m.n} 지수`,null,'',L.x,'x']];
     $('#fwTitle').textContent=`${m.n} 장중: 외국인 ${Math.abs(L.f).toLocaleString('ko-KR')}억 ${L.f<0?'순매도':'순매수'}, 개인 ${Math.abs(L.p).toLocaleString('ko-KR')}억 ${L.p<0?'순매도':'순매수'}`;
     $('#fwSub').innerHTML=`<b class="${L.x>=0?'up':'dn'}">지수 ${L.x>=0?'+':''}${L.x.toFixed(2)}%</b> · ${s.live?esc(lab.at(-1))+' 기준, 5분마다 갱신':'장 마감 기준'} · 직전 거래일까지 외국인 ${st}거래일 연속 ${sg<0?'순매도':'순매수'}`;
-    $('#fwNote').textContent='점선은 전일 종가 대비 지수 등락률(오른쪽 눈금 없음, 모양만 비교). 선 끝의 숫자가 지금까지의 누적 순매수입니다. 장중 값은 KRX 장내 기준(장 마감 뒤 종가·시간외 종가 포함)이고, 일별 수급표는 NXT 거래를 더한 KRX+NXT 확정값이라 조금 다를 수 있습니다.';
+    $('#fwNote').textContent='점선은 전일 종가 대비 지수 등락률(오른쪽 눈금 없음, 모양만 비교). 선 끝의 숫자가 지금까지의 누적 순매수입니다. '+(fScope()==='KRX+NXT 통합'?'장중 값과 일별 수급표 모두 KRX+NXT 통합 기준입니다. 장중 값은 잠정치라 확정값과 조금 다를 수 있습니다.':'장중 값은 KRX 장내 기준(장 마감 뒤 종가·시간외 종가 포함)이고, 일별 수급표는 NXT 거래를 더한 KRX+NXT 확정값이라 조금 다를 수 있습니다.');
   }else{const d=m.dl.slice(-fper);lab=d.map(x=>md(x.dt));idx=d.map(x=>x.ix);
     if(fmode==='cum'){ser=INV.map(v=>{let a=0;return{n:v.n,c:v.c,ys:d.map(x=>a+=x[v.k])}})}else{ser=INV.map(v=>({n:v.n,c:v.c,ys:d.map(x=>x[v.k])}));bars=true}
     const sums=INV.map(v=>d.reduce((a,x)=>a+x[v.k],0)),ch=(d.at(-1).ix/d[0].ix*(1+d[0].ch)**-1-1)*100;
@@ -2165,7 +2165,7 @@ function mktNote(){const m=MK[tdFm],s=sessionPts(),pts=m.intra.slice(0,s.n);if(!
     let sc='';if(SA){const v0=SA.at(k0),v1=SA.at(k);const dd=SA.all.map(i=>({n:SA.names[i],d:(v1[i]??0)-(v0[i]??0)})).filter(x=>Number.isFinite(x.d)&&x.d>0).sort((x,y)=>y.d-x.d).slice(0,3);sc=`<div>강세 섹터 ${dd.length?dd.map((x,q)=>`${q?'':'<b>'}${esc(x.n)}${q?'':'</b>'} <b class="up">+${x.d.toFixed(1)}%p</b>`).join(', '):'<span class="mut">오른 업종 없음</span>'}</div>`}
     const t0=tlab(Math.round(k0/5)),t1=tlab(Math.round(k/5));
     return`<li><b class="t">${t0.slice(0,5)}~${k===end&&s.live?'지금':t1}</b><span>${mrow('코스피',seg(tdFm==='kospi'?pts:MK.kospi.intra.slice(0,s.n),k0,k))}${PQ.length?mrow('코스닥',seg(PQ,k0,k)):''}${sc}</span></li>`}).reverse();
-  return`<div class="mnote"><p class="sm mut" style="margin-bottom:4px">시장 코멘트 · ${nm} · ${esc(tlab(Math.round(end/5)))} 기준</p><p>${why}</p>${sec}<details class="mnh"${store.get('pulse.mn.open',true)?' open':''}><summary>시간대별 돈과 섹터 흐름 · ${hrs.length}구간</summary><ol>${hrs.join('')}</ol><p class="sm mut" style="margin:6px 0 0">시장별 지수 변화와 가장 크게 움직인 투자자 둘의 순매수(KRX 장내), 그 시간 동안 가장 많이 오른 업종 3개(종목 5개 이상 업종, 코스피·코스닥 통합)입니다.</p></details></div>`}
+  return`<div class="mnote"><p class="sm mut" style="margin-bottom:4px">시장 코멘트 · ${nm} · ${esc(tlab(Math.round(end/5)))} 기준</p><p>${why}</p>${sec}<details class="mnh"${store.get('pulse.mn.open',true)?' open':''}><summary>시간대별 돈과 섹터 흐름 · ${hrs.length}구간</summary><ol>${hrs.join('')}</ol><p class="sm mut" style="margin:6px 0 0">시장별 지수 변화와 가장 크게 움직인 투자자 둘의 순매수(${fScope()}), 그 시간 동안 가장 많이 오른 업종 3개(종목 5개 이상 업종, 코스피·코스닥 통합)입니다.</p></details></div>`}
 $('#tdNote').addEventListener('toggle',e=>{if(e.target.classList.contains('mnh'))store.set('pulse.mn.open',e.target.open)},true);
 function modePanel(){
   const am=autoMode(),m=modeSel==='auto'?am:modeSel,k=byId('KOSPI'),sp=byId('SPX'),q=byId('IXIC'),sx=byId('SOX');
@@ -2188,7 +2188,7 @@ function modePanel(){
     t=`코스피 ${pct(chg(k))}, 외국인 ${Math.abs(Lp.f).toLocaleString()}억 ${Lp.f<0?'순매도':'순매수'}`;
     h=sect('지수 등락 · 공탐지수',`${live?esc(lab.at(-1))+' 기준':'장 마감 기준'} · 상승·보합·하락 종목 수와 장중 추이`,topRow())
      +sect('<button type="button" class="ivbt" title="투자자별 매매동향 보기">수급과 지수 흐름<i>매매동향 ›</i></button>',`${MK[tdFm].n} · ${live?esc(lab.at(-1))+' 기준':'장 마감 기준'} · ${INV.map(v=>`<b style="color:${v.c}">${v.n} ${esc(eok(Lp[v.k]))}</b>`).join(' · ')} · <b class="${Lp.x>=0?'up':'dn'}">지수 ${Lp.x>=0?'+':''}${Lp.x.toFixed(2)}%</b>`,
-       `<svg class="chart" id="tdFlow" role="img" aria-label="투자자별 순매수와 지수 흐름"></svg><p class="sm mut">${tdFv==='cum'?'선은 장 시작부터 누적 순매수, 점선은 지수 등락률입니다.':'막대는 5분마다의 순매수 변화량, 점선은 지수 등락률입니다.'} 수급은 KRX 장내 기준입니다(NXT 포함 확정값은 투자자 수급의 일별표).</p>`,
+       `<svg class="chart" id="tdFlow" role="img" aria-label="투자자별 순매수와 지수 흐름"></svg><p class="sm mut">${tdFv==='cum'?'선은 장 시작부터 누적 순매수, 점선은 지수 등락률입니다.':'막대는 5분마다의 순매수 변화량, 점선은 지수 등락률입니다.'} 수급은 ${fScope()} 기준입니다${fScope()==='KRX+NXT 통합'?'':'(NXT 포함 확정값은 투자자 수급의 일별표)'}.</p>`,
        '<div class="tgs">'+tgl('fm',tdFm,[['kospi','코스피'],['kosdaq','코스닥']])+tgl('fv',tdFv,[['cum','누적'],['d5','5분 변화']])+'</div>')
      +sect('비차익 프로그램 흐름',`${MK[tdFm].n} · 누적 <b class="${Lp.pg>=0?'up':'dn'}">${esc(eok(Lp.pg))}</b> · 외국인 현물과 ${Math.sign(Lp.pg)===Math.sign(Lp.f)?'같은':'반대'} 방향`,`<svg class="chart sh" id="tdProg" role="img" aria-label="비차익 프로그램 누적 순매수"></svg>`)
      +sect(`주도주 · ${tdLd==='today'?'당일':'전일'}`,`거래대금 ${ldAmt.toLocaleString()}억 이상 & 등락률 ${ldCh}% 이상, 섹터별 대금 합계 순 · <a href="#leaders">기준 바꾸기</a>`,ldGroups(tdLd),tgl('ld',tdLd,[['today','당일'],['prev','전일']]))
@@ -2395,13 +2395,14 @@ function nvText(el){return(el.textContent||'').split('\n')[0].replace(/\s*[+\-�
 document.addEventListener('click',e=>{if(!e.target.closest('main,.rkbar,.rkpop,.xpv .xpc')||e.target.closest('.xpb,.xpv header,button,input,select,label,.tabs,.chips,#dNav')||(e.target.closest('.slx')&&!e.target.closest('.sldet'))||e.target.closest('#smap.edit,#smap .smh,summary,#ddTable,.usmv,.usma'))return;let el=e.target.closest('b,strong,.nm,.cn,td,h3,span,a');for(let i=0;el&&i<3;i++){const u=naverUrl(nvText(el))||(el.firstChild&&naverUrl(el.firstChild.textContent));if(u){e.preventDefault();e.stopPropagation();window.open(u,'_blank','noopener');return}el=el.parentElement&&el.parentElement.closest('b,strong,.nm,.cn,td,h3,span,a')}},true);
 document.addEventListener('mouseover',e=>{if(!e.target.closest('main,.rkbar,.rkpop,.xpv')||(e.target.closest('.slx')&&!e.target.closest('.sldet'))||e.target.closest('#smap.edit,#smap .smh,summary,#ddTable,.usmv,.usma'))return;const el=e.target.closest('b,.nm,td,h3,.cn');if(!el||el.dataset.nv)return;el.dataset.nv='1';if(naverUrl(nvText(el)))el.classList.add('nvl')});
 /* 표 크게 보기 */
+function fScope(){const f=typeof LXD!=='undefined'&&LXD&&LXD.details&&LXD.details.flows;return f&&f.scope==='KRX+NXT 통합'?'KRX+NXT 통합':'KRX 장내'}
 function ivBoard(){const F=LXD&&LXD.details&&LXD.details.flows,S=F&&F.segments;if(!S||!S.KOSPI)return'<p class="mut">투자자별 매매동향 자료를 아직 받지 못했습니다.</p>';
   const row=(n,v,sc)=>{const ok=Number.isFinite(v),w=ok?Math.min(Math.abs(v)/sc,1)*50:0;return`<div class="ivr"><span>${n}</span><span class="ivbar">${ok&&v?`<i class="${v>0?'u':'d'}" style="width:${w.toFixed(1)}%"></i>`:''}</span><b class="num ${!ok?'mut':v>=0?'up':'dn'}">${ok?`${v>0?'+':''}${v.toLocaleString()} ${v>=0?'순매수':'순매도'}`:'—'}</b></div>`};
   const card=(t,seg,sc,scT,ks)=>{const x=S[seg];if(!x)return'';return`<div class="ivc"><h5>${t}<span>막대 기준 ${scT}</span></h5>${ks.map(([k,n])=>row(n,x[k],sc)).join('')}</div>`};
   const sp=[['foreign','외국인'],['institution','기관계'],['individual','개인'],['financial','금융투자']],dv=[['foreign','외국인'],['institution','기관계'],['individual','개인']];
   const at=F.asOf?new Date(F.asOf):null,d=at?new Date(at.getTime()+9*3600e3).toISOString().slice(0,10):'';
   return`<div class="ivw"><div class="ivh"><span class="sm mut">${esc(F.source||'LS증권')}</span><span class="sm mut num">${d}${at?' '+hm(at)+' 기준':''} · 단위: 억원</span></div>
-  <h4>현물</h4><p class="sm mut" style="margin:-4px 0 8px">KRX 장내 기준(NXT 미포함) · 양수: 순매수 · 음수: 순매도</p>
+  <h4>현물</h4><p class="sm mut" style="margin:-4px 0 8px">${fScope()==="KRX+NXT 통합"?"KRX+NXT 통합 기준 (선물·옵션은 KRX)":"KRX 장내 기준(NXT 미포함)"} · 양수: 순매수 · 음수: 순매도</p>
   <div class="ivg">${card('코스피','KOSPI',20000,'2조',sp)}${card('코스닥','KOSDAQ',5000,'5,000억',sp)}</div><hr>
   <h4>선물 · 옵션 (KOSPI200)</h4><div class="ivg one">${card('선물','FUTURES',30000,'3조',dv)}</div>
   <div class="ivg" style="margin-top:12px">${card('콜옵션','CALL',200,'200억',dv)}${card('풋옵션','PUT',200,'200억',dv)}</div></div>`}
