@@ -588,6 +588,10 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
   .fng .fngw,.fngw{grid-column:1/-1;margin:2px 0 0}
   .usmv .mvn{display:inline}.usmv .mve{font-size:13px;color:var(--mut);font-weight:500}
 }
+@media(min-width:1024px){
+  .rkpop{width:min(640px,calc(100% - 2*clamp(20px,2.2vw,48px)))}.rkpop li{grid-template-columns:1.8em minmax(0,1fr) 8em 5em;padding:7px 8px}
+  .rkm span{flex:0 1 auto}.rkbar.us .rkk{color:var(--acc);font-weight:700}
+}
 </style>
 <script>/* v81: 변경이 몰려도 한 프레임에 한 번만 훑습니다(시세 띠가 바뀔 때마다 전체 탐색하던 것을 줄임) */(()=>{let q=0;const run=()=>{q=0;for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};new MutationObserver(ms=>{if(q)return;if(!ms.some(m=>m.target.nodeType===1&&!m.target.closest('#tape,#rkBar')))return;q=requestAnimationFrame(run)}).observe(document,{childList:true,subtree:true})})()</script>
 </head>
@@ -2428,7 +2432,9 @@ function fngHTML(){const F=LXQ&&LXQ.fng;if(!F)return'<p class="sm mut fngw">CNN 
   return`<div class="fng"><a class="fngm" href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener" title="CNN에서 보기"><span class="sm mut">CNN 공포·탐욕 지수 ↗</span><span class="fngv"><b class="num ${col(sc)}">${sc}</b><em class="${col(sc)}">${esc(fngK(F.rating))}</em></span><span class="fngb" aria-hidden="true"><i style="left:${Math.max(0,Math.min(100,F.score))}%"></i></span><span class="sm mut num">${d!=null?`전일 ${Math.round(F.prev)} (${d>=0?'+':''}${d.toFixed(1)})`:''}${F.week!=null?` · 1주 전 ${Math.round(F.week)}`:''}</span></a>`
    +`<div class="fngp"><span class="sm mut">지수 구성 · 풋/콜 비율 (5일 평균)</span>${P?`<b class="num">${P.value.toFixed(2)}</b><span class="sm"><span class="${col(P.score)}">${esc(fngK(P.rating))}</span>${P.score!=null?` <span class="mut">· 점수 ${Math.round(P.score)}</span>`:''}</span><span class="sm mut">${P.value>=1?'풋옵션이 더 많이 거래됨 (하락 대비 수요)':'콜옵션이 더 많이 거래됨'}</span>`:'<span class="sm mut">아직 값이 없습니다</span>'}</div>`
    +`<p class="sm mut fngw">CNN Business · ${hm(new Date(F.asOf))} 기준 (한국 시간)</p></div>`}
-function usMoversHTML(){const M=LXQ&&LXQ.movers;if(!M||!M.gainers)return'';const k=usMv==='ch'?'gainers':'value',L=M[k]||[],pv=M.prev&&M.prev[k]||null;if(!L.length)return'';
+// PC, 한국 시간 20시~08시(미장 시간): 순위 바가 미국 시가총액 300억 달러 이상 TOP10을 보여 주고, 본문 TOP10 카드는 빼냅니다.
+const rkUS=()=>{if(!isPC)return false;const M=LXQ&&LXQ.movers;if(!M||!M.gainers||!M.value||!M.value.length)return false;const t=tzParts('Asia/Seoul').m;return t>=1200||t<480};
+function usMoversHTML(){const M=LXQ&&LXQ.movers;if(!M||!M.gainers||rkUS())return'';const k=usMv==='ch'?'gainers':'value',L=M[k]||[],pv=M.prev&&M.prev[k]||null;if(!L.length)return'';
   const usd=v=>{const e=v/1e8;return(e>=100?Math.round(e).toLocaleString():e.toFixed(1))+'억 달러'},tot=L.reduce((a,x)=>a+x.value,0);
   const sub=k==='value'?`거래대금 1위 ${esc(USKO[L[0].symbol]||L[0].name)} ${usd(L[0].value)}, 상위 10종목 합계 ${usd(tot)}`:`상승률 1위 ${esc(USKO[L[0].symbol]||L[0].name)} ${pct(L[0].changePct)}`;
   const at=new Date(M.asOf);
@@ -2567,7 +2573,7 @@ function pcCards(m){if(!isPC||VD&&!['live','after'].includes(m))return'';let h='
     h+=pcSect('flowk','핵심 수급',`${MK[tdFm].n} · ${live?esc(lab.at(-1))+' 기준':'장 마감 기준'} · 누적 순매수`,`<div class="pkg">${INV.map(v=>row(`<i class="fdot" style="background:${v.c}"></i>${v.n}`,esc(eok(Lp[v.k])),Lp[v.k]>=0?'up':'dn')).join('')}${row('비차익 프로그램',esc(eok(Lp.pg)),Lp.pg>=0?'up':'dn')}${row(MK[tdFm].n+' 지수',`${Lp.x>=0?'+':''}${Lp.x.toFixed(2)}%`,Lp.x>=0?'up':'dn')}</div>`,tgl('fm',tdFm,[['kospi','코스피'],['kosdaq','코스닥']]));
     const G=leadersOf(LD.today||[]).filter(x=>x.t&&x.t!=='기타').slice(0,5);
     if(G.length)h+=pcSect('lead','주도 섹터',`거래대금 ${ldAmt.toLocaleString()}억 이상 & ${ldCh}% 이상 종목의 섹터별 합계 · <a href="#leaders">자세히</a>`,`<div class="pld">${G.map((g,i)=>{const av=g.st.reduce((t,y)=>t+y.ch,0)/g.st.length;return`<div><span class="rn${i<3?' tp':''}">${i+1}</span><b>${esc(g.t)}</b><span class="num ${av>=0?'up':'dn'}">${pct(av,1)}</span><span class="num mut">${g.amt.toLocaleString()}억</span><span class="sm mut nms">${g.st.slice(0,3).map(x=>esc(x.n)).join(', ')}</span></div>`}).join('')}</div>`)}
-  if(['live','after','kpre'].includes(m)){const{d,v,amt}=rkLists();if(amt.length)h+=pcSect('top10','거래대금 TOP10',esc(d.sub),`<table class="ptb num" data-xp="1"><thead><tr><th>#</th><th>종목</th><th class="r">거래대금</th><th class="r">${esc(d.chN)}</th></tr></thead><tbody>${amt.map((x,i)=>`<tr><td class="mut">${i+1}</td><td class="nm">${esc(x.n)}</td><td class="r">${esc(v(x))}</td><td class="r ${x.ch>=0?'up':'dn'}">${x.ch>=29.9?'상한가':pct(x.ch,1)}</td></tr>`).join('')}</tbody></table>`)}
+  if(['live','after','kpre'].includes(m)){const{d,v,amt}=rkLists(1);if(amt.length)h+=pcSect('top10','거래대금 TOP10',esc(d.sub),`<table class="ptb num" data-xp="1"><thead><tr><th>#</th><th>종목</th><th class="r">거래대금</th><th class="r">${esc(d.chN)}</th></tr></thead><tbody>${amt.map((x,i)=>`<tr><td class="mut">${i+1}</td><td class="nm">${esc(x.n)}</td><td class="r">${esc(v(x))}</td><td class="r ${x.ch>=0?'up':'dn'}">${x.ch>=29.9?'상한가':pct(x.ch,1)}</td></tr>`).join('')}</tbody></table>`)}
   if(m==='uspre'){if(USSEC.length)h+=pcSect('ussec','S&P 500 섹터 11개','전일 종가 대비 · 업종 ETF 기준',hbars(USSEC.map(x=>({n:x.n,t:x.t,c:x.c}))));if(LXQ)h+=usMoversHTML().replace('<section class="ph"','<section class="ph pcx" data-k="usmov"')}
   const now=Date.now(),ev=CEV.filter(e=>e.at>now-36e5&&e.at<now+36*36e5&&e.i>=2).slice(0,8);
   if(ev.length&&m!=='uspre')h+=pcSect('ev','주요 일정','앞으로 36시간 · 중요도 보통 이상 · <a href="#calendar">통합 일정</a>',dayGroups(ev,e=>`<li class="pev"><span class="num">${e.nt?'미정':hm(new Date(e.at))}</span><span><i class="sw" style="background:${CK[e.k].c}"></i>${e.i===3?'★ ':''}${esc(evName(e.n))}</span></li>`));
@@ -2628,7 +2634,9 @@ $('#modePanel').addEventListener('click',e=>{const yq=e.target.closest('tr[data-
 
 /* ---------- 순위 띠: 거래대금·상승률 TOP10 ---------- */
 let rkCat='amt',rkI=0,rkOpen=false;
-function rkData(){const m=modeSel==='auto'?autoMode():modeSel,s=sessionPts();
+function rkData(kr){const m=modeSel==='auto'?autoMode():modeSel,s=sessionPts();
+  if(!kr&&rkUS()){const M=LXQ.movers,seen=new Set(),usd=v=>{const e=v/1e8;return(e>=100?Math.round(e).toLocaleString():e.toFixed(1))+'억 달러'};
+    return{us:1,src:[...M.value,...M.gainers].filter(x=>!seen.has(x.symbol)&&seen.add(x.symbol)).map(x=>({n:USKO[x.symbol]||x.name,tk:x.symbol,amt:x.value,amtS:usd(x.value),ch:x.changePct})),sub:`미장 · 시가총액 300억 달러 이상 · Nasdaq 종목 스크리너 · 뉴욕 ${esc(M.date)} · 한국 시간 ${hm(new Date(M.asOf))} 수집 · 실데이터`,chN:'상승률'}}
   if(m==='kpre'&&liveState==='live'&&PRE.length)return{src:PRE,sub:`프리장 · NXT 기준 · 전일 종가 대비 · ${esc(LXSL.pre||'')} 실데이터`,chN:'상승률'};
   if(m==='after'&&liveState==='live'&&AFT.length)return{src:AFT,sub:`애프터장 · 거래대금 KRX+NXT 당일 누적 · 등락은 오늘 KRX 종가 대비 · ${esc(LXSL.after||'')} 실데이터`,chN:'상승률'};
   if(liveState==='live'&&REG.length&&!['kpre','after','pre','uspre','uslive'].includes(m))return{src:REG.filter(x=>x.amt>=100),sub:`정규장 · KRX+NXT 통합 · 종목만 · ${esc(LXSL.regular||'')} 실데이터`,chN:'상승률'};
@@ -2638,14 +2646,14 @@ function rkData(){const m=modeSel==='auto'?autoMode():modeSel,s=sessionPts();
   if((m==='pre'||m==='uspre'||m==='uslive')&&!(liveState==='live'&&LTOP))return{src:USTOP.map(x=>({n:x.n,amt:x.v,amtS:'$'+x.v.toFixed(1)+'B',ch:usCh(x)})),sub:'미장 · 달러 기준 · 정규장',chN:'상승률'};
   if(liveState==='live'&&LTOP)return{src:LTOP.L.filter(x=>x.amt>=100),sub:`코스피+코스닥 · 종목만 · ${esc(LTOP.date)} ${hm(new Date(LTOP.asOf))} 수집 · 실데이터`,chN:'상승률'};
   return{src:U.filter(x=>x.amt>=100),sub:`코스피+코스닥 · 종목만 · ${s.live?hm(new Date())+' 장중':'마감'} 기준`,chN:'상승률'}}
-function rkLists(){const d=rkData();return{d,v:x=>x.amtS||amtF(x.amt),amt:[...d.src].sort((a,b)=>b.amt-a.amt).slice(0,10),ch:[...d.src].sort((a,b)=>b.ch-a.ch).slice(0,10)}}
+function rkLists(kr){const d=rkData(kr);return{d,v:x=>x.amtS||amtF(x.amt),amt:[...d.src].sort((a,b)=>b.amt-a.amt).slice(0,10),ch:[...d.src].sort((a,b)=>b.ch-a.ch).slice(0,10)}}
 function rkRender(anim){const{d,v,amt,ch}=rkLists(),L=rkCat==='amt'?amt:ch,i=rkI%10,x=L[i],cn=rkCat==='amt'?'거래대금':d.chN;
-  $('#rkK').textContent=cn;const r=$('#rkRoll');
+  $('#rkK').textContent=(d.us?'미장 ':'')+cn;$('#rkBar').classList.toggle('us',!!d.us);const r=$('#rkRoll');
   r.innerHTML=`<span class="rn${i<3?' tp':''}">${i+1}</span><b>${esc(x.n)}</b><span class="mut num">${v(x)}</span><span class="num ${x.ch>=0?'up':'dn'}">${x.ch>=29.9?'상한가':pct(x.ch,1)}</span>`;
   if(anim){r.classList.remove('roll');void r.offsetWidth;r.classList.add('roll')}
-  if(isPC){const h=L.slice(0,innerWidth>=1700?8:innerWidth>=1366?6:5).map((y,j)=>`<span><i class="rn${j<3?' tp':''}">${j+1}</i><b>${esc(y.n)}</b><em class="num ${y.ch>=0?'up':'dn'}">${y.ch>=29.9?'상한가':pct(y.ch,1)}</em></span>`).join('');const M=$('#rkMulti');if(M.dataset.h!==h){M.dataset.h=h;M.innerHTML=h}}
+  if(isPC){const h=L.slice(0,innerWidth>=1700?10:innerWidth>=1366?6:5).map((y,j)=>`<span><i class="rn${j<3?' tp':''}">${j+1}</i><b>${esc(y.n)}</b><em class="num ${y.ch>=0?'up':'dn'}">${y.ch>=29.9?'상한가':pct(y.ch,1)}</em></span>`).join('');const M=$('#rkMulti');if(M.dataset.h!==h){M.dataset.h=h;M.innerHTML=h}}
   $('#rkBtn').setAttribute('aria-expanded',rkOpen);$('#rkPop').hidden=!rkOpen;
-  if(rkOpen)$('#rkPop').innerHTML=`<div class="t10h"><b>${cn} TOP10</b><span class="sm mut">${esc(d.sub)}</span></div><div class="tabs sm2">${[['amt','거래대금'],['ch',d.chN]].map(([k,n])=>`<button type="button" data-rk="${k}" aria-pressed="${k===rkCat}">${n}</button>`).join('')}</div><ol class="num">${L.map((x,j)=>`<li${j===i?' class="cur"':''}><span class="rn${j<3?' tp':''}">${j+1}</span><b class="nm">${esc(x.n)}</b><span class="mut">${v(x)}</span><span class="${x.ch>=0?'up':'dn'}">${x.ch>=29.9?'상한가':pct(x.ch,1)}</span></li>`).join('')}</ol>`}
+  if(rkOpen)$('#rkPop').innerHTML=`<div class="t10h"><b>${d.us?'미장 ':''}${cn} TOP10</b><span class="sm mut">${d.sub}</span></div><div class="tabs sm2">${[['amt','거래대금'],['ch',d.chN]].map(([k,n])=>`<button type="button" data-rk="${k}" aria-pressed="${k===rkCat}">${n}</button>`).join('')}</div><ol class="num">${L.map((x,j)=>`<li${j===i?' class="cur"':''}><span class="rn${j<3?' tp':''}">${j+1}</span><b class="nm">${esc(x.n)}${x.tk?` <span class="sm mut">${esc(x.tk)}</span>`:''}</b><span class="mut">${v(x)}</span><span class="${x.ch>=0?'up':'dn'}">${x.ch>=29.9?'상한가':pct(x.ch,1)}</span></li>`).join('')}</ol>`}
 $('#rkBtn').addEventListener('click',()=>{rkOpen=!rkOpen;rkRender()});
 $('#rkPop').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;rkCat=b.dataset.rk;rkI=0;rkRender()});
 document.addEventListener('click',e=>{if(rkOpen&&!e.composedPath().includes($('#rkBar'))){rkOpen=false;rkRender()}});
