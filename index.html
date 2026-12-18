@@ -2597,7 +2597,7 @@ const newsSect=(t,k,mk)=>NRAW.length?sect(t,(mk==='미장x'?'미국 정규장 ·
 /* ---------- v81: 오늘의 시장 PC 배치 ---------- */
 // 시장 모드마다 열별로 쌓을 카드 순서. 열마다 따로 쌓아서 높이 차이로 생기는 빈칸을 없앱니다. 없는 카드는 건너뜁니다.
 const PCPLAN={
- live:{3:[['sum','note','ldr','ev'],['idx','theme'],['flow','prog','news']],2:[['sum','note','ldr','theme','ev'],['idx','flow','prog','news']]},
+ live:{3:[['sum','note','ldr','ev','news'],['idx','theme'],['flow','prog']],2:[['sum','note','ldr','ev','news'],['idx','flow','prog','theme']]},
  after:{3:[['sum','note','nh','theme'],['flowk','brief','ldr'],['lead','top10','news','ev']],2:[['sum','note','brief','nh','theme'],['flowk','lead','top10','ldr','news','ev']]},
  uspre:{3:[['sum','figs','tonight'],['news'],['ussec','usmov','ev']],2:[['sum','figs','tonight','ussec'],['news','usmov','ev']]},
  uslive:{3:[['sum','usidx','ev','usglob'],['ussec','usma'],['usmov','news']],2:[['sum','usidx','ev','ussec','usma','usglob'],['usmov','news']]},
