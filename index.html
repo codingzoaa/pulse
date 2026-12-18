@@ -181,6 +181,7 @@ svg.zm{touch-action:pan-y;cursor:grab;user-select:none}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .ok{background:#1f9d55}.bad{background:var(--warn)}.warn{background:#e0a400}
 #stLink .cnt{background:var(--warn);color:#fff;font-size:12px;padding:0 6px;margin-left:4px;border-radius:9px}
+.usl{list-style:none;margin:0;padding:0;display:grid;gap:12px}.usl>li{border-top:1px solid var(--line);padding-top:10px}.usl>li:first-child{border-top:0;padding-top:0}.usl h3{font-size:15px;line-height:1.45;margin:0 0 3px}.usl h3 a{color:var(--ink);text-decoration:none}.usl h3 a:hover{text-decoration:underline}.usm{margin:4px 0 0;font-size:14px;line-height:1.5}.ust{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 4px;white-space:nowrap}.usx{margin-top:4px}.usx summary{font-size:12.5px;color:var(--mut);cursor:pointer}.usx p{margin:4px 0 0;line-height:1.45}
 .usg{display:grid;gap:12px}.usgi{border-top:1px solid var(--line);padding-top:10px}.usgi:first-child{border-top:0;padding-top:0}.usgh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.usgh b{font-size:15px}.usw{margin:4px 0 6px;font-size:14px;line-height:1.5}.usw b{color:var(--acc);margin-right:4px}.usgi ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}.usgi li{font-size:14px;line-height:1.45}.usgi li a{color:var(--ink);text-decoration:none;font-weight:600}.usgi li a:hover{text-decoration:underline}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media all{table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
@@ -749,7 +750,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
     <p class="sm mut" id="movT">빅테크 ±3%, 그 밖의 시총 100억 달러 이상 ±5% 종목. 시간외는 거래가 적어 가격이 튈 수 있습니다.</p>
     <div class="movers num" id="movers"></div>
     </div>
-    <p class="sm mut" data-live="시세·지수·수급은 LS증권·KRX, 국내 뉴스는 네이버 뉴스, 미국 뉴스는 Google News·Yahoo Finance 외신, 해외 지표는 Yahoo Finance 값을 마켓노트 서버가 모은 실데이터입니다." style="margin-top:24px">이 페이지의 시세, 지수, 뉴스는 샘플입니다.</p>
+    <p class="sm mut" data-live="시세·지수·수급은 LS증권·KRX, 국내 뉴스는 네이버 뉴스, 미국 뉴스는 CNBC·MarketWatch·Yahoo Finance 외신(한국어 제목은 Cloudflare Workers AI 번역), 해외 지표는 Yahoo Finance 값을 마켓노트 서버가 모은 실데이터입니다." style="margin-top:24px">이 페이지의 시세, 지수, 뉴스는 샘플입니다.</p>
   </div>
 </section>
 
@@ -2798,6 +2799,22 @@ function niLoad(m){if(liveState!=='live'||Date.now()-niAt[m]<10*60000)return;niA
 const niOk=m=>{const d=NI[m];if(!d||!d.groups||!d.groups.length||!d.asOf)return null;const age=Date.now()-Date.parse(d.asOf);return age<(m==='kr'?14:18)*36e5?d:null};
 function niHTML(d,k){const tone=t=>t==='강세'?'<span class="up">강세</span>':t==='약세'?'<span class="dn">약세</span>':`<span class="mut">${esc(t)}</span>`;
   return`<div class="usg">${d.groups.slice(0,k).map(g=>`<div class="usgi"><div class="usgh"><b>${esc(g.issue)}</b><span class="sm mut">${esc(g.sector)} · 기사 ${g.items.length}건 · ${tone(g.tone)}</span></div><p class="usw"><b>해석</b> ${esc(g.take)}</p><ul class="nl">${g.items.slice(0,3).map(r=>`<li><a href="${esc(okUrl(r.link)||'#')}" target="_blank" rel="noopener noreferrer"${d.market==='us'?' lang="en"':''}>${esc(unent(r.headline))}</a> <span class="sm mut">${esc(r.source)} · ${hm(new Date(r.published))}</span></li>`).join('')}</ul></div>`).join('')}</div><p class="sm mut" style="margin:6px 0 0">AI(Cloudflare Workers AI · Llama 3.3)가 기사 제목만 보고 묶고 해석했습니다 · ${hm(new Date(d.asOf))} 기준 · 한 시간마다 갱신 · 틀릴 수 있으니 원문을 확인하세요.</p>`}
+/* ---------- v96: 미국 실시간 주요 뉴스 카드만 (liveUs) — 서버가 10분 간격으로 모아 미리 번역한 결과를 읽기만 합니다 ---------- */
+let USL=null,uslAt=0,uslBusy=false;
+const USL_TTL=5*60000;
+function usLiveLoad(force){if(liveState!=='live'||uslBusy||document.visibilityState!=='visible'||!force&&Date.now()-uslAt<USL_TTL)return;uslBusy=true;uslAt=Date.now();
+  getJ('/api/us-news?live=1',20000).then(r=>{if(r&&Array.isArray(r.groups)){const rev=USL&&USL.revision;USL=r;if(r.revision!==rev&&route==='today'&&$('[data-uslive]'))modePanel()}}).catch(()=>{}).finally(()=>{uslBusy=false})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('[data-uslive]')&&Date.now()-uslAt>=USL_TTL)usLiveLoad(true)});
+setInterval(()=>{if(route==='today'&&$('[data-uslive]'))usLiveLoad()},60000);
+const kHM=iso=>{const d=new Date(iso);return Number.isFinite(+d)?hm(d):''};
+function usLiveHTML(k){const d=USL;if(!d)return`<p class="sm mut" data-uslive>외신 기사를 불러오는 중입니다.</p>`;
+  const G=d.groups.filter(g=>g.items&&g.items.length).slice(0,k);
+  if(!G.length)return`<p class="sm mut" data-uslive>최근 24시간 안에 들어온 외신 기사가 없습니다.</p>`;
+  const tagS=s=>s==='failed'?'<span class="ust">번역 실패 · 원문 표시</span>':'<span class="ust">번역 대기</span>';
+  const ttl=x=>x.headlineKo?`<a href="${esc(okUrl(x.link)||'#')}" target="_blank" rel="noopener noreferrer">${esc(x.headlineKo)}</a>`:`<a href="${esc(okUrl(x.link)||'#')}" target="_blank" rel="noopener noreferrer" lang="en">${esc(x.headline)}</a> ${tagS(x.status)}`;
+  return`<ol class="usl" data-uslive>${G.map(g=>{const r=g.items[0],rest=g.items.slice(1);return`<li><h3>${ttl(r)}</h3><span class="sm mut">${esc(g.sector)}${g.count>1?` · 기사 ${g.count}건`:''} · ${esc(r.source)} · ${kHM(r.published)}</span>${r.summaryKo?`<p class="usm">${esc(r.summaryKo)}</p>`:''}<details class="usx"><summary>${rest.length?`원문·관련 기사 ${rest.length}건`:'영문 원문'}</summary><p lang="en" class="sm">${esc(r.headline)}</p>${rest.map(x=>`<p class="sm">${x.headlineKo?`${esc(x.headlineKo)}<br>`:''}<a href="${esc(okUrl(x.link)||'#')}" target="_blank" rel="noopener noreferrer" lang="en">${esc(x.headline)}</a> <span class="mut">${esc(x.source)} · ${kHM(x.published)}</span></p>`).join('')}</details></li>`}).join('')}</ol>`}
+function usLiveSub(){const d=USL;if(!d)return'외신 원문 제목을 한국어로 옮겼습니다';const ck=d.checkedAt?Date.parse(d.checkedAt):NaN,late=!Number.isFinite(ck)||Date.now()-ck>20*60000;
+  return`최근 24시간 · 마지막 확인 ${Number.isFinite(ck)?kHM(d.checkedAt):'기록 없음'}${late?' · <span class="dn">갱신 지연</span>':''}${d.pending?` · 번역 대기 ${d.pending}건`:''} · 제목을 누르면 원문으로 이동합니다`}
 /* ---------- v94: 미국 뉴스는 외신 원문 (Google News · Yahoo Finance RSS) ---------- */
 let USN=null,usnAt=0;
 function usNewsLoad(){if(liveState!=='live'||Date.now()-usnAt<10*60000)return;usnAt=Date.now();
@@ -2831,7 +2848,7 @@ function usNewsHTML(k){niLoad('us');const ai=niOk('us');if(ai)return niHTML(ai,k
   const G=USG.map((g,i)=>{const it=R.filter(x=>x.g===i).sort((a,b)=>b.score-a.score);const all=it.flatMap(x=>x.c.it.map(y=>y.headline)).join(' | '),t=it.reduce((a,x)=>a+x.c.it.reduce((b,y)=>b+usTone(y.headline),0),0);return{g,it,n:it.reduce((a,x)=>a+x.c.it.length,0),t:Math.sign(t),all,score:it.slice(0,3).reduce((a,x)=>a+x.score,0)}}).filter(x=>x.it.length).sort((a,b)=>(a.g.n==='증시 전반')-(b.g.n==='증시 전반')||b.score-a.score).slice(0,k);
   const tone=t=>t>0?'<span class="up">강세</span>':t<0?'<span class="dn">약세</span>':'<span class="mut">혼조</span>';
   return`<div class="usg">${G.map(x=>`<div class="usgi"><div class="usgh"><b>${esc(x.g.n)}</b><span class="sm mut">기사 ${x.n}건 · ${tone(x.t)}</span></div><p class="usw"><b>해석</b> ${esc(x.g.why(x.t,x.all))}</p><ul class="nl">${x.it.slice(0,3).map(({r,src})=>`<li><a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" lang="en">${esc(r.headline)}</a> <span class="sm mut">${esc(r.source)}${src.size>1?` 외 ${src.size-1}곳`:''} · ${hm(new Date(r.at))}</span></li>`).join('')}</ul></div>`).join('')}</div><p class="sm mut" style="margin:6px 0 0">외신 제목의 키워드로 이슈를 나누고 방향을 판단한 자동 해석입니다. 투자 판단의 근거로 쓰기 전에 원문을 확인하세요.</p>`}
-const usNewsSect=(t,k)=>(usNewsLoad(),niLoad('us'),sect(t,'외신 원문 · Google News·Yahoo Finance · 최근 24시간 · 이슈별로 묶고 한 줄 해석을 붙였습니다',usNewsHTML(k)));
+const usNewsSect=(t,k,o={})=>o.liveUs?(usLiveLoad(),sect(t,usLiveSub(),usLiveHTML(k))):(usNewsLoad(),niLoad('us'),sect(t,'외신 원문 · Google News·Yahoo Finance · 최근 24시간 · 이슈별로 묶고 한 줄 해석을 붙였습니다',usNewsHTML(k)));
 /* ---------- v81: 오늘의 시장 PC 배치 ---------- */
 // 시장 모드마다 열별로 쌓을 카드 순서. 열마다 따로 쌓아서 높이 차이로 생기는 빈칸을 없앱니다. 없는 카드는 건너뜁니다.
 const PCPLAN={
@@ -2910,7 +2927,7 @@ function modePanel(){
     h=sect('시장 등락',`${usState()[0]} · 전일 대비`,isPC?usIdxPC():usIdx())
      +(USSEC.length?sect('S&P 500 섹터 등락','',secB()):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
      +(LXQ?usMaHTML()+usMoversHTML():'')
-     +usNewsSect('미국 실시간 주요 뉴스',isPC?6:5)}
+     +usNewsSect('미국 실시간 주요 뉴스',isPC?6:5,{liveUs:true})}
   pcRestore();h+=pcCards(m);$('#modePanel').innerHTML=h;$('#tdNote').innerHTML=m==='live'||m==='after'?mktNote(m):'';pcLayout(m);
   dNavSync();tdHead(m);
   cbApply();if(m==='live')drawTd();if(m==='after')drawSec();
@@ -3025,7 +3042,7 @@ function liveSchedule(min){clearTimeout(liveTimer);liveTimer=setTimeout(liveLoad
 /* 화면이 숨겨져 있으면(다른 앱·탭) 자동 새로고침을 쉬고, 다시 보일 때 오래됐으면 한 번 받습니다 */
 let liveLast=0,liveSkipped=false;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&liveSkipped&&LIVE_HOST){liveSkipped=false;liveLoad()}});
-$('#rfBtn').addEventListener('click',async()=>{const b=$('#rfBtn');if(b.classList.contains('spin'))return;if(!LIVE_HOST){location.reload();return}b.classList.add('spin');snAt=0;usnAt=0;niAt.kr=niAt.us=0;try{pnAt=0}catch{}const t0=Date.now();while(liveBusy&&Date.now()-t0<20000)await new Promise(r=>setTimeout(r,200));await liveLoad();b.classList.remove('spin');toast(liveState==='live'?`최신 데이터로 바꿨습니다 · ${hm(new Date())}`:'데이터를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요')});
+$('#rfBtn').addEventListener('click',async()=>{const b=$('#rfBtn');if(b.classList.contains('spin'))return;if(!LIVE_HOST){location.reload();return}b.classList.add('spin');snAt=0;usnAt=0;uslAt=0;niAt.kr=niAt.us=0;try{pnAt=0}catch{}const t0=Date.now();while(liveBusy&&Date.now()-t0<20000)await new Promise(r=>setTimeout(r,200));await liveLoad();b.classList.remove('spin');toast(liveState==='live'?`최신 데이터로 바꿨습니다 · ${hm(new Date())}`:'데이터를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요')});
 async function liveLoad(){if(LIVE&&document.visibilityState==='hidden'){liveSkipped=true;return}if(liveBusy)return;liveBusy=true;liveLast=Date.now();STALE=null;const first=!LIVE;if(first){liveState='loading';liveNote()}
   try{const k=kstNow(),needBr=!brCache||brCache.day!==k.date;
     const needSt=!STS||Date.now()-stAt>30*60000;if(!KXH)KXH=await fetch('data/krx-kospi.json').then(r=>r.ok?r.json():null).catch(()=>null);const [put,inv,pen,br,dash,hl,det,mi,brf,se,stt,usq,sesl,mkr,spth,ivt]=await Promise.all([getJ('/api/put-kospi-daily'),getJ('/api/investor-daily'),getJ('/api/pension-kospi-daily').catch(()=>null),needBr?getJ('/api/breadth-close',40000).catch(()=>null):Promise.resolve(brCache.v),getJ('/api/dashboard',40000).catch(()=>null),getJ('/api/data-health').catch(()=>null),getJ('/api/market-details',40000).catch(()=>null),getJ('/api/market-indicators').catch(()=>null),getJ('/api/market-briefing',40000).catch(()=>null),getJ('/api/sector-etfs').catch(()=>null),needSt?getJ('/api/stock-stats',40000).catch(()=>null):Promise.resolve(null),getJ('/api/us-quotes').catch(()=>null),getJ('/api/session-leaders').catch(()=>null),getJ('/api/macro-kr').catch(()=>null),getJ('/api/sector-path').catch(()=>null),getJ('/api/investor-top').catch(()=>null)]);
