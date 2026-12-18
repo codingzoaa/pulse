@@ -181,6 +181,7 @@ svg.zm{touch-action:pan-y;cursor:grab;user-select:none}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .ok{background:#1f9d55}.bad{background:var(--warn)}.warn{background:#e0a400}
 #stLink .cnt{background:var(--warn);color:#fff;font-size:12px;padding:0 6px;margin-left:4px;border-radius:9px}
+.usg{display:grid;gap:12px}.usgi{border-top:1px solid var(--line);padding-top:10px}.usgi:first-child{border-top:0;padding-top:0}.usgh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.usgh b{font-size:15px}.usw{margin:4px 0 6px;font-size:14px;line-height:1.5}.usw b{color:var(--acc);margin-right:4px}.usgi ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}.usgi li{font-size:14px;line-height:1.45}.usgi li a{color:var(--ink);text-decoration:none;font-weight:600}.usgi li a:hover{text-decoration:underline}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media all{table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
 
@@ -2796,12 +2797,34 @@ function usNewsLoad(){if(liveState!=='live'||Date.now()-usnAt<10*60000)return;us
   getJ('/api/us-news',30000).then(r=>{if(r&&Array.isArray(r.items)){USN=r;if(route==='today')modePanel()}}).catch(()=>{})}
 const USW=[[/\b(Fed|Federal Reserve|Powell|FOMC|rate cut|rate hike|interest rate)/i,3],[/\b(CPI|inflation|PCE|jobs report|payrolls|unemployment|GDP|retail sales)/i,3],[/\b(Nvidia|Apple|Microsoft|Alphabet|Google|Amazon|Meta|Tesla|Broadcom)\b/i,2],[/\b(S&P 500|Nasdaq|Dow|Wall Street|stocks?|market)/i,1],[/\b(Treasury|yields?|bond|dollar|oil|crude|gold|bitcoin)/i,1],[/\b(tariff|Trump|China|trade)/i,1],[/\b(earnings|guidance|revenue|profit)/i,1]];
 const usTok=t=>new Set(String(t).toLowerCase().replace(/[^a-z0-9&' ]+/g,' ').split(' ').filter(w=>w.length>3&&!/^(that|this|with|from|after|will|what|have|more|than|into|over|amid|says|said|stocks?|market|their|about|could|would)$/.test(w)));
+// 이슈 묶음: 제목 키워드로 먼저 맞는 묶음 하나에 넣습니다. 해석은 묶음과 제목의 방향(상승·하락 단어)으로 정한 한 줄입니다.
+const USG=[
+ {n:'관세·정책',re:/\b(tariffs?|Trump administration|White House|Congress|Senate|trade (war|deal|talks)|sanctions?|export (controls?|curbs|ban)|regulators?|shutdown|antitrust)\b/i,
+  why:(t,a)=>/China|Beijing|export controls?/i.test(a)?'미중 관련 이슈입니다. 반도체·2차전지 공급망과 수출주 영향을 확인하세요.':'정책 불확실성 이슈입니다. 수출주와 원·달러 환율 변동을 확인하세요.'},
+ {n:'연준·금리',re:/\b(Fed|Federal Reserve|Powell|FOMC|rate cuts?|rate hikes?|interest rates?|Treasur(y|ies)|yields?|bonds?)\b/i,
+  why:(t,a)=>/rate cuts?|dovish|cut rates|easing/i.test(a)?'금리 인하 기대가 커지는 쪽입니다. 성장·기술주와 국장 반도체에 우호적인 재료입니다.':/hikes?|hawkish|higher for longer|sticky/i.test(a)?'금리를 오래 높게 둘 수 있다는 신호입니다. 고평가 성장주 변동성이 커질 수 있습니다.':/yields?/i.test(a)&&t>0?'국채금리가 오르는 흐름입니다. 기술주에 부담, 달러 강세(원화 약세) 요인입니다.':/yields?/i.test(a)&&t<0?'국채금리가 내리는 흐름입니다. 성장주에 우호적이고 달러 부담이 줄어듭니다.':'연준과 금리 경로가 시장의 주요 관심사입니다. 발언·지표에 따라 기술주 방향이 갈릴 수 있습니다.'},
+ {n:'물가·고용 지표',re:/\b(CPI|PPI|PCE|inflation|jobs report|payrolls?|jobless|unemployment|GDP|retail sales|consumer (sentiment|confidence|spending)|PMI|housing starts)\b/i,
+  why:(t,a)=>/cool|eas|slow|soft|below/i.test(a)?'물가·경기 지표가 식는 쪽입니다. 금리 인하 기대를 키우는 재료입니다.':/hot|hotter|accelerat|surge|above|beat/i.test(a)?'지표가 예상보다 강한 쪽입니다. 금리 인하 기대가 줄고 금리·달러가 오를 수 있습니다.':'지표 발표를 전후해 금리와 환율이 크게 움직일 수 있습니다.'},
+ {n:'AI·반도체',re:/\b(Nvidia|AMD|Broadcom|Micron|TSMC|Intel|Qualcomm|Arm|ASML|Marvell|chips?|chipmakers?|semiconductors?|AI|data cent(er|re)s?|HBM)\b/i,
+  why:t=>t>0?'AI·반도체가 강한 흐름입니다. 국장 삼성전자·SK하이닉스 등 반도체에 긍정적인 신호입니다.':t<0?'AI·반도체가 약한 흐름입니다. 국장 반도체주에도 부담이 될 수 있습니다.':'AI·반도체 관련 소식이 이어지고 있습니다. 국장 반도체 방향과 함께 보세요.'},
+ {n:'빅테크',re:/\b(Apple|Microsoft|Alphabet|Google|Amazon|Meta|Tesla|Netflix|Magnificent Seven|megacaps?|big tech)\b/i,
+  why:t=>t>0?'빅테크가 지수를 받치는 흐름입니다. 나스닥에 우호적입니다.':t<0?'빅테크가 약한 흐름입니다. 나스닥 하방 압력이 될 수 있습니다.':'빅테크 개별 이슈가 나오고 있습니다. 나스닥 비중이 커서 지수에 영향을 줍니다.'},
+ {n:'유가·원자재',re:/\b(oil|crude|OPEC|Brent|WTI|natural gas|gold|silver|copper|commodit(y|ies))\b/i,
+  why:(t,a)=>/gold|silver/i.test(a)&&!/oil|crude/i.test(a)?(t>0?'금·은이 오르는 흐름입니다. 안전자산 선호가 커지고 있다는 뜻입니다.':'금 가격 관련 소식입니다. 달러·금리 방향과 함께 보세요.'):t>0?'유가·원자재가 오르는 흐름입니다. 정유·에너지주에 우호적이지만 물가 부담 요인입니다.':t<0?'유가·원자재가 내리는 흐름입니다. 항공·화학 등의 비용 부담이 줄어듭니다.':'원자재 가격 관련 소식입니다. 물가와 에너지 업종에 영향을 줍니다.'},
+ {n:'실적·기업',re:/\b(earnings|guidance|revenue|profits?|quarter(ly)?|forecasts?|outlook|merger|acquisitions?|acquire|deal|IPO|buyback|layoffs?)\b/i,
+  why:t=>t>0?'실적·전망이 좋은 쪽입니다. 같은 업종의 동반 강세로 이어질 수 있습니다.':t<0?'실적 부진이나 전망 하향 쪽입니다. 같은 업종 투자심리에 부담입니다.':'개별 기업 이슈입니다. 같은 업종의 국장 종목 반응을 확인하세요.'},
+ {n:'증시 전반',re:/./,
+  why:t=>t>0?'위험 선호가 우세한 분위기입니다.':t<0?'위험 회피가 우세한 분위기입니다.':'방향이 엇갈리는 혼조 분위기입니다.'}];
+const USUP=/\b(rises?|rose|climbs?|gains?|surges?|jumps?|rall(y|ies)|soars?|record highs?|beats?|boosts?|upgrades?|higher|rebounds?|tops)\b/i,USDN=/\b(falls?|fell|drops?|slips?|slides?|slumps?|plunges?|tumbles?|sinks?|miss(es)?|downgrades?|lower|loses?|losses|sell-?off|declines?|retreats?|cuts? (its )?(forecast|guidance|outlook))\b/i;
+const usTone=h=>(USUP.test(h)?1:0)-(USDN.test(h)?1:0);
 function usNewsHTML(k){const now=Date.now(),L=((USN&&USN.items)||[]).map(x=>({...x,at:Date.parse(x.published)})).filter(x=>now-x.at<24*36e5);
   if(!L.length)return`<p class="sm mut">${USN?'최근 24시간 안에 들어온 외신 기사가 없습니다.':'외신 기사를 받는 중입니다.'}</p>`;
   const C=[];L.sort((a,b)=>b.at-a.at).forEach(x=>{const w=usTok(x.headline),c=C.find(c=>{let n=0;w.forEach(v=>c.w.has(v)&&n++);return n>=3&&n*2>=Math.min(w.size,c.w.size)});if(c){c.it.push(x);w.forEach(v=>c.w.add(v))}else C.push({it:[x],w})});
-  const R=C.map(c=>{const r=c.it[0],src=new Set(c.it.map(x=>x.source)),wt=USW.reduce((a,[re,v])=>a+(c.it.some(x=>re.test(x.headline))?v:0),0),age=(now-r.at)/36e5;return{r,c,src,score:wt+1.5*Math.log2(1+src.size)+3*Math.exp(-age/4)}}).sort((a,b)=>b.score-a.score).slice(0,k);
-  return`<ol class="iss nl usn">${R.map(({r,c,src})=>{const o2=c.it.find(x=>x.source!==r.source);return`<li><span class="sm mut">${hm(new Date(r.at))} · ${esc(r.source)}${src.size>1?` 외 ${src.size-1}곳`:''}</span><h3 lang="en"><a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">${esc(r.headline)}</a></h3>${o2?`<p class="sm mut" lang="en" style="margin:2px 0 0">${esc(o2.source)}: ${esc(o2.headline)}</p>`:''}</li>`}).join('')}</ol>`}
-const usNewsSect=(t,k)=>(usNewsLoad(),sect(t,'외신 원문 · Google News·Yahoo Finance · 최근 24시간 · 같은 이슈는 하나로 묶었습니다',usNewsHTML(k)));
+  const R=C.map(c=>{const r=c.it[0],src=new Set(c.it.map(x=>x.source)),wt=USW.reduce((a,[re,v])=>a+(c.it.some(x=>re.test(x.headline))?v:0),0),age=(now-r.at)/36e5;return{r,c,src,g:USG.findIndex(g=>c.it.some(x=>g.re.test(x.headline))),score:wt+1.5*Math.log2(1+src.size)+3*Math.exp(-age/4)}});
+  const G=USG.map((g,i)=>{const it=R.filter(x=>x.g===i).sort((a,b)=>b.score-a.score);const all=it.flatMap(x=>x.c.it.map(y=>y.headline)).join(' | '),t=it.reduce((a,x)=>a+x.c.it.reduce((b,y)=>b+usTone(y.headline),0),0);return{g,it,n:it.reduce((a,x)=>a+x.c.it.length,0),t:Math.sign(t),all,score:it.slice(0,3).reduce((a,x)=>a+x.score,0)}}).filter(x=>x.it.length).sort((a,b)=>(a.g.n==='증시 전반')-(b.g.n==='증시 전반')||b.score-a.score).slice(0,k);
+  const tone=t=>t>0?'<span class="up">강세</span>':t<0?'<span class="dn">약세</span>':'<span class="mut">혼조</span>';
+  return`<div class="usg">${G.map(x=>`<div class="usgi"><div class="usgh"><b>${esc(x.g.n)}</b><span class="sm mut">기사 ${x.n}건 · ${tone(x.t)}</span></div><p class="usw"><b>해석</b> ${esc(x.g.why(x.t,x.all))}</p><ul class="nl">${x.it.slice(0,3).map(({r,src})=>`<li><a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" lang="en">${esc(r.headline)}</a> <span class="sm mut">${esc(r.source)}${src.size>1?` 외 ${src.size-1}곳`:''} · ${hm(new Date(r.at))}</span></li>`).join('')}</ul></div>`).join('')}</div><p class="sm mut" style="margin:6px 0 0">외신 제목의 키워드로 이슈를 나누고 방향을 판단한 자동 해석입니다. 투자 판단의 근거로 쓰기 전에 원문을 확인하세요.</p>`}
+const usNewsSect=(t,k)=>(usNewsLoad(),sect(t,'외신 원문 · Google News·Yahoo Finance · 최근 24시간 · 이슈별로 묶고 한 줄 해석을 붙였습니다',usNewsHTML(k)));
 /* ---------- v81: 오늘의 시장 PC 배치 ---------- */
 // 시장 모드마다 열별로 쌓을 카드 순서. 열마다 따로 쌓아서 높이 차이로 생기는 빈칸을 없앱니다. 없는 카드는 건너뜁니다.
 const PCPLAN={
