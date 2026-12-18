@@ -605,6 +605,13 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
   .mnd{display:grid;gap:5px;margin:2px 0 8px}.mnd>div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;align-items:baseline}.mnd dt{font-size:13px;color:var(--mut);font-weight:600}.mnd dd{margin:0}
   .mni+.mni{margin-left:14px}
 }
+@media(min-width:1024px){
+  body>header{background:var(--soft);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+  #tpSort{display:none}
+  .pc2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+  .pc2 .pc2t{margin-top:0!important}.pc2 .pc2h{margin:10px 0 6px;font-size:17px}.pc2>.pcx{display:block}
+  #v-top .pc2 .scroll,#v-leaders .pc2 .scroll{max-height:none}
+}
 </style>
 <script>/* v81: 변경이 몰려도 한 프레임에 한 번만 훑습니다(시세 띠가 바뀔 때마다 전체 탐색하던 것을 줄임) */(()=>{let q=0;const run=()=>{q=0;for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};new MutationObserver(ms=>{if(q)return;if(!ms.some(m=>m.target.nodeType===1&&!m.target.closest('#tape,#rkBar')))return;q=requestAnimationFrame(run)}).observe(document,{childList:true,subtree:true})})()</script>
 </head>
@@ -732,10 +739,13 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
     <p class="sm mut" id="slMeta"></p>
     <div class="slbar"><div class="tabs sm2" id="slPer"><button data-v="1">1일</button><button data-v="5">1주</button><button data-v="20">1개월</button></div><div class="tabs sm2" id="slSort"><button data-v="ch">등락률 순</button><button data-v="amt">거래대금 순</button><button data-v="mix">종합</button></div><div class="tabs sm2" id="slView"><button data-v="rank">순위</button><button data-v="heat">히트맵</button></div></div>
     <p class="sm mut">종합은 등락률과 거래대금의 백분위를 반씩 섞은 점수입니다. 오른쪽 막대는 섹터 안에서 오른 종목의 비율입니다.</p>
+    <div class="pc2"><div>
     <div id="slBody"></div><div id="slDet"></div>
+    </div><div>
     <div hidden><div id="secs"></div></div>
-    <h2 style="margin-top:26px">오늘의 특징 테마</h2>
+    <h2 style="margin-top:26px" class="pc2t">오늘의 특징 테마</h2>
     <div class="sec" id="themes" style="margin-top:14px"></div>
+    </div></div>
     <p class="sm mut" data-live="마켓노트 서버 실데이터입니다." style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
   </div>
 </section>
@@ -744,11 +754,13 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
   <div class="wrap">
     <p class="mut sm">섹터 · 섹터 순환매 · 코스피200 대비</p>
     <h1 id="roTitle" style="font-size:clamp(19px,4.6vw,24px)">섹터 순환매</h1>
+    <div class="pc2"><div>
     <details class="fold" id="roFold" open><summary class="sm"><b>구간별 섹터</b></summary><div id="roSub"></div></details>
     <button type="button" class="xpb" id="rrgBig">⤢ 크게 보기</button>
     <svg id="rrg" role="img" aria-label="섹터 상대강도와 모멘텀 사분면" style="width:100%;height:clamp(340px,calc(48*var(--vw)),520px);display:block;margin-top:16px"></svg>
     <p class="sm mut" id="roNote">가로축은 최근 20거래일 코스피200 대비 상대강도, 세로축은 그 상대강도가 지난 5거래일 동안 얼마나 바뀌었는지입니다. 꼬리는 15거래일 전부터 5거래일 간격의 이동 경로입니다. 보통 개선 → 주도 → 약화 → 소외 순서로 시계 방향으로 돕니다.</p>
-    <details class="fold secf" open><summary><h2>섹터 상대강도</h2></summary>
+    </div><div>
+    <details class="fold secf pc2t" open><summary><h2>섹터 상대강도</h2></summary>
     <p class="sm mut" id="rsMeta"></p>
     <div class="tabs" id="rsTabs" role="group" aria-label="기간"><button aria-pressed="false" data-v="1">1일</button><button aria-pressed="false" data-v="5">1주</button><button aria-pressed="true" data-v="20">1개월</button></div>
     <div id="rsList"></div>
@@ -756,6 +768,7 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
     <details class="fold secf" open><summary><h2>상대강도 순위 변화</h2></summary>
     <div class="scroll"><table class="num" id="roGrid" data-xp="1" style="margin-top:10px"></table></div>
     </details>
+    </div></div>
     <p class="sm mut" id="roSrc" style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
   </div>
 </section>
@@ -783,7 +796,7 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
       <div class="tabs" id="tpSort" role="group" aria-label="정렬"><button aria-pressed="true" data-v="amt">거래대금 순</button><button aria-pressed="false" data-v="ch">상승률 순</button></div>
       <div class="tabs" id="tpMk" role="group" aria-label="시장"><button aria-pressed="true" data-v="all">전체</button><button aria-pressed="false" data-v="코스피">코스피</button><button aria-pressed="false" data-v="코스닥">코스닥</button></div>
     </div>
-    <div class="scroll"><table class="num" id="topList"></table></div>
+    <div class="pc2"><div><h2 class="pcx pc2h">거래대금 상위</h2><div class="scroll"><table class="num" id="topList"></table></div></div><div class="pcx"><h2 class="pc2h">상승률 상위</h2><div class="scroll"><table class="num" id="topList2"></table></div></div></div>
     <p class="sm mut">변동은 전일 같은 순위표 대비 순위 변화이고, NEW는 전일 상위 20위 밖에서 새로 들어온 종목입니다.</p>
     <p class="sm mut" id="tpFoot" style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
   </div>
@@ -799,12 +812,15 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
       <label class="sm mut" style="display:grid;gap:4px;width:150px">거래대금 기준(억원)<input id="ldAmt" type="number" min="0" step="100" value="1500"></label>
       <label class="sm mut" style="display:grid;gap:4px;width:130px">등락률 기준(%)<input id="ldCh" type="number" step="0.5" value="4"></label>
     </div>
+    <div class="pc2"><div>
     <p id="ldHead" style="font-size:18px;margin:16px 0 0"></p>
     <div class="sec num" id="leaders" style="margin-top:10px"></div>
     <p class="sm mut" id="ldNear"></p>
-    <h2 style="margin-top:26px">주도주 지속성</h2>
+    </div><div>
+    <h2 style="margin-top:26px" class="pc2t">주도주 지속성</h2>
     <p class="sm mut">최근 강세 섹터 캘린더에 주도주로 이름을 올린 횟수입니다. 여러 번 반복해 나오는 종목이 시장의 진짜 주도주일 가능성이 큽니다.</p>
     <div id="ldPersist" style="margin-top:10px"></div>
+    </div></div>
     <p class="sm mut" data-live="마켓노트 서버의 정규장 자료입니다. 테마는 서버의 종목 분류를 따릅니다." style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
   </div>
 </section>
@@ -1852,12 +1868,16 @@ const prevRank=(key)=>{const r={};[...LD.prev].sort((a,b)=>b[key]-a[key]).forEac
 let tpSort='amt',tpMk='all';
 function topList(){
   $$('#tpSort button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tpSort));$$('#tpMk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tpMk));
-  const lv=liveState==='live'&&LTOP,L=(lv?LTOP.L:U).filter(x=>tpMk==='all'||x.mk===tpMk).sort((a,b)=>b[tpSort]-a[tpSort]).slice(0,20),pr=lv?(LTOP.prev[tpSort]||{}):prevRank(tpSort);
+  const lv=liveState==='live'&&LTOP;
   $('#tpFoot').textContent=lv?'마켓노트 서버가 모은 정규장 마감 자료입니다. 상장지수펀드(ETF·ETN)는 뺐습니다.':'이 화면의 숫자는 샘플입니다.';
   if($('#tpLive'))$('#tpLive').innerHTML=lv?`<span class="lvb on">실데이터</span> 마켓노트 서버 · ${esc(LTOP.date)} 수집 · 시장별 거래대금 상위 100개 범위 · 순위 변화는 전 거래일 대비`:'<span class="lvb">샘플</span> 샘플 데이터입니다';
-  const tot=L.slice(0,10).reduce((a,x)=>a+x.amt,0);
-  $('#tpTitle').textContent=tpSort==='amt'?`거래대금 1위 ${L[0].n} ${L[0].amt.toLocaleString()}억, 상위 10종목 합계 ${tot.toLocaleString()}억`:`상승률 1위 ${L[0].n} ${limS(L[0].ch,undefined,L[0].sym)}`;
-  $('#topList').innerHTML='<colgroup><col style="width:52px"><col><col style="width:84px"><col style="width:96px"></colgroup><thead><tr><th>순위</th><th>종목</th><th class="r">등락률</th><th class="r">거래대금</th></tr></thead><tbody>'+L.map((x,i)=>{const p=pr[x.n],d=p?p-(i+1):null,isNew=!p||p>20;return`<tr><td><b>${i+1}</b><br><span class="sm">${isNew?'<span class="up">NEW</span>':d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'<span class="mut">–</span>'}</span></td><td style="white-space:normal"><b>${esc(x.n)}</b><br><span class="sm mut">${x.mk} · ${esc(x.t)}</span></td><td class="r ${x.ch>=0?'up':'dn'}"><b>${limS(x.ch,undefined,x.sym)}</b></td><td class="r">${x.amt.toLocaleString()}억</td></tr>`}).join('')+'</tbody>';
+  // PC: 거래대금 순과 상승률 순을 나란히 두 표로 보여 줍니다.
+  const tbl=sk=>{const L=(lv?LTOP.L:U).filter(x=>tpMk==='all'||x.mk===tpMk).sort((a,b)=>b[sk]-a[sk]).slice(0,20),pr=lv?(LTOP.prev[sk]||{}):prevRank(sk);
+    return{L,h:'<colgroup><col style="width:52px"><col><col style="width:84px"><col style="width:96px"></colgroup><thead><tr><th>순위</th><th>종목</th><th class="r">등락률</th><th class="r">거래대금</th></tr></thead><tbody>'+L.map((x,i)=>{const p=pr[x.n],d=p?p-(i+1):null,isNew=!p||p>20;return`<tr><td><b>${i+1}</b><br><span class="sm">${isNew?'<span class="up">NEW</span>':d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'<span class="mut">–</span>'}</span></td><td style="white-space:normal"><b>${esc(x.n)}</b><br><span class="sm mut">${x.mk} · ${esc(x.t)}</span></td><td class="r ${x.ch>=0?'up':'dn'}"><b>${limS(x.ch,undefined,x.sym)}</b></td><td class="r">${x.amt.toLocaleString()}억</td></tr>`}).join('')+'</tbody>'}};
+  const sk=isPC?'amt':tpSort,A=tbl(sk),tot=A.L.slice(0,10).reduce((a,x)=>a+x.amt,0);
+  $('#tpTitle').textContent=sk==='amt'?`거래대금 1위 ${A.L[0].n} ${A.L[0].amt.toLocaleString()}억, 상위 10종목 합계 ${tot.toLocaleString()}억`:`상승률 1위 ${A.L[0].n} ${limS(A.L[0].ch,undefined,A.L[0].sym)}`;
+  $('#topList').innerHTML=A.h;
+  if(isPC){const B=tbl('ch');$('#topList2').innerHTML=B.h;$('#tpTitle').textContent+=` · 상승률 1위 ${B.L[0].n} ${limS(B.L[0].ch,undefined,B.L[0].sym)}`}
 }
 [['#tpSort',v=>tpSort=v],['#tpMk',v=>tpMk=v]].forEach(([s,f])=>$(s).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset.v);topList()}));
 
@@ -2366,6 +2386,7 @@ function newsLoad(){if(liveState!=='live'||Date.now()-snAt<10*60000)return;snAt=
 function newsPrev(){if(SNP||snpAt&&Date.now()-snpAt<30*60000||liveState!=='live')return;snpAt=Date.now();const ds=[];for(let o=1;ds.length<3&&o<10;o++){const d=kDay(o),w=new Date(d+'T12:00:00Z').getUTCDay();if(w&&w<6)ds.push(d)}
   Promise.all(ds.map(d=>getJ('/api/sector-stock-news?date='+d,30000).catch(()=>null))).then(rs=>{SNP=rs.flatMap(r=>r&&Array.isArray(r.items)?r.items:[]);if(route==='today')modePanel()})}
 /* 종목 이름이 제목에 따로 들어간 뉴스(두산≠두산건설)를 먼저, 종목코드가 걸렸고 테마·업종 이름이 제목에 있는 뉴스를 그다음으로 고릅니다 */
+const nmLB=(h,n)=>{let i=h.indexOf(n);while(i>=0){if(!i||!/[가-힣A-Za-z0-9]/.test(h[i-1]))return true;i=h.indexOf(n,i+1)}return false};// 이름 앞이 글자가 아닐 때만(하이닉스 안의 '이닉스' 같은 오탐 방지)
 const nmIn=(h,n)=>{if(!n||n.length<2)return false;let i=h.indexOf(n);while(i>=0){const c=h[i+n.length]||' ';if(!/[가-힣A-Za-z0-9]/.test(c)||/[은는이가의을를도와과에로만랑처보까]/.test(c))return true;i=h.indexOf(n,i+1)}return false};
 function newsFor(sy,names,kw){const kws=(kw||[]).filter(k=>k&&k.length>=2);
   const sc=x=>{if(!x||!x.headline||PRICE_LIST.test(x.headline)||NOISE.test(x.headline))return 0;const h=x.headline;if(names.some(n=>nmIn(h,n)))return 2;return(x.symbols||[]).some(c=>sy.has(c))&&kws.some(k=>h.includes(k))?1:0};
@@ -2402,7 +2423,7 @@ const limS=(c,d,sym)=>c>=29.5&&c<=30.5?'상한가':pct(c,d)+(c>30.5&&/[A-Z]/.tes
 const chTd=c=>`<span class="${c>=0?'up':'dn'}">${limS(c,undefined,'')}</span>`;
 const tgl=(act,cur,opts)=>`<div class="tabs sm2" data-act="${act}">${opts.map(([v,n])=>`<button aria-pressed="${String(cur)===String(v)}" data-v="${v}">${n}</button>`).join('')}</div>`;
 const sect=(t,sub,body,extra='')=>`<section class="ph"><div class="hd"><h2>${t}</h2>${extra}</div>${sub?`<p class="sm mut">${sub}</p>`:''}${body}</section>`;
-function hbars(L,f=2){const mx=Math.max(...L.map(x=>Math.abs(x.c)),.5);return`<div class="hb num">${L.map(x=>`<div><span>${esc(x.n)}${x.t?` <span class="sm mut hm">${esc(x.t)}</span>`:''}</span><span class="t"><i style="${x.c>=0?'left:50%':`right:50%`};width:${Math.abs(x.c)/mx*50}%;background:var(${x.c>=0?'--up':'--dn'})"></i></span><b class="${x.c>=0?'up':'dn'}">${pct(x.c,f)}</b></div>`).join('')}</div>`}
+function hbars(L,f=2,u){const mx=Math.max(...L.map(x=>Math.abs(x.c)),.5);return`<div class="hb num">${L.map(x=>`<div><span>${esc(x.n)}${x.t?` <span class="sm mut hm">${esc(x.t)}</span>`:''}</span><span class="t"><i style="${x.c>=0?'left:50%':`right:50%`};width:${Math.abs(x.c)/mx*50}%;background:var(${x.c>=0?'--up':'--dn'})"></i></span><b class="${x.c>=0?'up':'dn'}">${u?(x.c>=0?'+':'')+x.c.toFixed(f)+u:pct(x.c,f)}</b></div>`).join('')}</div>`}
 const idxFig=(n,v,c,u)=>{const A_=c&&typeof c==='object'?c:null,cv=A_?chg(A_):c,ct=A_?chS(A_):pct(cv);if(A_&&isRate(A_))v+='%';const b=`<span class="sm mut">${esc(n)}${u?' ↗':''}</span><b>${esc(v)}</b><span class="sm ${cv>=0?'up':'dn'}">${ct}</span>`;return u?`<a class="figl" href="${esc(u)}" target="_blank" rel="noopener" title="출처에서 보기">${b}</a>`:`<div>${b}</div>`};
 const amtF=v=>v>=10000?(v/10000).toFixed(1)+'조':v.toLocaleString()+'억';
 function t10(title,sub,L,val,chf,on){return`<div class="t10${on?'':' off'}"><div class="t10h"><b>${title}</b><span class="sm mut">${sub}</span></div><ol class="num">${L.map((x,i)=>{const c=chf(x);return`<li><span class="rn${i<3?' tp':''}">${i+1}</span><b class="nm">${esc(x.n)}</b><span class="mut">${val(x)}</span><span class="${c>=0?'up':'dn'}">${limS(c,1,'')}</span></li>`}).join('')}</ol></div>`}
@@ -2586,7 +2607,8 @@ function nChips(c){const out=[],seen=new Set(),txt=c.it.map(x=>x.t).join(' ');
   const AL={'삼전':'삼성전자','하이닉스':'SK하이닉스','하닉':'SK하이닉스','닉스':'SK하이닉스'};Object.entries(AL).forEach(([k,v])=>{if(txt.includes(k)&&!seen.has(v)){const x=(LD.today||[]).find(y=>y.n===v);if(x){seen.add(v);out.push([v,x.ch])}}});
   (LD.today||[]).filter(x=>x.n&&x.n.length>=2).sort((a,b)=>b.amt-a.amt).forEach(x=>{if(out.length<3&&!seen.has(x.n)&&c.it.some(y=>nmIn(y.t,x.n))){seen.add(x.n);out.push([x.n,x.ch])}});
   Object.entries(USKO).forEach(([tk,ko])=>{const k=ko.replace(/ [A-C]$/,'');if(out.length<3&&!seen.has(tk)&&has(tk)&&(txt.includes(k)||new RegExp('\\b'+tk.replace('.','\\.')+'\\b').test(txt))){seen.add(tk);out.push([tk,chg(byId(tk))])}});
-  return out.slice(0,3).map(([n,c])=>`<span class="chip">${esc(n)} <b class="${c>=0?'up':'dn'}">${pct(c)}</b></span>`).join('')}
+  if(isPC&&STS&&Array.isArray(STS.stocks))for(const x of STS.stocks){if(out.length>=4)break;if(x.n&&x.n.length>=3&&!seen.has(x.n)&&c.it.some(y=>nmIn(y.t,x.n)&&nmLB(y.t,x.n))){seen.add(x.n);out.push([x.n,null])}}
+  return out.slice(0,4).map(([n,c])=>`<span class="chip">${esc(n)}${c==null?'':` <b class="${c>=0?'up':'dn'}">${pct(c)}</b>`}</span>`).join('')}
 function newsTop(k=5,mk){const now=Date.now(),W=nWin().w,o=usOpenKst(),om=(()=>{const t=new Date(now+9*36e5);t.setUTCHours(0,0,0,0);return t.getTime()-9*36e5+o*6e4})();
   let L=NRAW.filter(x=>now-x.at<24*36e5);if(L.length<6)L=NRAW.filter(x=>now-x.at<48*36e5);if(!L.length)return'<p class="sm mut">최근 24시간 안에 들어온 뉴스가 없습니다.</p>';
   const NKR=/코스피|코스닥|국내|국장|외인|외국인|개미|기관|한국|韓|원·달러|원달러|환율|삼성|SK|하이닉스|현대|LG|국고채|한은|금통위/,usx=mk==='미장x',CC=nCluster(L).filter(c=>!mk||(usx?c.m==='미장'&&!c.it.some(x=>NKR.test(x.t)):c.m===mk)),CU=usx?CC.filter(c=>c.at>=om-3.5*36e5):CC;
@@ -2597,7 +2619,7 @@ const newsSect=(t,k,mk)=>NRAW.length?sect(t,(mk==='미장x'?'미국 정규장 ·
 /* ---------- v81: 오늘의 시장 PC 배치 ---------- */
 // 시장 모드마다 열별로 쌓을 카드 순서. 열마다 따로 쌓아서 높이 차이로 생기는 빈칸을 없앱니다. 없는 카드는 건너뜁니다.
 const PCPLAN={
- live:{3:[['sum','note','ldr','ev','news'],['idx','theme'],['flow','prog']],2:[['sum','note','ldr','ev','news'],['idx','flow','prog','theme']]},
+ live:{3:[['sum','note','ldr','ev','news'],['idx','srs','theme'],['flow','prog']],2:[['sum','note','ldr','ev','news'],['idx','srs','flow','prog','theme']]},
  after:{3:[['sum','note','nh','theme'],['flowk','brief','ldr'],['lead','top10','news','ev']],2:[['sum','note','brief','nh','theme'],['flowk','lead','top10','ldr','news','ev']]},
  uspre:{3:[['sum','figs','tonight'],['news'],['ussec','usmov','ev']],2:[['sum','figs','tonight','ussec'],['news','usmov','ev']]},
  uslive:{3:[['sum','usidx','ev','usglob'],['ussec','usma'],['usmov','news']],2:[['sum','usidx','ev','ussec','usma','usglob'],['usmov','news']]},
@@ -2621,6 +2643,8 @@ function pcCards(m){if(!isPC||VD&&!['live','after'].includes(m))return'';let h='
     h+=pcSect('flowk','핵심 수급',`${MK[tdFm].n} · ${live?esc(lab.at(-1))+' 기준':'장 마감 기준'} · 누적 순매수`,`<div class="pkg">${INV.map(v=>row(`<i class="fdot" style="background:${v.c}"></i>${v.n}`,esc(eok(Lp[v.k])),Lp[v.k]>=0?'up':'dn')).join('')}${row('비차익 프로그램',esc(eok(Lp.pg)),Lp.pg>=0?'up':'dn')}${row(MK[tdFm].n+' 지수',`${Lp.x>=0?'+':''}${Lp.x.toFixed(2)}%`,Lp.x>=0?'up':'dn')}</div>`,tgl('fm',tdFm,[['kospi','코스피'],['kosdaq','코스닥']]));
     const G=leadersOf(LD.today||[]).filter(x=>x.t&&x.t!=='기타').slice(0,5);
     if(G.length)h+=pcSect('lead','주도 섹터',`거래대금 ${ldAmt.toLocaleString()}억 이상 & ${ldCh}% 이상 종목의 섹터별 합계 · <a href="#leaders">자세히</a>`,`<div class="pld">${G.map((g,i)=>{const av=g.st.reduce((t,y)=>t+y.ch,0)/g.st.length;return`<div><span class="rn${i<3?' tp':''}">${i+1}</span><b>${esc(g.t)}</b><span class="num ${av>=0?'up':'dn'}">${pct(av,1)}</span><span class="num mut">${g.amt.toLocaleString()}억</span><span class="sm mut nms">${g.st.slice(0,3).map(x=>esc(x.n)).join(', ')}</span></div>`}).join('')}</div>`)}
+  if(m==='live'&&LXSE&&LXSE.rows&&has('KOSPI')){const kc=chg(byId('KOSPI')),R=LXSE.rows.filter(r=>Number.isFinite(r.todayChangePct)).map(r=>({n:r.sector,t:`오늘 ${pct(r.todayChangePct,1)}`,c:r.todayChangePct-kc})).sort((a,b)=>b.c-a.c);
+    if(R.length>=4)h+=pcSect('srs','섹터 상대강도',`섹터 ETF 오늘 등락률 − 코스피(${pct(kc,1)}) · 0보다 크면 시장보다 강함 · <a href="#rotation">자세히</a>`,hbars(R.length>10?[...R.slice(0,6),...R.slice(-4)]:R,1,'%p'))}
   if(['after','kpre'].includes(m)){const{d,v,amt}=rkLists(1);if(amt.length)h+=pcSect('top10','거래대금 TOP10',esc(d.sub),`<table class="ptb num" data-xp="1"><thead><tr><th>#</th><th>종목</th><th class="r">거래대금</th><th class="r">${esc(d.chN)}</th></tr></thead><tbody>${amt.map((x,i)=>`<tr><td class="mut">${i+1}</td><td class="nm">${esc(x.n)}</td><td class="r">${esc(v(x))}</td><td class="r ${x.ch>=0?'up':'dn'}">${limS(x.ch,1,x.sym)}</td></tr>`).join('')}</tbody></table>`)}
   if(m==='uspre'){if(USSEC.length)h+=pcSect('ussec','S&P 500 섹터 11개','전일 종가 대비 · 업종 ETF 기준',hbars(USSEC.map(x=>({n:x.n,t:x.t,c:x.c}))));if(LXQ)h+=usMoversHTML().replace('<section class="ph"','<section class="ph pcx" data-k="usmov"')}
   const now=Date.now(),ev=CEV.filter(e=>e.at>now-36e5&&e.at<now+36*36e5&&e.i>=2).slice(0,8);
