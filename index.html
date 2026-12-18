@@ -602,6 +602,7 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
 .fgdlg .tabs{margin:12px 0 10px}.fgds{display:flex;flex-wrap:wrap;gap:6px 22px;margin:4px 0 8px;font-size:14px}.fgds b{font-size:17px}
 .fgdc svg{width:100%;height:auto;display:block}.fgdt{font-size:11px;fill:var(--mut)}.fgdtt{font-size:12px;font-weight:700;fill:var(--ink)}
 @media(min-width:1024px){
+  .anote .ah{font-size:15px;margin:8px 0 4px}.amy{font-size:15px;line-height:1.6}.amy .amk{white-space:nowrap}.amn{margin:2px 0 6px}.ath{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:5px}.ath li{border:0;padding:0;margin:0;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.ath .rn{min-width:1.4em;color:var(--mut);font-weight:700}.ath .rn.tp{color:var(--acc)}
   .mnd{display:grid;gap:5px;margin:2px 0 8px}.mnd>div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;align-items:baseline}.mnd dt{font-size:13px;color:var(--mut);font-weight:600}.mnd dd{margin:0}
   .mni+.mni{margin-left:14px}
 }
@@ -2561,7 +2562,8 @@ function themeWhy(){const T=THEMES.slice(0,5);if(!T.length)return'<p class="sm m
   return`<ol class="thw">${T.map((t,i)=>{const lead=t.st[0];
     const head=`<b>${esc(t.n)}</b>${Number.isFinite(t.ch)?` <b class="${t.ch>=0?'up':'dn'}">${pct(t.ch,1)}</b>`:''}${lead?` · 대장주 ${esc(lead[0])} <span class="${lead[1]>=0?'up':'dn'}">${limS(lead[1],1)}</span>`:''}`;
     return`<li><p>${head}</p><ul>${newsLis(t)}</ul></li>`}).join('')}</ol><p class="sm mut" style="margin:6px 0 0">강세 이유는 테마 종목 이름이나 종목코드가 걸린 종목 뉴스 제목입니다. 오늘 뉴스가 없으면 최근 3거래일 뉴스를 ‘최근 뉴스’로 보여 줍니다(LS증권 종목뉴스, 시세 나열·순위 기사는 뺐습니다).</p>`}
-const themesHTML=w=>`<div class="sec">${THEMES.slice(0,6).map((t,i)=>`<div><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><h3>${esc(t.n)}${i===0?' <span class="sm up">주도</span>':''}</h3></div><p class="sm mut" style="margin:4px 0 8px">${esc(t.why)}</p>${w?`<ul class="thn"><li class="sm"><b>강세 이유</b></li>${newsLis(t)}</ul>`:''}${t.st.map(([n,c])=>`<div class="row num"><span>${esc(n)}</span><span class="${c>=0?'up':'dn'}">${limS(c,undefined,'')}</span></div>`).join('')}</div>`).join('')}</div>`;
+const thGain=t=>{const m=new Map((t.st||[]).map(([n,c])=>[n,c]));[...(REG.length?REG:LTOP?LTOP.L:[])].filter(x=>x.t===t.n&&Number.isFinite(x.ch)).forEach(x=>{if(!m.has(x.n))m.set(x.n,x.ch)});return[...m].sort((a,b)=>b[1]-a[1]).slice(0,5)};
+const themesHTML=(w,g)=>`<div class="sec">${THEMES.slice(0,6).map((t,i)=>`<div><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><h3>${esc(t.n)}${i===0?' <span class="sm up">주도</span>':''}</h3></div><p class="sm mut" style="margin:4px 0 8px">${esc(t.why)}</p>${w?`<ul class="thn"><li class="sm"><b>강세 이유</b></li>${newsLis(t)}</ul>`:''}${(g?thGain(t):t.st).map(([n,c])=>`<div class="row num"><span>${esc(n)}</span><span class="${c>=0?'up':'dn'}">${limS(c,undefined,'')}</span></div>`).join('')}</div>`).join('')}</div>`;
 const SPN={'반도체와반도체장비':'반도체','전자장비와기기':'전자장비','우주항공과국방':'방산','디스플레이장비및부품':'디스플레이','자동차부품':'차부품','건강관리장비와용품':'의료기기','생물공학':'바이오','석유와가스':'정유','양방향미디어와서비스':'인터넷','소프트웨어':'SW','전기제품':'전기제품','전기장비':'전기장비','핸드셋':'휴대폰','디스플레이패널':'패널','기계':'기계','조선':'조선'};
 const spName=n=>SPN[n]||(n.length>6?n.slice(0,6):n);
 function lxPath(){const P=LXP;if(!P||!P.points||P.points.length<2)return false;const S=P.sectors,last=P.points.at(-1),km=t=>{const [h,m]=t.split(':').map(Number);return Math.max(0,Math.min(78,Math.round((h*60+m-540)/5)))};
@@ -2674,7 +2676,7 @@ function secAt(){const P=LXP;if(P&&P.points&&P.points.length>1){const mn=t=>{con
     const names=P.sectors.map(x=>spName(x.name)),big=P.sectors.map((x,i)=>({i,cap:x.cap||0})).sort((a,b)=>b.cap-a.cap).slice(0,20).map(x=>x.i);
     return{names,idx:big,all:P.sectors.map((x,i)=>i).filter(i=>(P.sectors[i].n||0)>=5),at:k=>{let r=null;for(const p of pts){if(p.k<=k)r=p;else break}return r?r.v:[]}}}
   if(!SPATH.length)return null;return{names:SPATH.map(x=>x.n),idx:SPATH.map((_,i)=>i),all:SPATH.map((_,i)=>i),at:k=>SPATH.map(x=>x.v[Math.max(0,Math.min(x.v.length-1,Math.round(k/5)))]??0)}}
-function mktNote(){const m=MK[tdFm],s=sessionPts(),pts=m.intra.slice(0,s.n);if(!pts.length)return'';const L=pts.at(-1),a=byId(tdFm==='kospi'?'KOSPI':'KOSDAQ'),ch=a?chg(a):L.x,nm=MK[tdFm].n,up=ch>=0;
+function mktNote(md){if(isPC&&md==='after')return afterNote();const m=MK[tdFm],s=sessionPts(),pts=m.intra.slice(0,s.n);if(!pts.length)return'';const L=pts.at(-1),a=byId(tdFm==='kospi'?'KOSPI':'KOSDAQ'),ch=a?chg(a):L.x,nm=MK[tdFm].n,up=ch>=0;
   const e=v=>`<b class="${v>=0?'up':'dn'}">${v>=0?'+':''}${Math.round(v).toLocaleString()}억</b>`;
   const buy=INV.filter(v=>L[v.k]>0).sort((x,y)=>L[y.k]-L[x.k]),sell=INV.filter(v=>L[v.k]<0).sort((x,y)=>L[x.k]-L[y.k]);
   const who=(up?buy:sell)[0],other=(up?sell:buy)[0];
@@ -2696,6 +2698,17 @@ function mktNote(){const m=MK[tdFm],s=sessionPts(),pts=m.intra.slice(0,s.n);if(!
     const t0=tlab(Math.round(k0/5)),t1=tlab(Math.round(k/5));
     return`<li><b class="t">${t0.slice(0,5)}~${k===end&&s.live?'지금':t1}</b><span>${isPC?'<div>':''}${mrow('코스피',seg(tdFm==='kospi'?pts:MK.kospi.intra.slice(0,s.n),k0,k))}${PQ.length?mrow('코스닥',seg(PQ,k0,k)):''}${isPC?'</div>':''}${sc}</span></li>`}).reverse();
   return`<div class="mnote"><p class="sm mut" style="margin-bottom:4px">시장 코멘트 · ${nm} · ${esc(tlab(Math.round(end/5)))} 기준</p>${isPC?why:`<p>${why}</p>`}${sec}${isPC&&hrs.length?`<ol class="mnlast">${hrs[0]}</ol>`:''}${isPC?(()=>{tfLoad();thmLoad();const H=tfHist();return`<details class="mnh"${store.get('pulse.mn.open.pc',false)?' open':''}><summary>테마 히스토리 · ${H?H.length+'건':'기록 대기'}</summary>${H&&H.length?`<ul class="tfhl">${H.map(h=>`<li><span class="num">${h.t}</span><i class="d ${h.k}"></i><span>${esc(h.x)}</span></li>`).join('')}</ul>`:'<p class="sm mut">5분 기록이 쌓이면 1위 교체, 30분 새 1,000억 이상 유입, 상한가 같은 변화가 시간순으로 나옵니다.</p>'}<p class="sm mut" style="margin:6px 0 0">거래대금 상위 100종목을 섹터맵 테마로 묶어 5분마다 비교합니다 · <a href="#themes-live">실시간 주도 테마</a></p></details>`})():`<details class="mnh"${store.get('pulse.mn.open',true)?' open':''}><summary>시간대별 지수와 섹터 흐름 · ${hrs.length}구간</summary><ol>${hrs.join('')}</ol><p class="sm mut" style="margin:6px 0 0">시장별 지수 변화와 그 시간 동안 가장 많이 오른 업종 3개(종목 5개 이상 업종, 코스피·코스닥 통합)입니다.</p></details>`}</div>`}
+/* ---------- v93: PC 애프터장 시장 코멘트 (돈의 양 · 주도 테마 · 테마 히스토리) ---------- */
+function moneyOf(k){const R=LIVE&&LIVE.turn&&LIVE.turn[k];if(!R||!R.length)return null;const d=viewDate(),i=R.findIndex(r=>r.d===d);if(i<0)return null;const prev=R.slice(Math.max(0,i-20),i);if(prev.length<10)return{v:R[i].v};const avg=prev.reduce((a,r)=>a+r.v,0)/prev.length;return{v:R[i].v,x:R[i].v/avg,n:prev.length}}
+function afterNote(){const jo_=v=>(v/1e4).toFixed(1)+'조',mk=(n,k)=>{const o=moneyOf(k);return o?`<span class="amk"><b>${n}</b> <b class="num">${jo_(o.v)}</b>${o.x?` <span class="mut">평소</span> <b class="num ${o.x>=1?'up':'dn'}">${o.x.toFixed(1)}배</b>`:''}</span>`:`<span class="amk"><b>${n}</b> <span class="mut">집계 대기</span></span>`};
+  const big=REG.length?REG.filter(x=>x.amt>=5000).sort((a,b)=>b.amt-a.amt):null;
+  const money=`${mk('코스피','KOSPI')}<span class="amk"> / </span>${mk('코스닥','KOSDAQ')}<span class="amk"> / </span><span class="amk"><b>5000억↑ 종목</b> ${big?`<b class="num">${big.length}개</b>`:'<span class="mut">집계 대기</span>'}</span>${big&&big.length?`<div class="sm mut amn">${big.slice(0,8).map(x=>`${esc(x.n)} <span class="${x.ch>=0?'up':'dn'}">${pct(x.ch,1)}</span>`).join(' · ')}${big.length>8?` 외 ${big.length-8}`:''}</div>`:''}`;
+  const G=leadersOf(LD.today||[]).filter(g=>g.t&&g.t!=='기타').map(g=>({n:g.t,c:g.st.reduce((a,x)=>a+x.ch,0)/g.st.length,amt:g.amt,st:[...g.st].sort((a,b)=>b.ch-a.ch).slice(0,3)})).slice(0,4);
+  const T=G.length?G:lxSectors().slice(0,20).sort((x,y)=>y.c-x.c).slice(0,4).map(x=>({n:x.n,c:x.c,st:[]}));
+  const thm=T.length?`<ol class="ath">${T.map((g,i)=>`<li><span class="rn${i<1?' tp':''}">${i+1}</span><b>${esc(g.n)}</b> <b class="num ${g.c>=0?'up':'dn'}">${pct(g.c,1)}</b>${g.amt?` <span class="num mut">${amtF(g.amt)}</span>`:''}${g.st.length?`<span class="sm mut"> · ${g.st.map(x=>esc(x.n)).join(', ')}</span>`:''}</li>`).join('')}</ol>`:'<p class="sm mut">아직 주도 테마가 없습니다.</p>';
+  tfLoad();thmLoad();const H=tfHist();
+  const hist=`<details class="mnh"${store.get('pulse.mn.open.pc',false)?' open':''}><summary>테마 히스토리 · ${H?H.length+'건':'기록 대기'}</summary>${H&&H.length?`<ul class="tfhl">${H.map(h=>`<li><span class="num">${h.t}</span><i class="d ${h.k}"></i><span>${esc(h.x)}</span></li>`).join('')}</ul>`:'<p class="sm mut">5분 기록이 쌓이면 1위 교체, 30분 새 1,000억 이상 유입, 상한가 같은 변화가 시간순으로 나옵니다.</p>'}<p class="sm mut" style="margin:6px 0 0">거래대금 상위 100종목을 섹터맵 테마로 묶어 5분마다 비교합니다 · <a href="#themes-live">실시간 주도 테마</a></p></details>`;
+  return`<div class="mnote anote"><p class="sm mut" style="margin-bottom:4px">시장 코멘트 · 장 마감 기준</p><h3 class="ah">1. 돈의 양</h3><div class="amy">${money}</div><p class="sm mut amn">평소 = 직전 20거래일 평균 거래대금(KRX) · 5000억↑은 정규장 KRX+NXT 합산</p><h3 class="ah">2. 주도 테마</h3>${thm}${hist}</div>`}
 $('#tdNote').addEventListener('toggle',e=>{if(e.target.classList.contains('mnh'))store.set(isPC?'pulse.mn.open.pc':'pulse.mn.open',e.target.open)},true);
 /* ---------- v80: 오늘의 시장 3줄 요약 ---------- */
 const dur=min=>{min=Math.max(0,Math.round(min));const h=Math.floor(min/60),m=min%60;return h?`${h}시간${m?' '+m+'분':''}`:`${m}분`};
@@ -2781,12 +2794,12 @@ const newsSect=(t,k,mk)=>NRAW.length?sect(t,(mk==='미장x'?'미국 정규장 ·
 // 시장 모드마다 열별로 쌓을 카드 순서. 열마다 따로 쌓아서 높이 차이로 생기는 빈칸을 없앱니다. 없는 카드는 건너뜁니다.
 const PCPLAN={
  live:{3:[['sum','note','ldr','ev','news'],['idx','srs','theme'],['flow','prog']],2:[['sum','note','ldr','ev','news'],['idx','srs','flow','prog','theme']]},
- after:{3:[['sum','note','nh','theme'],['flowk','brief','ldr'],['lead','top10','news','ev']],2:[['sum','note','brief','nh','theme'],['flowk','lead','top10','ldr','news','ev']]},
+ after:{3:[['sum','note','flowk','ev'],['brief','nh','ldr'],['theme']],2:[['sum','note','flowk','theme'],['brief','nh','ldr','ev']]},
  uspre:{3:[['sum','figs','tonight'],['news'],['ussec','usmov','ev']],2:[['sum','figs','tonight','ussec'],['news','usmov','ev']]},
  uslive:{3:[['sum','usidx','ev','usglob'],['ussec','usma'],['usmov','news']],2:[['sum','usidx','ev','ussec','usma','usglob'],['usmov','news']]},
  pre:{3:[['sum','usidx','usglob','mov'],['ussec','news'],['usma','usmov','ev']],2:[['sum','usidx','usglob','ussec','mov'],['news','usma','usmov','ev']]},
  kpre:{3:[['sum','usov'],['mnews'],['top10','ev']],2:[['sum','usov','top10'],['mnews','ev']]}};
-const PCKEY=[[/^지수 등락/,'idx'],[/^수급과 지수 흐름/,'flow'],[/^비차익 프로그램/,'prog'],[/^주도주 ·/,'ldr'],[/특징 테마/,'theme'],[/^아침 핵심 뉴스/,'mnews'],[/뉴스|이슈/,'news'],[/^간밤 미장/,'usov'],[/^시장 마감 브리핑/,'brief'],[/^주도 섹터 및 주도주/,'ldr'],[/상한가 종목/,'nh'],[/^핵심 지표/,'figs'],[/^오늘 밤 일정/,'tonight'],[/^(지수 마감|시장 등락)/,'usidx'],[/^S&P 500 섹터/,'ussec'],[/^아시아/,'usglob'],[/20일선/,'usma'],[/시가총액/,'usmov'],[/^특징주/,'mov']];
+const PCKEY=[[/^지수 등락/,'idx'],[/^수급과 지수 흐름/,'flow'],[/^비차익 프로그램/,'prog'],[/^주도주 ·/,'ldr'],[/특징 테마|강세 테마/,'theme'],[/^아침 핵심 뉴스/,'mnews'],[/뉴스|이슈/,'news'],[/^간밤 미장/,'usov'],[/^시장 마감 브리핑/,'brief'],[/^주도 섹터 및 주도주/,'ldr'],[/상한가 종목/,'nh'],[/^핵심 지표/,'figs'],[/^오늘 밤 일정/,'tonight'],[/^(지수 마감|시장 등락)/,'usidx'],[/^S&P 500 섹터/,'ussec'],[/^아시아/,'usglob'],[/20일선/,'usma'],[/시가총액/,'usmov'],[/^특징주/,'mov']];
 function pcRestore(){const P=$('#modePanel'),hd=$('.tdhd'),nt=$('#tdNote');if(hd.parentElement!==P.parentElement){P.parentElement.insertBefore(hd,P);P.parentElement.insertBefore(nt,P)}P.classList.remove('pcg','c2','c3');hd.classList.remove('nosub','nochip')}
 function pcLayout(m){const P=$('#modePanel'),hd=$('.tdhd'),nt=$('#tdNote');if(!isPC)return;
   const n=innerWidth>=1280?3:2,items={sum:hd};if(nt.innerHTML.trim())items.note=nt;const rest=[];
@@ -2846,7 +2859,7 @@ function modePanel(){
      +(()=>{const b=LXD?(lxPath()?secBrief():lxBrief()):secBrief();return sect('시장 마감 브리핑',b.txt+secWhy(),b.body)})()
      +sect('주도 섹터 및 주도주',`당일 · 거래대금 ${ldAmt.toLocaleString()}억 이상 & ${ldCh}% 이상`,cgrp(leadersOf(LD.today),ldItem))
      +sect(LXD&&!STS?'상한가 종목':'신고가·상한가 종목',LXD&&!STS?'섹터별로 묶었습니다 · 신고가 판정 자료는 아직 수집하지 않습니다':'섹터별로 묶어 거래대금 합계 순으로 정렬했습니다'+(STS?` · 신고가는 ${esc(STS.date)} 종가 기준`:''),nhHTML())
-     +sect('오늘의 특징 테마 · 강세 이유','테마별 종목 등락과 관련 종목 뉴스',(newsLoad(),themesHTML(1)))+(newsSect('마감 뉴스',5)||'')}
+     +(isPC?sect('오늘의 강세 테마와 강한 이유','테마별 상승률 높은 종목과 관련 종목 뉴스',(newsLoad(),themesHTML(1,1))):sect('오늘의 특징 테마 · 강세 이유','테마별 종목 등락과 관련 종목 뉴스',(newsLoad(),themesHTML(1)))+(newsSect('마감 뉴스',5)||''))}
   else if(m==='uspre'){const evs=E.filter(e=>e.c==='미국'&&e.at>Date.now()-3600e3&&e.at<Date.now()+20*3600e3).slice(0,5);t=`미장 개장 전: ${USX[0].n} ${pct(usCh(USX[0]))}, ${USX[1].n} ${pct(usCh(USX[1]))}`;
     h=sect('핵심 지표','',`<div class="figs num f4">${USX.map(x=>idxFig(x.n,x.a?fmt(x.a):x.p.toLocaleString(),x.a||x.c,x.a&&x.a.url)).join('')}</div>`)
      +sect('오늘 밤 일정',`정규장 ${ot} 개장 (한국 시간)`,evs.length?dayGroups(evs,e=>`<li class="ev2"><span class="num">${hm(new Date(e.at))}</span><span>${'★'.repeat(e.i)}<span class="mut">${'★'.repeat(3-e.i)}</span></span><b>${esc(evName(e.n))}</b><span class="sm mut">${e.f?'예상 '+esc(e.f):(String(e.n).match(/EPS 예상 [^ ]+/)||[''])[0]}</span></li>`):'<p class="sm mut">예정된 미국 지표가 없습니다.</p>')
@@ -2856,7 +2869,7 @@ function modePanel(){
      +(USSEC.length?sect('S&P 500 섹터 등락','',secB()):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
      +(LXQ?usMaHTML()+usMoversHTML():'')
      +(isPC?newsSect('미국 실시간 주요 이슈',6,'미장x')||'':newsSect('미국 실시간 주요 이슈',5)||'')}
-  pcRestore();h+=pcCards(m);$('#modePanel').innerHTML=h;$('#tdNote').innerHTML=m==='live'||m==='after'?mktNote():'';pcLayout(m);
+  pcRestore();h+=pcCards(m);$('#modePanel').innerHTML=h;$('#tdNote').innerHTML=m==='live'||m==='after'?mktNote(m):'';pcLayout(m);
   dNavSync();tdHead(m);
   cbApply();if(m==='live')drawTd();if(m==='after')drawSec();
   rkRender();
@@ -2953,7 +2966,8 @@ function buildLive(put,inv,penR,br){
     flowsLive[j?'kosdaq':'kospi']=rows.map((r,i)=>({dt:ymd2D(r.date),ix:r.index,ch:i?r.index/rows[i-1].index-1:0,p:r.individual,f:r.foreign,i:r.institution}))});
   const kb={},kix=((br&&br.record&&br.record.indices)||[]).map(q=>q.close).filter(v=>v>0);((br&&br.record&&br.record.stocks)||[]).forEach(st=>{const c=(st.bars||[]).map(q=>q.close).filter(v=>v>0);if(c.length>=6)kb[st.symbol]=c});
   const qixBy={};((inv.markets||{}).KOSDAQ||[]).forEach(r=>{if(r.index>0)qixBy[r.date]=r.index});
-  return{kb,kix,qixBy,sl,sig,flows:flowsLive,asOf:P.at(-1).indexAt||put.latestDate,lastDate:P.at(-1).date,kospi:ix.at(-1),kch:ch.at(-1),invAt:inv.updatedAt||null,penInfo:penR&&penR.date?penR:null,breadthDays:Object.keys(BW).length}}
+  const turn={};['KOSPI','KOSDAQ'].forEach(k=>{turn[k]=((inv.markets||{})[k]||[]).filter(r=>r.turnoverEok>0).map(r=>({d:r.date,v:r.turnoverEok})).sort((a,b)=>a.d<b.d?-1:1)});
+  return{kb,kix,qixBy,sl,sig,flows:flowsLive,turn,asOf:P.at(-1).indexAt||put.latestDate,lastDate:P.at(-1).date,kospi:ix.at(-1),kch:ch.at(-1),invAt:inv.updatedAt||null,penInfo:penR&&penR.date?penR:null,breadthDays:Object.keys(BW).length}}
 function liveNote(){const t=liveState==='live'&&STALE?`<span class="lvb wait">수집 지연</span> 마켓노트 서버가 응답하지 않아 ${esc(new Date(STALE).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}에 받은 마지막 정상 값을 보여 줍니다 · 1분 뒤 다시 시도합니다`:liveState==='live'?`<span class="lvb on">실데이터</span> 마켓노트 서버 · ${esc(LIVE.lastDate)} 기준${liveAt?' · '+esc(new Date(liveAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))+' 받음':''}`
   :liveState==='loading'?'<span class="lvb">불러오는 중</span> 마켓노트 서버에서 실데이터를 받는 중입니다'
   :LIVE_HOST?'<span class="lvb wait">수집 대기</span> 서버 응답이 없어 값을 표시하지 않습니다. 잠시 뒤 다시 시도합니다'
