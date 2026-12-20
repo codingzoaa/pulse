@@ -1371,66 +1371,14 @@ const kp={};new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric
 const wd=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(kp.weekday);
 const mon=new Date(Date.UTC(+kp.year,kp.month-1,kp.day-wd));
 const MY=mon.getUTCFullYear(),MM=mon.getUTCMonth(),MD=mon.getUTCDate();
-const E=[
- {d:0,t:'10:30',c:'중국',n:'산업생산·소매판매',i:2,f:'5.2%',a:'5.4%',u:'%'},
- {d:0,t:'23:45',c:'미국',n:'S&P 제조업 PMI 예비치',i:2,f:'49.8',a:'49.6'},
- {d:1,t:'08:00',c:'한국',n:'수출입 동향 (20일)',i:2,f:'+3.1%',a:'+4.0%'},
- {d:1,t:'22:30',c:'미국',n:'소매판매 (전월비)',i:3,f:'0.4%',a:''},
- {d:2,t:'16:00',c:'영국',n:'소비자물가지수',i:2,f:'2.6%',a:''},
- {d:2,t:'22:30',c:'미국',n:'주택착공건수',i:1,f:'1.34M',a:''},
- {d:3,t:'00:30',c:'미국',n:'EIA 원유재고',i:1,f:'-1.2M',a:''},
- {d:3,t:'04:00',c:'미국',n:'FOMC 금리 결정',i:3,f:'4.25%',a:''},
- {d:3,t:'04:30',c:'미국',n:'연준 의장 기자회견',i:3,f:'',a:''},
- {d:3,t:'22:30',c:'미국',n:'신규 실업수당 청구',i:2,f:'225K',a:''},
- {d:4,t:'12:00',c:'일본',n:'일본은행 금리 결정',i:3,f:'0.25%',a:''},
- {d:4,t:'22:30',c:'미국',n:'PCE 물가 (전년비)',i:3,f:'2.5%',a:''},
- {d:0,t:'15:40',c:'국내',n:'샘플테크 실적 설명회',i:2,f:'',a:'',k:'실적'},
- {d:1,t:'09:00',c:'국내',n:'샘플바이오 코스닥 상장',i:2,f:'',a:'',k:'공모'},
- {d:2,t:'17:00',c:'국내',n:'샘플소재 공모 청약 마감',i:1,f:'',a:'',k:'공모'},
- {d:3,t:'16:00',c:'국내',n:'샘플반도체 분기 실적 발표',i:3,f:'',a:'',k:'실적'},
- {d:4,t:'10:00',c:'국내',n:'샘플모빌리티 기업설명회',i:1,f:'',a:'',k:'실적'}
-].map(e=>{const[h,mi]=e.t.split(':').map(Number);e.at=Date.UTC(MY,MM,MD+e.d,h-9,mi);e.k=e.k||'경제지표';return e}).sort((a,b)=>a.at-b.at);
+const E=[]; /* 실제 지표 일정만: 서버 일정이 들어오면 채웁니다 */
 /* ---------- 통합 일정 (달력·목록) ---------- */
 const CK={'종목이슈':{c:'#d6336c',s:'이슈'},'공모':{c:'#2e7d32',s:'공모'},'경제지표':{c:'#1d5bd8',s:'지표'},'실적':{c:'#7b3fe4',s:'실적'},'시장경보':{c:'#e8590c',s:'경보'}};
 const pad2=n=>String(n).padStart(2,'0');
 const ymd=ts=>{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date(ts)).forEach(x=>p[x.type]=x.value);return`${p.year}-${pad2(p.month)}-${pad2(p.day)}`};
 const TODAY=ymd(Date.now()),[TY,TM,TD]=TODAY.split('-').map(Number);
-const CEV=(()=>{
-  // o: 오늘로부터 며칠 뒤(미국 지표는 미 동부 날짜), et: 미 동부 시각, t: 한국 시각, 없으면 시각 미정
-  const L=[
-   {o:-13,et:'10:00',k:'경제지표',n:'미국 구인·이직(JOLTS)',i:3,sc:'금리·시장 전체',src:'미국 노동통계국',r:[['구인 건수','7.67M','7.60M','7.71M']]},
-   {o:-11,et:'08:30',k:'경제지표',n:'미국 고용보고서',i:3,sc:'금리·환율·시장 전체',src:'미국 노동통계국',r:[['비농업 고용','119K','50K','64K'],['실업률','4.4%','4.5%','4.6%']]},
-   {o:-4,t:'09:00',k:'경제지표',n:'한국 12월 1~10일 수출',i:2,sc:'수출주·환율',src:'관세청',r:[['수출 증감률','+8.4%','+5.0%','+6.2%']]},
-   {o:-8,k:'실적',n:'샘플화학 · 실적 설명회 · 회사 소개와 사업 현황',i:2,sc:'관련 종목',src:'거래소 공시'},
-   {o:-7,t:'10:00',k:'실적',n:'샘플PCB · 실적 설명회 · 투자자 이해 증진',i:1,sc:'관련 종목',src:'거래소 공시'},
-   {o:-6,t:'14:00',k:'실적',n:'샘플반도체 · 기업 설명회',i:1,sc:'관련 종목',src:'거래소 공시'},
-   {o:-6,et:'08:30',k:'경제지표',n:'미국 소비자물가(CPI)',i:3,sc:'금리·환율·시장 전체',src:'미국 노동통계국',r:[['CPI 전년비','3.0%','3.1%','3.0%'],['근원 CPI 전년비','3.0%','3.0%','2.9%']]},
-   {o:-6,et:'14:00',k:'경제지표',n:'미국 FOMC 금리 결정',i:3,sc:'금리·환율·시장 전체',src:'연준',r:[['기준금리 상단','4.00%','3.75%','3.75%']]},
-   {o:-4,t:'10:00',k:'공모',n:'샘플에너지 · 수요예측 결과 공시',i:1,sc:'공모주',src:'거래소 상장예정'},
-   {o:-1,k:'종목이슈',n:'반도체 장비 전시회 개막 (3일간)',i:2,sc:'반도체 장비',src:'주최 측 발표'},
-   {o:0,t:'09:00',k:'실적',n:'샘플정밀 · 하반기 실적 리뷰와 내년 장비 전망 설명',i:2,sc:'관련 종목',src:'거래소 공시'},
-   {o:0,t:'09:10',k:'실적',n:'샘플소재 · 회사 소개와 사업 현황 설명',i:1,sc:'관련 종목',src:'거래소 공시'},
-   {o:0,et:'08:30',k:'경제지표',n:'미국 생산자물가(PPI)',i:3,sc:'금리·환율·시장 전체',src:'미국 노동통계국',r:[['PPI 전월비','0.3%','0.4%',''],['근원 PPI 전월비','0.2%','0.3%','']]},
-   {o:0,et:'08:30',k:'경제지표',n:'미국 소매판매',i:2,sc:'소비·시장 전체',src:'미국 인구조사국',r:[['소매판매 전월비','0.2%','0.4%','']]},
-   {o:1,t:'09:00',k:'공모',n:'상장 · 샘플바이오 (코스닥)',i:2,sc:'공모주',src:'거래소 상장예정'},
-   {o:1,et:'09:45',k:'경제지표',n:'미국 S&P 제조업 PMI 예비치',i:2,sc:'경기·시장 전체',src:'S&P Global',r:[['제조업 PMI','52.2','52.0','']]},
-   {o:2,t:'17:00',k:'공모',n:'청약 마감 · 샘플로보틱스',i:1,sc:'공모주',src:'거래소 상장예정'},
-   {o:2,et:'08:30',k:'경제지표',n:'미국 신규 실업수당 청구',i:2,sc:'고용·금리',src:'미국 노동부',r:[['신규 청구','236K','225K','']]},
-   {o:3,et:'16:00',k:'종목이슈',n:'미국 주식·지수 옵션 정규 만기',i:3,sc:'변동성·시장 전체',src:'거래소 일정'},
-   {o:3,t:'16:00',k:'실적',n:'샘플반도체 · 분기 실적 발표',i:3,sc:'반도체',src:'거래소 공시'},
-   {o:6,t:'09:00',k:'공모',n:'상장 · 샘플로보틱스 (코스닥)',i:2,sc:'공모주',src:'거래소 상장예정'},
-   {o:7,t:'09:00',k:'공모',n:'상장 · 샘플파워 (코스닥)',i:1,sc:'공모주',src:'거래소 상장예정'},
-   {o:8,et:'08:30',k:'경제지표',n:'미국 3분기 GDP 확정치',i:3,sc:'경기·시장 전체',src:'미국 경제분석국',r:[['GDP 전기비 연율','4.3%','4.3%','']]},
-   {o:8,et:'10:00',k:'경제지표',n:'미국 개인소득·PCE 물가',i:3,sc:'금리·시장 전체',src:'미국 경제분석국',r:[['PCE 전년비','2.8%','2.8%',''],['근원 PCE 전년비','2.8%','2.7%','']]},
-   {o:14,t:'09:00',k:'공모',n:'상장 · 샘플테크 (코스피)',i:2,sc:'공모주',src:'거래소 상장예정'},
-   {o:17,t:'09:00',k:'경제지표',n:'한국 12월 수출입 동향',i:3,sc:'수출주·환율',src:'산업통상자원부',r:[['수출 증감률','+8.4%','+6.0%','']]},
-   {o:21,et:'10:00',k:'경제지표',n:'미국 구인·이직(JOLTS)',i:3,sc:'금리·시장 전체',src:'미국 노동통계국',r:[['구인 건수','7.71M','7.65M','']]},
-   {o:22,k:'종목이슈',n:'글로벌 IT 전시회 개막 (현지 4일간)',i:3,sc:'IT·가전·로봇',src:'주최 측 발표'},
-   {o:23,et:'08:30',k:'경제지표',n:'미국 고용보고서',i:3,sc:'금리·환율·시장 전체',src:'미국 노동통계국',r:[['비농업 고용','64K','70K',''],['실업률','4.6%','4.5%','']]}
-  ];
-  return L.map((e,ix)=>{const b=new Date(Date.UTC(TY,TM-1,TD+e.o)),y=b.getUTCFullYear(),m=b.getUTCMonth(),d=b.getUTCDate();let at,nt=false;
-    if(e.et){const[h,mi]=e.et.split(':').map(Number);at=wall(y,m,d,h,mi,'America/New_York')}else if(e.t){const[h,mi]=e.t.split(':').map(Number);at=wall(y,m,d,h,mi,'Asia/Seoul')}else{at=wall(y,m,d,0,0,'Asia/Seoul');nt=true}
-    return{...e,id:ix,at,nt,day:ymd(at)}}).sort((a,b)=>a.at-b.at||b.i-a.i)})();
+/* 실제 일정만 씁니다. 서버(/api/market-briefing)가 받은 일정이 채워 넣습니다. 예시 일정은 두지 않습니다. */
+const CEV=[];
 
 /* ---------- 시장경보(투자경고·투자위험·단기과열) 해제 ---------- */
 let MW=null,MWst=0,MWat=0;
@@ -1474,9 +1422,10 @@ function ipoHTML(e){const d=e.ipo;if(!d)return'';const band=ipoWon(d.priceLow)&&
 function evCard(e){const past=e.at<Date.now();
   return`<article class="evc" style="--k:${CK[e.k].c}"><div>${evTag(e)}</div><h3>${esc(e.r&&/^미국 실적/.test(e.n)?e.n.replace(/ · EPS 예상 \S+$/,''):e.n)}</h3>${e.biz?`<p class="sm biz">${esc(e.biz)}</p>`:''}${e.k==='공모'&&e.ipo?(e.nt?'':`<p class="sm">${evTime(e)}</p>`):`<p class="sm">${esc([e.k==='시장경보'&&e.nt?'':evTime(e),e.k==='시장경보'?'':e.sc].filter(Boolean).join(' · '))}</p>${e.et?`<p class="sm mut">${esc(etLine(e))}</p>`:''}${e.co&&e.co.length?`<p class="sm">${esc(e.co.join(', '))}${e.coN>e.co.length?` 외 ${e.coN-e.co.length}곳`:''}</p>`:''}${e.k==='시장경보'?'':`<p class="sm mut">${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.src)}</a>`:esc(e.src)}</p>`}`}${e.k==='공모'?ipoHTML(e):''}${e.mw||''}
   ${e.r?`<table class="num evt" data-xp="1"><thead><tr><th>지표</th><th class="r">${/^미국 실적/.test(e.n)?'전분기':'이전'}</th><th class="r">예상</th><th class="r">발표</th></tr></thead><tbody>${e.r.map(([a,p,f,v])=>{const fv=parseFloat(f),vv=parseFloat(v),cl=v&&!isNaN(fv)&&!isNaN(vv)&&vv!==fv?(vv>fv?'up':'dn'):'';return`<tr><td>${esc(a)}</td><td class="r">${esc(p)}</td><td class="r">${esc(f)}</td><td class="r ${cl}"><b>${v?esc(v):past?'집계 중':'발표 전'}</b></td></tr>`}).join('')}</tbody></table>${e.rsrc&&!String(e.src||'').includes(e.rsrc)&&!String(e.rsrc).includes(e.src||'\u0000')?`<p class="sm mut">수치·예상치: ${esc(e.rsrc)}</p>`:''}`:''}</article>`}
+function calUpd(){const u=LXBR&&Date.parse(LXBR.eventsUpdatedAt);if(!LXBR)return'일정 불러오는 중';if(!u||!CEV.length)return'최근 7일 안에 받은 일정이 없습니다';const t=new Date(u);return`일정 마지막 갱신 ${kst(t,{month:'numeric',day:'numeric'})} ${hm(t)}${LXBR.eventsCarried?' (주말·수집 전이라 직전 저장분)':''}`}
 function cal(){if(MW)mwBuild();if(!MW||Date.now()-MWat>30*60e3)mwLoad().then(r=>{if(r&&route==='calendar')cal()});
   const n=Date.now(),list=evFilt(),ks=krState();
-  $('#calMeta').textContent=`${kst(new Date(),{month:'2-digit',day:'2-digit'})} ${hm(new Date())} KST · ${ks[0]} · 모든 시각은 한국 시간`;
+  $('#calMeta').textContent=`${kst(new Date(),{month:'2-digit',day:'2-digit'})} ${hm(new Date())} KST · ${ks[0]} · 모든 시각은 한국 시간 · ${calUpd()}`;
   const RV=allEv().filter(e=>calRg==='all'||evRg(e)===calRg);$$('#calRg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===calRg));
   $('#calCats').innerHTML=['전체','종목이슈','공모','경제지표','실적','시장경보'].map(k=>{const c=k==='전체'?RV.length:RV.filter(e=>e.k===k).length,nm=k==='전체'?'전체일정':k==='공모'?'공모일정':k==='실적'?'실적발표':k==='시장경보'?'경보 해제':k;return`<button type="button" data-k="${k}" aria-pressed="${k===calCat}" style="--k:${k==='전체'?'var(--ink)':CK[k].c}">${nm} <span class="num">${c}</span></button>`}).join('');
   $$('#calView button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===calView));
@@ -3099,7 +3048,7 @@ function lxLists(){
     const hit=t=>{let k=0;for(const n of NI){if(t.includes(n)){k+=2;if(k>=4)break}}for(const n of SN)if(t.includes(n)){k++;break}if(USN.test(t))k++;return k};
     const sc=it.map(i=>({...i,k:hit(i.t)})),rel=sc.filter(i=>i.k>0),pick=m=>{const r=rel.filter(i=>i.m===m);return r.length>=3?r:[...r,...sc.filter(i=>i.m===m&&!i.k)].slice(0,Math.max(3,r.length))};
     ISS.length=0;[...pick('국장').slice(0,7),...pick('미장').slice(0,7)].forEach(i=>ISS.push({...i,n:0,o:0}));MNEWS.length=0;it.slice(0,8).forEach(i=>MNEWS.push({...i,x:[]}))}
-  const ev=(LXBR&&LXBR.events)||[];if(ev.length){const imp={'높음':3,'보통':2,'낮음':1};CEV.length=0;
+  const ev=(LXBR&&LXBR.events)||[];if(LXBR&&!ev.length){CEV.length=0;E.length=0}if(ev.length){const imp={'높음':3,'보통':2,'낮음':1};CEV.length=0;
     ev.forEach((e,ix)=>{const at=Date.parse(e.at);if(!Number.isFinite(at)||!CK[e.category])return;if(String(e.id||'').startsWith('kind-ir-'))return;const co=(e.companies||[]).map(c=>c&&c.name).filter(Boolean);
       CEV.push({id:ix,rg:/미국|FOMC|연준|Cboe|Nasdaq|BLS|BEA|CES|JP모건/.test(String(e.title||'')+' '+String(e.source||''))?'미국':'한국',k:e.category,n:String(e.title||''),i:imp[e.importance]||2,sc:e.sectors||'',src:e.source||'',url:okUrl(e.sourceUrl),co:co.slice(0,8),coN:co.length,at,nt:!!e.dateOnly,day:ymd(at),ipo:e.ipo&&typeof e.ipo==='object'?e.ipo:null,biz:e.profile&&typeof e.profile.ko==='string'?e.profile.ko:'',r:macroRows(e.metrics),rsrc:Array.isArray(e.metrics)&&e.metrics.length?(e.metrics[0].source||''):''})});
     {const ip={};CEV.forEach(e=>{if(e.k==='공모'&&e.ipo)ip[e.n.split(' · ')[0]]=e.ipo});CEV.forEach(e=>{if(e.k!=='공모')return;const d=e.ipo||ip[e.n.split(' · ')[0]],f=d&&+d.finalPrice,h=d&&+d.priceHigh;e.i=f>0&&h>0&&f>=h?3:Math.min(e.i,2)})}
