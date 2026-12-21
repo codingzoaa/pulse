@@ -99,7 +99,7 @@ article.reader p{max-width:68ch}
 form.j{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end}
 form.j label{font-size:13px;color:var(--mut);display:grid;gap:4px}
 form.j .w{grid-column:1/-1}
-.nmbox{margin-top:24px;border:1px solid var(--line);border-radius:10px;padding:14px 16px}.nmbox h3{margin:0}.nmhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.nmrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px}.nmrow label{font-size:13px;color:var(--mut);display:grid;gap:4px}.nmbox details{margin-top:8px}.nmbox summary{cursor:pointer;font-size:14px}.nmtag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin-left:4px;vertical-align:1px}.nmopen{margin:6px 0 0;font-size:13px}#jChart{margin-top:24px;border:1px solid var(--line);border-radius:10px;padding:14px 16px}#jChart .tabs{margin:8px 0}#jcSvg{width:100%;height:340px;display:block}#jcSvg text{font-variant-numeric:tabular-nums}
+.nmbox{margin-top:24px;border:1px solid var(--line);border-radius:10px;padding:14px 16px}.nmbox h3{margin:0}.nmhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.nmrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px}.nmrow label{font-size:13px;color:var(--mut);display:grid;gap:4px}.nmbox details{margin-top:8px}.nmbox summary{cursor:pointer;font-size:14px}.nmtag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin-left:4px;vertical-align:1px}.nmopen{margin:6px 0 0;font-size:13px}#jChart{margin-top:24px;border:1px solid var(--line);border-radius:10px;padding:14px 16px}#jChart .tabs{margin:8px 0}#jcBox{width:100%;height:400px;position:relative}#jcDay{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 8px}#jcDay button{min-height:30px;font-size:13px;padding:0 10px}#jcDay button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}@media (max-width:640px){#jcBox{height:320px}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;display:none;gap:12px;align-items:center;z-index:9}
 .toast button{min-height:36px;border-color:var(--bg);background:transparent;color:var(--bg)}
 footer{border-top:3px solid var(--ink)}
@@ -1148,7 +1148,8 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
     <div id="jChart" hidden>
       <div class="nmhd"><h3 id="jcTitle">차트</h3><button type="button" id="jcClose" class="sm">닫기</button></div>
       <div class="tabs" id="jcTf" role="group" aria-label="차트 주기"></div>
-      <svg id="jcSvg" role="img" aria-label="종목 차트와 매수·매도 표시"></svg>
+      <div id="jcDay" role="group" aria-label="분봉 날짜"></div>
+      <div id="jcBox" role="img" aria-label="종목 차트와 매수·매도 표시"></div>
       <p class="sm mut" id="jcNote" style="margin:6px 0 0"></p>
     </div>
     <div class="two" style="margin-top:28px">
@@ -1785,35 +1786,49 @@ function nmRender(){const at=store.get('pulse.namuh.at',0),F=nmFills();
 $('#nmGo').addEventListener('click',nmLoad);
 
 /* 차트: 일봉·주봉은 매수·매도 날짜에 삼각형, 분봉은 그날의 매수·매도 평균가를 점선으로 표시합니다. */
-function jcOpen(t){jcT=t;jcTf='D';$('#jChart').hidden=false;jcDraw();$('#jChart').scrollIntoView({behavior:'smooth',block:'center'})}
-$('#jcClose').addEventListener('click',()=>{$('#jChart').hidden=true;jcT=null});
+function jcOpen(t){jcT=t;jcTf='D';jcDayV=t.date;$('#jChart').hidden=false;jcDraw();$('#jChart').scrollIntoView({behavior:'smooth',block:'center'})}
+let jcDayV=null,jcChart=null,LWCP=null;
+/* TradingView Lightweight Charts(Apache-2.0)를 같은 사이트의 vendor 폴더에서 처음 열 때만 불러옵니다. */
+const lwc=()=>LWCP||(LWCP=new Promise((ok,no)=>{if(window.LightweightCharts)return ok(window.LightweightCharts);const sc=document.createElement('script');sc.src='vendor/lightweight-charts.standalone.production.js';sc.onload=()=>ok(window.LightweightCharts);sc.onerror=()=>{LWCP=null;no(Object.assign(Error('LWC'),{code:'CHART_LIB'}))};document.head.appendChild(sc)}));
+$('#jcClose').addEventListener('click',()=>{$('#jChart').hidden=true;jcT=null;if(jcChart){jcChart.remove();jcChart=null}});
 $('#jcTf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;jcTf=b.dataset.tf;jcDraw()});
-async function jcDraw(){const t=jcT;if(!t)return;const bd=(t.buys||[])[0];
-  const tfs=[['D','일봉'],['W','주봉'],['5m@'+t.date,`5분봉 ${t.date.slice(5).replace('-','/')} 매도일`],...(bd&&bd!==t.date?[['5m@'+bd,`5분봉 ${bd.slice(5).replace('-','/')} 매수일`]]:[])];
-  $('#jcTf').innerHTML=tfs.map(([v,l])=>`<button type="button" data-tf="${esc(v)}" aria-pressed="${v===jcTf}">${esc(l)}</button>`).join('');
+$('#jcDay').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;jcDayV=b.dataset.day;jcDraw()});
+const jcKst=(d,t)=>Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+t.slice(0,2),+t.slice(2,4))/1000;/* KST 시각을 그대로 보이도록 UTC로 둡니다 */
+async function jcDraw(){const t=jcT;if(!t)return;const days=[...new Set([...(t.buys||[]),t.date])].sort(),minute=jcTf!=='D';if(!days.includes(jcDayV))jcDayV=t.date;
+  $('#jcTf').innerHTML=[['1m','1분봉'],['5m','5분봉'],['D','일봉']].map(([v,l])=>`<button type="button" data-tf="${v}" aria-pressed="${v===jcTf}">${l}</button>`).join('');
+  $('#jcDay').innerHTML=minute?days.map(d=>`<button type="button" data-day="${esc(d)}" aria-pressed="${d===jcDayV}">${esc(d.slice(5).replace('-','/'))} ${d===t.date?'매도일':'매수일'}</button>`).join(''):'';
   $('#jcTitle').textContent=`${t.sym} · 매수 ${(+t.in).toLocaleString('ko-KR')} → 매도 ${(+t.out).toLocaleString('ko-KR')}`;
-  const svg=$('#jcSvg');if(!LIVE_HOST){svg.innerHTML='';$('#jcNote').textContent='차트는 codingzoaa.github.io/pulse 에서만 불러옵니다.';return}
-  const [tf,day]=jcTf.split('@'),key=`${t.code}|${tf}|${day||''}`;$('#jcNote').textContent='차트 불러오는 중…';
-  try{const d=JCC[key]||(JCC[key]=await nmReq(`/api/namuh/chart?code=${encodeURIComponent(t.code)}&tf=${tf}${day?'&end='+day:''}`).catch(e=>{delete JCC[key];throw e}));
-    if(jcT!==t||jcTf!==(day?tf+'@'+day:tf))return;
-    jcSvg(svg,d.bars,t,tf,day);$('#jcNote').textContent=`${d.source} · ${tf==='5m'?'점은 실시간 체결통보로 기록한 체결 시각·가격입니다(빨강 매수·파랑 매도). 기록을 시작하기 전 체결은 평균가 점선만 보입니다.':'▲ 매수일 · ▼ 매도일 · 점선은 평균 매수가·매도가'}`}
-  catch(e){svg.innerHTML='';$('#jcNote').textContent=nmErr(e)}}
-function jcSvg(svg,bars,t,tf,day){if(!bars.length){svg.innerHTML='';return}
-  const W=svg.clientWidth||700,H=svg.clientHeight||340,L=8,R=74,T=12,B=24,ymd=d=>d.replace(/-/g,'');
-  let B2=bars;if(tf!=='5m'){const s=ymd((t.buys||[])[0]||t.date),i=B2.findIndex(b=>b.d>=s);const st=Math.max(0,Math.min(i<0?B2.length:i,B2.length)-(tf==='W'?20:40));B2=B2.slice(st,st+(tf==='W'?80:160))}
-  const n=B2.length,lo=Math.min(...B2.map(b=>b.l),+t.in,+t.out),hi=Math.max(...B2.map(b=>b.h),+t.in,+t.out),pad=(hi-lo)*.06||1,mn=lo-pad,mx=hi+pad;
-  const pw=W-L-R,cw=pw/n,X=i=>L+(i+.5)*cw,Y=v=>T+(mx-v)*(H-T-B)/(mx-mn),up=css('--up'),dn=css('--dn'),mu=css('--mut'),ln=css('--line');
-  let g='';for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${ln}"/><text x="${W-R+6}" y="${Y(v)+4}" font-size="11" fill="${mu}">${Math.round(v).toLocaleString('ko-KR')}</text>`}
-  const bw=Math.max(1,cw*.65),lab=b=>tf==='5m'?`${b.t.slice(0,2)}:${b.t.slice(2,4)}`:`${b.d.slice(4,6)}/${b.d.slice(6)}`;
-  B2.forEach((b,i)=>{const c=b.c>=b.o?up:dn,y1=Y(Math.max(b.o,b.c)),y2=Y(Math.min(b.o,b.c));g+=`<g><title>${esc(tf==='5m'?lab(b):b.d.slice(0,4)+'/'+lab(b))} 시 ${b.o.toLocaleString('ko-KR')} 고 ${b.h.toLocaleString('ko-KR')} 저 ${b.l.toLocaleString('ko-KR')} 종 ${b.c.toLocaleString('ko-KR')}</title><line x1="${X(i)}" x2="${X(i)}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${c}"/><rect x="${(X(i)-bw/2).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,y2-y1).toFixed(1)}" fill="${c}"/></g>`});
-  [[+t.in,up,'매수'],[+t.out,dn,'매도']].forEach(([v,c,l])=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="5 4" opacity=".8"/><text x="${W-R+6}" y="${Y(v)-4}" font-size="11" font-weight="700" fill="${c}">${l}</text>`});
-  if(tf==='5m'&&day){(NMF[day]||[]).filter(f=>f.code===t.code&&f.times&&f.times.length).forEach(f=>f.times.forEach(x=>{const hm=x.t.replace(/:/g,'').slice(0,4);let i=-1;B2.forEach((b,k)=>{if(b.t.slice(0,4)<=hm)i=k});if(i<0)return;
-    const buy=f.side==='buy',c=buy?up:dn,xx=X(i),yy=Y(x.p),s=6;g+=`<g><title>${esc(x.t)} ${buy?'매수':'매도'} ${x.q.toLocaleString('ko-KR')}주 @ ${x.p.toLocaleString('ko-KR')}</title><circle cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${s}" fill="${c}" stroke="#fff" stroke-width="1.5"/></g>`}))}
-  if(tf!=='5m'){const idx=d=>{const s=ymd(d);let j=-1;B2.forEach((b,i)=>{if(b.d<=s)j=i});return j};
-    const mk=(d,c,down)=>{const i=idx(d);if(i<0)return'';const b=B2[i],x=X(i),y=down?Y(b.h)-6:Y(b.l)+6,s=7;return down?`<path d="M${x-s} ${y-s*1.4}L${x+s} ${y-s*1.4}L${x} ${y}Z" fill="${c}"/>`:`<path d="M${x-s} ${y+s*1.4}L${x+s} ${y+s*1.4}L${x} ${y}Z" fill="${c}"/>`};
-    (t.buys||[]).forEach(d=>g+=mk(d,up,false));g+=mk(t.date,dn,true)}
-  [0,Math.floor((n-1)/2),n-1].forEach((i,k)=>{g+=`<text x="${X(i)}" y="${H-6}" font-size="11" fill="${mu}" text-anchor="${['start','middle','end'][k]}">${esc(lab(B2[i]))}</text>`});
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g}
+  const box=$('#jcBox');if(!LIVE_HOST){box.textContent='';$('#jcNote').textContent='차트는 codingzoaa.github.io/pulse 에서만 불러옵니다.';return}
+  const day=minute?jcDayV:null,key=`${t.code}|${jcTf}|${day||''}`,want=jcTf+'|'+(day||'');$('#jcNote').textContent='차트 불러오는 중…';
+  try{const [L,d]=await Promise.all([lwc(),JCC[key]||(JCC[key]=nmReq(`/api/namuh/chart?code=${encodeURIComponent(t.code)}&tf=${jcTf}${day?'&end='+day:''}`).catch(e=>{delete JCC[key];throw e}))]);
+    if(jcT!==t||jcTf+'|'+(jcTf==='D'?'':jcDayV)!==want)return;
+    jcRender(L,box,d.bars,t,jcTf,day);
+    const hasT=minute&&(NMF[day]||[]).some(f=>f.code===t.code&&f.times&&f.times.length);
+    $('#jcNote').textContent=`${d.source} · `+(!d.bars.length?'이 날짜의 봉 자료가 없습니다.':minute?(hasT?'▲ 매수 ▼ 매도는 실시간 체결통보로 기록한 체결 시각입니다.':'이 날은 체결 시각 기록이 없어 평균 매수가·매도가 선만 보입니다.'):'▲ 매수일 · ▼ 매도일 · 가로선은 평균 매수가·매도가')}
+  catch(e){$('#jcNote').textContent=e.code==='CHART_LIB'?'차트 라이브러리를 불러오지 못했습니다.':nmErr(e)}}
+function jcRender(L,box,bars,t,tf,day){if(jcChart){jcChart.remove();jcChart=null}box.textContent='';if(!bars.length)return;
+  const rc=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;box.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c},fade=(c,a)=>{const n=(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3);return`rgba(${n.join(',')},${a})`};
+  const up=rc('--up'),dn=rc('--dn'),mu=rc('--mut'),ln=rc('--line'),minute=tf!=='D';
+  const time=b=>minute?jcKst(b.d,b.t):`${b.d.slice(0,4)}-${b.d.slice(4,6)}-${b.d.slice(6)}`;
+  const ch=jcChart=L.createChart(box,{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:mu,fontFamily:getComputedStyle(document.body).fontFamily},
+    grid:{vertLines:{color:ln},horzLines:{color:ln}},rightPriceScale:{borderColor:ln},timeScale:{borderColor:ln,timeVisible:minute,secondsVisible:false},
+    localization:{locale:'ko-KR',priceFormatter:v=>Math.round(v).toLocaleString('ko-KR')},crosshair:{mode:L.CrosshairMode.Normal}});
+  const cs=ch.addSeries(L.CandlestickSeries,{upColor:up,downColor:dn,borderUpColor:up,borderDownColor:dn,wickUpColor:up,wickDownColor:dn,priceLineVisible:false});
+  cs.setData(bars.map(b=>({time:time(b),open:b.o,high:b.h,low:b.l,close:b.c})));
+  const vs=ch.addSeries(L.HistogramSeries,{priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
+  vs.priceScale().applyOptions({scaleMargins:{top:.8,bottom:0}});cs.priceScale().applyOptions({scaleMargins:{top:.08,bottom:.24}});
+  vs.setData(bars.map(b=>({time:time(b),value:b.v,color:fade(b.c>=b.o?up:dn,.35)})));
+  [[+t.in,up,'평균 매수'],[+t.out,dn,'평균 매도']].forEach(([p,c,l])=>cs.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:L.LineStyle.Dashed,axisLabelVisible:true,title:l}));
+  const mk=[];
+  if(!minute){const near=ds=>{const s=ds.replace(/-/g,'');let k=null;bars.forEach(b=>{if(b.d<=s)k=b});return k};
+    (t.buys||[]).forEach(d=>{const b=near(d);if(b)mk.push({time:time(b),position:'belowBar',color:up,shape:'arrowUp',text:'매수'})});
+    const sb=near(t.date);if(sb)mk.push({time:time(sb),position:'aboveBar',color:dn,shape:'arrowDown',text:'매도'})}
+  else (NMF[day]||[]).filter(f=>f.code===t.code&&f.times&&f.times.length).forEach(f=>f.times.forEach(x=>{const hm=x.t.replace(/:/g,'').slice(0,4),step=tf==='5m'?5:1;
+    const m=(+hm.slice(0,2))*60+(+hm.slice(2)),bm=Math.floor(m/step)*step,tt=String(Math.floor(bm/60)).padStart(2,'0')+String(bm%60).padStart(2,'0');
+    const buy=f.side==='buy';mk.push({time:jcKst(day.replace(/-/g,''),tt),position:buy?'belowBar':'aboveBar',color:buy?up:dn,shape:buy?'arrowUp':'arrowDown',text:`${buy?'매수':'매도'} ${x.q}@${x.p.toLocaleString('ko-KR')}`})}));
+  mk.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);if(mk.length)L.createSeriesMarkers(cs,mk);
+  if(!minute){const s=(t.buys||[])[0]||t.date,fi=bars.findIndex(b=>b.d>=s.replace(/-/g,''));const from=Math.max(0,(fi<0?bars.length-1:fi)-40),to=Math.min(bars.length-1,bars.findIndex(b=>b.d>=t.date.replace(/-/g,''))+20);if(to>from)ch.timeScale().setVisibleLogicalRange({from,to})}
+  else ch.timeScale().fitContent()}
 
 /* ---------- 수급 ---------- */
 const INV=[{k:'p',n:'개인',c:'var(--c1)'},{k:'f',n:'외국인',c:'var(--c2)'},{k:'i',n:'기관',c:'var(--c3)'}];
