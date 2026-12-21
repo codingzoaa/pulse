@@ -1781,7 +1781,7 @@ function nmRender(){const at=store.get('pulse.namuh.at',0),F=nmFills();
   const op=Object.values(g);
   $('#nmOpen').innerHTML=(op.length?`<p class="nmopen">아직 팔지 않은 매수: ${op.map(x=>`${esc(x.name)} ${x.q.toLocaleString('ko-KR')}주(평균 ${Math.round(x.c/x.q).toLocaleString('ko-KR')})`).join(' · ')}</p>`:'')+(orphan.length?`<p class="nmopen mut">짝이 될 매수가 기간 안에 없는 매도 ${orphan.length}건은 손익 계산에서 뺐습니다. 시작일을 더 앞으로 당겨 불러오면 맞춰집니다.</p>`:'');
   $('#nmCnt').textContent=F.length?`${F.length}건`:'';
-  $('#nmTable').innerHTML=F.length?'<thead><tr><th>날짜</th><th>종목</th><th>구분</th><th class="r">수량</th><th class="r">평균 체결가</th><th class="r">체결 금액</th><th>계좌</th></tr></thead><tbody>'+[...F].reverse().map(f=>`<tr><td>${esc(f.date)}</td><td>${esc(f.name)}</td><td class="${f.side==='buy'?'up':'dn'}">${esc(f.kind||(f.side==='buy'?'매수':'매도'))}</td><td class="r">${f.qty.toLocaleString('ko-KR')}</td><td class="r">${f.price.toLocaleString('ko-KR')}</td><td class="r">${f.amount.toLocaleString('ko-KR')}</td><td class="mut">${esc(f.acct||'')}</td></tr>`).join('')+'</tbody>':''}
+  $('#nmTable').innerHTML=F.length?'<thead><tr><th>날짜</th><th>체결 시각</th><th>종목</th><th>구분</th><th class="r">수량</th><th class="r">평균 체결가</th><th class="r">체결 금액</th><th>계좌</th></tr></thead><tbody>'+[...F].reverse().map(f=>`<tr><td>${esc(f.date)}</td><td class="mut">${f.times&&f.times.length?esc(f.times[0].t.slice(0,5)+(f.times.length>1?' 외 '+(f.times.length-1)+'건':'')):'–'}</td><td>${esc(f.name)}</td><td class="${f.side==='buy'?'up':'dn'}">${esc(f.kind||(f.side==='buy'?'매수':'매도'))}</td><td class="r">${f.qty.toLocaleString('ko-KR')}</td><td class="r">${f.price.toLocaleString('ko-KR')}</td><td class="r">${f.amount.toLocaleString('ko-KR')}</td><td class="mut">${esc(f.acct||'')}</td></tr>`).join('')+'</tbody>':''}
 $('#nmGo').addEventListener('click',nmLoad);
 
 /* 차트: 일봉·주봉은 매수·매도 날짜에 삼각형, 분봉은 그날의 매수·매도 평균가를 점선으로 표시합니다. */
@@ -1796,7 +1796,7 @@ async function jcDraw(){const t=jcT;if(!t)return;const bd=(t.buys||[])[0];
   const [tf,day]=jcTf.split('@'),key=`${t.code}|${tf}|${day||''}`;$('#jcNote').textContent='차트 불러오는 중…';
   try{const d=JCC[key]||(JCC[key]=await nmReq(`/api/namuh/chart?code=${encodeURIComponent(t.code)}&tf=${tf}${day?'&end='+day:''}`).catch(e=>{delete JCC[key];throw e}));
     if(jcT!==t||jcTf!==(day?tf+'@'+day:tf))return;
-    jcSvg(svg,d.bars,t,tf,day);$('#jcNote').textContent=`${d.source} · ${tf==='5m'?'시각별 체결 시각은 증권사 조회에 없어 평균가만 점선으로 표시합니다.':'▲ 매수일 · ▼ 매도일 · 점선은 평균 매수가·매도가'}`}
+    jcSvg(svg,d.bars,t,tf,day);$('#jcNote').textContent=`${d.source} · ${tf==='5m'?'점은 실시간 체결통보로 기록한 체결 시각·가격입니다(빨강 매수·파랑 매도). 기록을 시작하기 전 체결은 평균가 점선만 보입니다.':'▲ 매수일 · ▼ 매도일 · 점선은 평균 매수가·매도가'}`}
   catch(e){svg.innerHTML='';$('#jcNote').textContent=nmErr(e)}}
 function jcSvg(svg,bars,t,tf,day){if(!bars.length){svg.innerHTML='';return}
   const W=svg.clientWidth||700,H=svg.clientHeight||340,L=8,R=74,T=12,B=24,ymd=d=>d.replace(/-/g,'');
@@ -1807,6 +1807,8 @@ function jcSvg(svg,bars,t,tf,day){if(!bars.length){svg.innerHTML='';return}
   const bw=Math.max(1,cw*.65),lab=b=>tf==='5m'?`${b.t.slice(0,2)}:${b.t.slice(2,4)}`:`${b.d.slice(4,6)}/${b.d.slice(6)}`;
   B2.forEach((b,i)=>{const c=b.c>=b.o?up:dn,y1=Y(Math.max(b.o,b.c)),y2=Y(Math.min(b.o,b.c));g+=`<g><title>${esc(tf==='5m'?lab(b):b.d.slice(0,4)+'/'+lab(b))} 시 ${b.o.toLocaleString('ko-KR')} 고 ${b.h.toLocaleString('ko-KR')} 저 ${b.l.toLocaleString('ko-KR')} 종 ${b.c.toLocaleString('ko-KR')}</title><line x1="${X(i)}" x2="${X(i)}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${c}"/><rect x="${(X(i)-bw/2).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,y2-y1).toFixed(1)}" fill="${c}"/></g>`});
   [[+t.in,up,'매수'],[+t.out,dn,'매도']].forEach(([v,c,l])=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="5 4" opacity=".8"/><text x="${W-R+6}" y="${Y(v)-4}" font-size="11" font-weight="700" fill="${c}">${l}</text>`});
+  if(tf==='5m'&&day){(NMF[day]||[]).filter(f=>f.code===t.code&&f.times&&f.times.length).forEach(f=>f.times.forEach(x=>{const hm=x.t.replace(/:/g,'').slice(0,4);let i=-1;B2.forEach((b,k)=>{if(b.t.slice(0,4)<=hm)i=k});if(i<0)return;
+    const buy=f.side==='buy',c=buy?up:dn,xx=X(i),yy=Y(x.p),s=6;g+=`<g><title>${esc(x.t)} ${buy?'매수':'매도'} ${x.q.toLocaleString('ko-KR')}주 @ ${x.p.toLocaleString('ko-KR')}</title><circle cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${s}" fill="${c}" stroke="#fff" stroke-width="1.5"/></g>`}))}
   if(tf!=='5m'){const idx=d=>{const s=ymd(d);let j=-1;B2.forEach((b,i)=>{if(b.d<=s)j=i});return j};
     const mk=(d,c,down)=>{const i=idx(d);if(i<0)return'';const b=B2[i],x=X(i),y=down?Y(b.h)-6:Y(b.l)+6,s=7;return down?`<path d="M${x-s} ${y-s*1.4}L${x+s} ${y-s*1.4}L${x} ${y}Z" fill="${c}"/>`:`<path d="M${x-s} ${y+s*1.4}L${x+s} ${y+s*1.4}L${x} ${y}Z" fill="${c}"/>`};
     (t.buys||[]).forEach(d=>g+=mk(d,up,false));g+=mk(t.date,dn,true)}
