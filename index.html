@@ -1478,11 +1478,11 @@ function tfData(){if(TF&&TF.date===viewDate()&&TF.frames.length)return TF;
 function tfIpo(){const m={};CEV.forEach(e=>{if(e.k==='공모'&&e.ipo&&+e.ipo.finalPrice>0)m[e.n.split(' · ')[0]]={p:+e.ipo.finalPrice,d:e.ipo.listingDate||e.day}});return m}
 function tfModel(D,k){const S=D.stocks,ipo=tfIpo(),day=D.date,trk={},hist=[],lim={},inflowAt={};let prevRank=[];
   const isNew=(s,n,ch)=>ipo[n]&&ipo[n].d===day||/[A-Z]/.test(s)&&ch>30.5,recent=newListed();
-  const agg=f=>{const T={},all=f.r.filter(r=>S[r[0]]&&!TFFUND.test(S[r[0]][0])),full={};all.forEach(r=>full[r[0]]=r[3]);const rows=all.sort((p,q)=>q[3]-p[3]).slice(0,TFN).map(r=>{const n=S[r[0]][0],ch=r[2]/100,nw=isNew(r[0],n,ch);return{s:r[0],n,mk:S[r[0]][1],th:nw?'신규상장':(S[r[0]][2]&&S[r[0]][2]!=='기타'?S[r[0]][2]:recent.has(n)?'신규상장':'기타'),px:r[1],ch,amt:r[3],nw}});
+  const agg=f=>{const T={},all=f.r.filter(r=>S[r[0]]&&!TFFUND.test(S[r[0]][0])),full={},fch={};all.forEach(r=>{full[r[0]]=r[3];fch[r[0]]=r[2]/100});const rows=all.sort((p,q)=>q[3]-p[3]).slice(0,TFN).map(r=>{const n=S[r[0]][0],ch=r[2]/100,nw=isNew(r[0],n,ch);return{s:r[0],n,mk:S[r[0]][1],th:nw?'신규상장':(S[r[0]][2]&&S[r[0]][2]!=='기타'?S[r[0]][2]:recent.has(n)?'신규상장':'기타'),px:r[1],ch,amt:r[3],nw}});
     {const TM=THM&&THM.map,O=TM?rows.filter(x=>x.th==='기타'&&Array.isArray(TM[x.s])&&TM[x.s].length):[],w={},c={},SEC=[...new Set(rows.map(x=>x.th))].filter(n=>n!=='기타'&&n!=='신규상장'),key=n=>String(n).replace(/\(.*?\)/g,'').replace(/(관련주|주)$/,'').trim();
      O.forEach(x=>TM[x.s].forEach(n=>{w[n]=(w[n]||0)+x.amt;c[n]=(c[n]||0)+1}));
      O.forEach(x=>{const L=TM[x.s],hit=L.map(key).map(k=>k.length>=2&&SEC.find(q=>q.includes(k)||k.includes(q))).find(Boolean);if(hit){x.th=hit;return}const b=L.filter(n=>c[n]>=2).sort((p,q)=>w[q]-w[p])[0];if(b)x.th=key(b)})}// 섹터맵에 없는 종목: LS 종목별 테마가 오늘 섹터 이름과 겹치면 그 섹터로, 아니면 대금 상위 종목 2개 이상이 같이 걸린 LS 테마로 묶습니다
-    rows.forEach(x=>{(T[x.th]??={n:x.th,amt:0,st:[]}).amt+=x.amt;T[x.th].st.push(x)});const L=Object.values(T).sort((a,b)=>b.amt-a.amt);L.forEach(t=>t.st.sort((a,b)=>b.amt-a.amt));return{rows,L,full,minAmt:all.length?all.at(-1)[3]:0,tot:rows.reduce((a,x)=>a+x.amt,0)}};
+    rows.forEach(x=>{(T[x.th]??={n:x.th,amt:0,st:[]}).amt+=x.amt;T[x.th].st.push(x)});const L=Object.values(T).sort((a,b)=>b.amt-a.amt);L.forEach(t=>t.st.sort((a,b)=>b.amt-a.amt));return{rows,L,full,fch,minAmt:all.length?all.at(-1)[3]:0,tot:rows.reduce((a,x)=>a+x.amt,0)}};
   const ranked=L=>L.filter(t=>t.n!=='기타'&&t.n!=='신규상장');
   const A=D.frames.slice(0,k+1).map(f=>({t:f.t,...agg(f)}));A.forEach((a,i)=>tfScore(a,A.slice(0,i).reverse().find(b=>tmn(a.t)-tmn(b.t)>=30)||null));
   A.forEach((a,i)=>{const R=ranked(a.L),rk=R.map(t=>t.n);
@@ -1514,17 +1514,18 @@ function tfWhy(t){if(t.n==='신규상장')return'상장 2주 안 종목 · 테�
 function tfHist(){const D=tfData();if(!D||D.frames.length<2)return null;return tfModel(D,D.frames.length-1).hist}
 /* 테마 흐름 차트: 상위 6개 테마의 거래대금 가중 평균 등락률을 5분 기록마다 이은 선 (09:00~15:30 고정 축) */
 function tfChart(M,top,col){const F=M.frames;if(!F||F.length<2||!top.length)return'';
-  const W=isPC?1800:Math.max(340,Math.min(innerWidth-40,700)),H=isPC?330:260,L=40,Rm=isPC?170:104,T=14,B=26,x0=tmn('09:00'),x1=tmn('15:30'),X=t=>L+(Math.min(Math.max(tmn(t),x0),x1)-x0)/(x1-x0)*(W-L-Rm);
-  const S=top.map(t=>({n:t.n,c:col[t.n]||'var(--mut)',p:F.map(a=>{const q=a.L.find(z=>z.n===t.n);return q&&Number.isFinite(q.wch)?[a.t,q.wch]:null})}));
+  const W=isPC?1800:Math.max(340,Math.min(innerWidth-40,700)),H=isPC?330:260,L=40,Rm=isPC?230:128,T=14,B=26,x0=tmn('09:00'),x1=tmn('15:30'),X=t=>L+(Math.min(Math.max(tmn(t),x0),x1)-x0)/(x1-x0)*(W-L-Rm);
+  // 대장주: 지금 시각 그 테마에서 거래대금이 가장 큰 상승 종목(없으면 대금 1위). 그 종목의 등락률을 기록마다 잇습니다(그 시각 상위 목록에 없으면 끊김)
+  const S=top.map(t=>{const ld=[...t.st].sort((a,b)=>(b.ch>0)-(a.ch>0)||b.amt-a.amt)[0];return{n:t.n,ld:ld.n,c:col[t.n]||'var(--mut)',p:F.map(a=>Number.isFinite(a.fch[ld.s])?[a.t,a.fch[ld.s]]:null)}});
   const vs=S.flatMap(s=>s.p.filter(Boolean).map(p=>p[1])).concat(0);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=Math.max((hi-lo)*.08,.5);lo-=pad;hi+=pad;
   const Y=v=>T+(hi-v)/(hi-lo)*(H-T-B),step=[1,2,3,5,10,15,20,30].find(k=>(hi-lo)/k<=5)||50;let g='';
   for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v===0?'':'stroke-dasharray="3 4"'}/><text x="${L-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="var(--mut)">${v>0?'+':''}${v}%</text>`;
   for(let h=9;h<=15;h++){const t=pad2(h)+':00';g+=`<text x="${X(t)}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--mut)">${h}시</text>`}
   const labs=[];S.forEach(s=>{let d='',pen=false;s.p.forEach(p=>{if(!p){pen=false;return}d+=`${pen?'L':'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`;pen=true});
-    g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.2" stroke-linejoin="round"/>`;const last=s.p.filter(Boolean).at(-1);if(last)labs.push({y:Y(last[1]),x:X(last[0]),c:s.c,t:`${s.n} ${last[1]>=0?'+':''}${last[1].toFixed(1)}`})});
+    g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.2" stroke-linejoin="round"/>`;const last=s.p.filter(Boolean).at(-1);if(last)labs.push({y:Y(last[1]),x:X(last[0]),c:s.c,t:`${s.ld} ${last[1]>=0?'+':''}${last[1].toFixed(1)}`,s:s.n})});
   labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<15)labs[i].y=labs[i-1].y+15;
-  labs.forEach(l=>{g+=`<text x="${W-Rm+8}" y="${l.y+4}" font-size="13" font-weight="700" fill="${l.c}">${esc(l.t)}</text>`});
-  return`<div class="card tfch"><p class="sm"><b>테마 흐름</b> <span class="mut">상위 6개 테마의 거래대금 가중 평균 등락률 · 5분 기록 · 그 시각 거래대금 상위 50종목 기준</span></p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="테마별 등락률 흐름" style="width:100%;height:auto;display:block">${g}</svg></div>`}
+  labs.forEach(l=>{g+=`<text x="${W-Rm+8}" y="${l.y+4}" font-size="13" font-weight="700" fill="${l.c}">${esc(l.t)}${isPC?`<tspan font-weight="400" fill="var(--mut)"> ${esc(l.s)}</tspan>`:''}</text>`});
+  return`<div class="card tfch"><p class="sm"><b>주도 테마 대장주 흐름</b> <span class="mut">상위 6개 테마의 대장주(테마 안 거래대금 1위 상승 종목) 등락률 · 5분 기록</span></p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="테마별 등락률 흐름" style="width:100%;height:auto;display:block">${g}</svg></div>`}
 function themeFlow(){tfLoad();newsLoad();thmLoad();const el=$('#tfBody'),D=tfData();
   if(!D){$('#tfMeta').textContent='';el.innerHTML=`<p class="mut">${liveState==='loading'||tfBusy?'불러오는 중…':'이 날짜의 거래대금 기록이 없습니다.'}</p>`;return}
   const n=D.frames.length,k=tfIdx<0||tfIdx>=n?n-1:tfIdx,M=tfModel(D,k),C=M.cur,R=C.L.filter(t=>t.n!=='기타'&&t.n!=='신규상장'),NW=C.L.find(t=>t.n==='신규상장'),col={};R.slice(0,6).forEach((t,i)=>col[t.n]=TFC[i]);
