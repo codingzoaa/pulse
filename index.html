@@ -674,6 +674,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
 .ipcap{font-size:13px;font-weight:600;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--bg2,#f2f3ef);white-space:nowrap;vertical-align:middle}
 .ivmh{font-size:15px;margin:6px 0 6px}.ivmk>div+div{margin-top:18px}
 .tfch{margin:12px 0}
+.thw2{list-style:none;margin:0 0 8px;padding:0}
 </style>
 <script>/* v81: 변경이 몰려도 한 프레임에 한 번만 훑습니다(시세 띠가 바뀔 때마다 전체 탐색하던 것을 줄임) */(()=>{let q=0;const run=()=>{q=0;for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};new MutationObserver(ms=>{if(q)return;if(!ms.some(m=>m.target.nodeType===1&&!m.target.closest('#tape,#rkBar')))return;q=requestAnimationFrame(run)}).observe(document,{childList:true,subtree:true})})()</script>
 </head>
@@ -1839,7 +1840,8 @@ const THEMES=[
 const LEAD=(()=>{const r=rng(31),out=[];const pick=[1,1,0,3,1,0,0,1,1,1,2,3,0,1,3,5,1,0,4,1];DAYS.slice(-20).forEach((d,i)=>{const t=THEMES[pick[i]];out.push({d,t:t.n,st:t.st.slice(0,2+Math.floor(r()*2)).map(([n,c])=>[n,Math.min(29.99,c*(.5+r()))])})});return out})();
 function kr2(){
   leaders();relStr();
-  $('#themes').innerHTML=THEMES.slice(0,6).map((t,i)=>`<div><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><h3>${esc(t.n)}${i===0?' <span class="sm up">주도</span>':''}</h3></div><p class="sm mut" style="margin:4px 0 8px">${esc(t.why)}</p>${t.st.map(([n,c])=>`<div class="row num"><span>${esc(n)}</span><span class="${c>=0?'up':'dn'}">${limS(c,undefined,'')}</span></div>`).join('')}</div>`).join('');
+  // 특징 테마: 테마는 평균 상승률 순, 종목도 상승률 순. 강세 이유는 서버 AI 해석(관련 뉴스 종합)
+  newsLoad();$('#themes').innerHTML=THEMES.slice(0,6).map((t,i)=>[t,i]).sort((a,b)=>(Number.isFinite(b[0].ch)?b[0].ch:-99)-(Number.isFinite(a[0].ch)?a[0].ch:-99)).map(([t,i])=>`<div><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><h3>${esc(t.n)}${i===0?' <span class="sm up">주도</span>':''}</h3></div><p class="sm mut" style="margin:4px 0 6px">${esc(t.why)}</p><ul class="thn thw2">${newsLis(t)}</ul>${thGain(t).slice(0,4).map(([n,c])=>`<div class="row num"><span>${esc(n)}</span><span class="${c>=0?'up':'dn'}">${limS(c,undefined,'')}</span></div>`).join('')}</div>`).join('');
   $('#kr-side').innerHTML=`<h3>장 운영 시간</h3><ul class="list sm" style="margin-top:6px"><li style="grid-template-columns:minmax(0,1fr) auto"><span>NXT 프리마켓</span><b class="num">08:00–08:50</b></li><li style="grid-template-columns:minmax(0,1fr) auto"><span>KRX 정규장</span><b class="num">09:00–15:30</b></li><li style="grid-template-columns:minmax(0,1fr) auto"><span>NXT 애프터마켓</span><b class="num">15:30–20:00</b></li></ul><p class="sm">지금: <b>${krState()[0]}</b></p>`;
 }
 
@@ -2534,7 +2536,7 @@ const kDay=o=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(ne
 /* 테마 강세 이유: 서버가 관련 뉴스 여러 건을 AI로 종합한 한 문장(20분마다 갱신)을 읽기만 합니다 */
 let TWHY=null,twAt=0;
 function whyLoad(){if(liveState!=='live'||Date.now()-twAt<10*60000)return;twAt=Date.now();
-  getJ('/api/theme-why?date='+viewDate(),30000).then(r=>{if(r&&r.themes){TWHY=r;if(route==='today')modePanel();if(route==='themes-live')themeFlow()}}).catch(()=>{})}
+  getJ('/api/theme-why?date='+viewDate(),30000).then(r=>{if(r&&r.themes){TWHY=r;if(route==='today')modePanel();if(route==='themes-live')themeFlow();if(route==='sector-lead')kr2()}}).catch(()=>{})}
 function whyOf(n){whyLoad();const w=TWHY&&TWHY.date===viewDate()&&TWHY.themes[n];return w||null}
 function whyText(t,names){const w=whyOf(t.n);if(w&&w.why)return{t:w.why,old:w.recent};const{u}=newsFor(new Set(t.sy||(t.st||[]).map(x=>x.s).filter(Boolean)),names,String(t.n||'').split(/[·\/ ]/));
   return{t:null,msg:!TWHY?'강세 이유를 불러오는 중입니다':w?(w.news?'관련 뉴스를 AI가 해석하는 중입니다 (20분마다 갱신)':'오늘과 최근 3거래일에 관련 종목 뉴스가 없습니다. 뉴스 없이 수급으로 오른 흐름일 수 있습니다'):u.length?'거래대금 상위 테마가 아니어서 아직 해석하지 않았습니다':'오늘 관련 종목 뉴스가 없습니다. 수급으로 오른 흐름일 수 있습니다'}}
