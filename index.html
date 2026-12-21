@@ -672,6 +672,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
 .tfsc{margin:2px 0 6px}
 .thai{color:var(--ink);line-height:1.5}
 .ipcap{font-size:13px;font-weight:600;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--bg2,#f2f3ef);white-space:nowrap;vertical-align:middle}
+.ivmh{font-size:15px;margin:6px 0 6px}.ivmk>div+div{margin-top:18px}
 </style>
 <script>/* v81: 변경이 몰려도 한 프레임에 한 번만 훑습니다(시세 띠가 바뀔 때마다 전체 탐색하던 것을 줄임) */(()=>{let q=0;const run=()=>{q=0;for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};new MutationObserver(ms=>{if(q)return;if(!ms.some(m=>m.target.nodeType===1&&!m.target.closest('#tape,#rkBar')))return;q=requestAnimationFrame(run)}).observe(document,{childList:true,subtree:true})})()</script>
 </head>
@@ -1753,9 +1754,12 @@ function ivTop(){const box=$('#ivTop');if(!box)return;const T=LXT;
   const d=T.date.slice(5).replace('-','.'),pv=T.previousDate?T.previousDate.slice(5).replace('-','.'):null;
   const has5=!!T.groups5,P5=ivP==='5'&&has5,GS=P5?T.groups5:T.groups;
   box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>${P5?5:20}거래일 누적 순매수 TOP5</h3><div class="tabs" id="ivPer" role="group" aria-label="집계 기간"><button type="button" data-v="5" aria-pressed="${P5}"${has5?'':' disabled title="오늘 장 마감 뒤 수집 중"'}>5일</button><button type="button" data-v="20" aria-pressed="${!P5}">20일</button></div></div><p class="sm mut" style="margin:4px 0 10px">${esc(d)} 마감 기준 · ${esc(T.scope||'KRX+NXT')} · 단위 억원 · ${esc(T.universe||'')}${pv?` · <span class="ivnewk">색칠한 칸</span>은 전일(${esc(pv)}) 대비 새로 들어온 종목`:''}${T.pending&&T.pending.remaining?` · 오늘 자료 수집 중(남은 ${T.pending.remaining}개)`:''}</p>
-  ${(()=>{const K=['foreign','institution','pension'].filter(k=>GS[k]),G=K.map(k=>({...GS[k],top:(GS[k].top||[]).filter(x=>!FUNDRE.test(x.name))}));
+  ${(()=>{const one=(GS,ttl)=>{const K=['foreign','institution','pension'].filter(k=>GS[k]),G=K.map(k=>({...GS[k],top:(GS[k].top||[]).filter(x=>!FUNDRE.test(x.name))}));
    const cell=x=>x?`<td class="${x.isNew?'ivnew':''}"><span class="nm">${esc(x.name)}</span>${x.isNew?' <i class="ivb">NEW</i>':x.prevRank&&x.prevRank!==x.rank?` <i class="sm ${x.prevRank>x.rank?'up':'dn'}">${x.prevRank>x.rank?'▲':'▼'}${Math.abs(x.prevRank-x.rank)}</i>`:''}<br><b class="num up">+${Math.round(x.amountEok).toLocaleString('ko-KR')}</b></td>`:'<td class="mut">–</td>';
-   return`<div class="scroll"><table class="ivt" data-xp="1"><thead><tr><th class="r">#</th>${G.map(g=>`<th>${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${[0,1,2,3,4].map(i=>`<tr><td class="r num mut">${i+1}</td>${G.map(g=>cell(g.top[i])).join('')}</tr>`).join('')}</tbody></table></div><ul class="ivcm sm">${G.map(g=>`<li><b>${esc(g.name)}</b> ${esc(g.comment||'')}</li>`).join('')}</ul>`})()}`}
+   return`<div class="scroll"><table class="ivt" data-xp="1"><thead><tr><th class="r">#</th>${G.map(g=>`<th>${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${[0,1,2,3,4].map(i=>`<tr><td class="r num mut">${i+1}</td>${G.map(g=>cell(g.top[i])).join('')}</tr>`).join('')}</tbody></table></div><ul class="ivcm sm">${G.map(g=>`<li><b>${esc(g.name)}</b> ${esc(g.comment||'')}</li>`).join('')}</ul>`};
+   // 코스피·코스닥 따로(서버가 시장별 묶음을 준 경우). 없으면 전체 하나로
+   const gk=P5?'groups5':'groups',MK2=[['KOSPI','코스피'],['KOSDAQ','코스닥']].filter(([m])=>T[gk+m]);
+   return MK2.length?`<div class="ivmk">${MK2.map(([m,n])=>`<div><h4 class="ivmh">${n} TOP5</h4>${one(T[gk+m])}</div>`).join('')}</div>`:one(GS)})()}`}
 document.addEventListener('click',e=>{const b=e.target.closest('#ivPer button');if(!b||b.disabled)return;ivP=b.dataset.v;store.set('pulse.iv.p',ivP);ivTop()});
 function flows(){ivTop();
   const lvOn=liveState==='live',wt=LIVE_HOST&&!lvOn;$('#v-flows').classList.toggle('lvwait',wt);liveNote();
