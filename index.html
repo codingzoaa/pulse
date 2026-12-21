@@ -99,6 +99,7 @@ article.reader p{max-width:68ch}
 form.j{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end}
 form.j label{font-size:13px;color:var(--mut);display:grid;gap:4px}
 form.j .w{grid-column:1/-1}
+.nmbox{margin-top:24px;border:1px solid var(--line);border-radius:10px;padding:14px 16px}.nmbox h3{margin:0}.nmhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.nmrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px}.nmrow label{font-size:13px;color:var(--mut);display:grid;gap:4px}.nmbox details{margin-top:8px}.nmbox summary{cursor:pointer;font-size:14px}.nmtag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin-left:4px;vertical-align:1px}.nmopen{margin:6px 0 0;font-size:13px}#jChart{margin-top:24px;border:1px solid var(--line);border-radius:10px;padding:14px 16px}#jChart .tabs{margin:8px 0}#jcSvg{width:100%;height:340px;display:block}#jcSvg text{font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;display:none;gap:12px;align-items:center;z-index:9}
 .toast button{min-height:36px;border-color:var(--bg);background:transparent;color:var(--bg)}
 footer{border-top:3px solid var(--ink)}
@@ -1134,9 +1135,22 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
 <!-- 매매일지 -->
 <section class="view band selfdata" id="v-journal">
   <div class="wrap">
-    <p class="mut sm">나의 매매일지 · 이 브라우저에 저장</p>
+    <p class="mut sm">나의 매매일지 · 이 브라우저에 저장 · 나무증권 체결 불러오기</p>
     <h1 id="jTitle">매매일지</h1>
     <div class="figs num" id="jFigs" style="margin-top:20px"></div>
+    <div class="nmbox" id="nmBox">
+      <div class="nmhd"><h3>나무증권 체결 불러오기</h3><span class="sm mut" id="nmSt"></span></div>
+      <div class="nmrow"><label>시작일<input type="date" id="nmFrom"></label><label>종료일<input type="date" id="nmTo"></label><button class="pri" type="button" id="nmGo">체결내역 불러오기</button></div>
+      <p class="sm mut" id="nmNote" style="margin:8px 0 0">매도 체결을 같은 종목의 앞선 매수 체결과 먼저 산 순서(선입선출)로 짝지어 거래 내역에 넣습니다. 수수료·세금은 빼지 않은 금액입니다. 매매 근거와 메모는 직접 적으면 다시 불러와도 그대로 남습니다.</p>
+      <div id="nmOpen"></div>
+      <details id="nmRaw"><summary>불러온 체결 <span id="nmCnt" class="mut"></span></summary><div class="scroll"><table class="num" id="nmTable"></table></div></details>
+    </div>
+    <div id="jChart" hidden>
+      <div class="nmhd"><h3 id="jcTitle">차트</h3><button type="button" id="jcClose" class="sm">닫기</button></div>
+      <div class="tabs" id="jcTf" role="group" aria-label="차트 주기"></div>
+      <svg id="jcSvg" role="img" aria-label="종목 차트와 매수·매도 표시"></svg>
+      <p class="sm mut" id="jcNote" style="margin:6px 0 0"></p>
+    </div>
     <div class="two" style="margin-top:28px">
       <div>
         <h3>종목별 손익</h3>
@@ -1153,7 +1167,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
           <label>수량<input id="fQty" type="number" min="0" step="any" required></label>
           <label>진입가<input id="fIn" type="number" min="0" step="any" required></label>
           <label>청산가<input id="fOut" type="number" min="0" step="any" required></label>
-          <label>매매 근거<select id="fWhy"><option>추세 추종</option><option>돌파</option><option>눌림목</option><option>지표 발표</option><option>뉴스</option><option>충동</option></select></label>
+          <label>매매 근거<select id="fWhy"><option>미분류</option><option>추세 추종</option><option>돌파</option><option>눌림목</option><option>지표 발표</option><option>뉴스</option><option>충동</option></select></label>
           <label class="w">메모<textarea id="fMemo" placeholder="왜 들어갔고, 무엇을 배웠는지"></textarea></label>
           <div class="w" style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="submit" id="fBtn">기록 추가</button><button type="button" id="fCancel" hidden>수정 취소</button></div>
         </form>
@@ -1162,7 +1176,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
     <h3 style="margin-top:28px">거래 내역</h3>
     <input id="jq" type="search" placeholder="종목·메모 검색" aria-label="거래 내역 검색" style="max-width:320px;margin:10px 0">
     <div class="scroll"><table class="num stack" id="jTable"></table></div>
-    <p class="sm mut">직접 기록한 거래만 보여 줍니다. 기록은 이 브라우저에만 저장되고, 증권사 체결 내역을 자동으로 가져오지는 않습니다.</p>
+    <p class="sm mut">직접 기록한 거래와 나무증권에서 불러온 거래(<span class="nmtag">나무</span>)를 함께 보여 줍니다. 기록은 이 브라우저에 저장됩니다. 불러온 거래의 <b>차트</b>를 누르면 그 종목의 실제 차트에 매수·매도 지점을 표시합니다.</p>
   </div>
 </section>
 </main>
@@ -1710,18 +1724,94 @@ function journal(){
   const bs=grp('sym').map(([s,ts])=>[s,ts.reduce((a,t)=>a+pl(t),0)]).sort((a,b)=>b[1]-a[1]),bm=Math.max(...bs.map(x=>Math.abs(x[1])),1);
   $('#bySym').innerHTML=bs.map(([s,v])=>`<div class="tagrow" style="grid-template-columns:100px minmax(0,1fr) 110px"><span>${esc(s)}</span><div class="bar"><i style="left:50%;width:${Math.abs(v)/bm*50}%;${v<0?`left:${50-Math.abs(v)/bm*50}%;`:''}background:${v>=0?'var(--up)':'var(--dn)'}"></i></div><span class="num r ${v>=0?'up':'dn'}" style="text-align:right">${won(v)}</span></div>`).join('')||'<p class="mut">기록이 없습니다.</p>';
   $('#byWhy').innerHTML=grp('why').map(([s,ts])=>{const r=ts.filter(t=>pl(t)>0).length/ts.length;return`<div class="tagrow" style="grid-template-columns:100px minmax(0,1fr) 110px"><span>${esc(s)}</span><div class="bar"><i style="width:${r*100}%;${s==='충동'?'background:var(--warn)':''}"></i></div><span class="num" style="text-align:right">${Math.round(r*100)}% · ${ts.length}건</span></div>`}).join('')||'';
-  $('#jTable').innerHTML='<thead><tr><th>날짜</th><th>종목</th><th>방향</th><th class="r">수량</th><th class="r">진입</th><th class="r">청산</th><th class="r">손익</th><th>근거</th><th>메모</th><th></th></tr></thead><tbody>'+rows.map(t=>{const v=pl(t);return`<tr><td>${esc(t.date)}</td><td>${esc(t.sym)}</td><td>${esc(t.side)}</td><td class="r">${(+t.qty).toLocaleString('ko-KR')}</td><td class="r">${(+t.in).toLocaleString('ko-KR')}</td><td class="r">${(+t.out).toLocaleString('ko-KR')}</td><td class="r ${v>=0?'up':'dn'}">${won(v)}</td><td>${esc(t.why)}</td><td style="white-space:normal;max-width:240px">${esc(t.memo)}</td><td><button data-e="${t.id}" style="min-height:36px">수정</button> <button data-d="${t.id}" style="min-height:36px">삭제</button></td></tr>`}).join('')+'</tbody>';
+  $('#jTable').innerHTML='<thead><tr><th>날짜</th><th>종목</th><th>방향</th><th class="r">수량</th><th class="r">진입</th><th class="r">청산</th><th class="r">손익</th><th>근거</th><th>메모</th><th></th></tr></thead><tbody>'+rows.map(t=>{const v=pl(t);return`<tr><td>${esc(t.date)}</td><td>${esc(t.sym)}${t.nk?'<span class="nmtag">나무</span>':''}</td><td>${esc(t.side)}</td><td class="r">${(+t.qty).toLocaleString('ko-KR')}</td><td class="r">${(+t.in).toLocaleString('ko-KR')}</td><td class="r">${(+t.out).toLocaleString('ko-KR')}</td><td class="r ${v>=0?'up':'dn'}">${won(v)}</td><td>${esc(t.why)}</td><td style="white-space:normal;max-width:240px">${esc(t.memo)}</td><td>${t.code?`<button data-c="${t.id}" style="min-height:36px">차트</button> `:''}<button data-e="${t.id}" style="min-height:36px">수정</button> <button data-d="${t.id}" style="min-height:36px">삭제</button></td></tr>`}).join('')+'</tbody>';
+  nmRender();
 }
 const F=['Date','Sym','Side','Qty','In','Out','Why','Memo'],K=['date','sym','side','qty','in','out','why','memo'];
 const resetForm=()=>{editId=null;$('#jForm').reset();$('#fDate').value=ds(0);$('#fBtn').textContent='기록 추가';$('#fTitle').textContent='거래 기록하기';$('#fCancel').hidden=true};
 $('#jForm').addEventListener('submit',e=>{e.preventDefault();const o={};F.forEach((f,i)=>{o[K[i]]=$('#f'+f).value});['qty','in','out'].forEach(k=>o[k]=+o[k]);
-  if(editId){const i=J.findIndex(t=>t.id===editId);J[i]=Object.assign({id:editId},o);toast('수정했습니다')}else{J.push(Object.assign({id:Date.now()},o));toast('기록했습니다')}
+  if(editId){const i=J.findIndex(t=>t.id===editId);J[i]=Object.assign({},J[i],o,{id:editId});toast('수정했습니다')}else{J.push(Object.assign({id:Date.now()},o));toast('기록했습니다')}
   saveJ();resetForm();journal()});
 $('#fCancel').addEventListener('click',resetForm);
-$('#jTable').addEventListener('click',e=>{const ed=e.target.closest('[data-e]'),dl=e.target.closest('[data-d]');
+$('#jTable').addEventListener('click',e=>{const ed=e.target.closest('[data-e]'),dl=e.target.closest('[data-d]'),ch=e.target.closest('[data-c]');
+  if(ch){const t=J.find(x=>x.id==ch.dataset.c);if(t)jcOpen(t);return}
   if(ed){const t=J.find(x=>x.id==ed.dataset.e);editId=t.id;F.forEach((f,i)=>$('#f'+f).value=t[K[i]]);$('#fBtn').textContent='수정 저장';$('#fTitle').textContent=`${t.sym} 거래 수정`;$('#fCancel').hidden=false;$('#jForm').scrollIntoView({behavior:'smooth',block:'center'})}
   if(dl){const old=[...J];J=J.filter(x=>x.id!=dl.dataset.d);saveJ();journal();toast('삭제했습니다',()=>{J=old;saveJ();journal()})}});
 $('#jq').addEventListener('input',journal);
+/* ---------- 나무증권(NH) 체결 불러오기 · 차트 ----------
+   서버(마켓노트 Worker)가 본인 개인 노트 키를 확인한 뒤 나무 PLUG API로 조회합니다. 앱키는 서버에만 있습니다. */
+let NMF=store.get('pulse.namuh.fills',{}),nmBusy=false,nmMsg='',jcT=null,jcTf='D';const JCC={};
+const nmDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const nmAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return nmDay(x)};
+async function nmReq(path){const r=await fetch(API+path,{headers:{Authorization:'Bearer '+pnKey()},cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'HTTP'+r.status),{code:j.error,status:r.status,detail:j.detail});return j}
+const NMERR={NAMUH_NOT_CONFIGURED:'서버에 나무 앱키가 아직 등록되지 않았습니다.',NOTE_KEY_MISMATCH:'이 기기의 개인 노트 키가 서버의 키와 다릅니다. 개인 노트에서 처음 쓴 기기의 키를 넣어 주세요.',OWNER_NOT_SET:'개인 노트 키가 아직 서버에 등록되지 않았습니다.',NAMUH_TOKEN_FAILED:'나무 접근 토큰을 받지 못했습니다. 앱키·시크릿을 확인해 주세요.',NAMUH_NO_ACCOUNT:'조회할 실계좌를 찾지 못했습니다.',NAMUH_RATE_LIMITED:'나무 API 호출 한도에 걸렸습니다. 잠시 뒤 다시 눌러 주세요.',DATE_TOO_OLD:'체결 조회는 최근 1년까지만 됩니다.',NAMUH_TIMEOUT:'나무 서버 응답이 늦습니다. 다시 시도해 주세요.'};
+const nmErr=e=>NMERR[e.code]||(e.code?`불러오지 못했습니다 (${e.code}${e.detail?' · '+e.detail:''})`:'서버에 연결하지 못했습니다.');
+async function nmEnsureKey(){if(pnKey())return true;store.set('pulse.pn.key',pnNewKey());pnAt=0;await pnSync(true);return pnSt==='ok'}
+function nmFills(){return Object.keys(NMF).sort().flatMap(d=>NMF[d]||[])}
+/* 매도 체결을 같은 종목·같은 계좌의 앞선 매수와 선입선출로 짝짓습니다. */
+function nmTrades(fills){const lots={},out=[],orphan=[];
+  [...fills].sort((a,b)=>a.date.localeCompare(b.date)||String(a.no).localeCompare(String(b.no),undefined,{numeric:true})).forEach(f=>{const k=f.acct+'|'+f.code;
+    if(f.side==='buy'){(lots[k]??=[]).push({date:f.date,qty:f.qty,price:f.price,name:f.name});return}
+    let q=f.qty,mq=0,cost=0;const bd=[];const L=lots[k]||[];
+    while(q>0&&L.length){const l=L[0],t=Math.min(q,l.qty);mq+=t;cost+=t*l.price;q-=t;l.qty-=t;if(!bd.includes(l.date))bd.push(l.date);if(l.qty<=0)L.shift()}
+    if(mq>0)out.push({nk:`nm|${f.acct}|${f.date}|${f.no}`,date:f.date,sym:f.name,code:f.code,side:'매수',qty:mq,in:Math.round(cost/mq),out:f.price,buys:bd});
+    if(q>0)orphan.push({...f,qty:q})});
+  const open=Object.entries(lots).flatMap(([k,L])=>L.filter(l=>l.qty>0).map(l=>({...l,code:k.split('|')[1]})));
+  return{out,orphan,open}}
+function nmMerge(){const{out}=nmTrades(nmFills());let add=0,upd=0;
+  out.forEach((t,i)=>{const x=J.find(j=>j.nk===t.nk);if(x){if(x.qty!==t.qty||x.in!==t.in||x.out!==t.out)upd++;Object.assign(x,{date:t.date,sym:t.sym,code:t.code,side:t.side,qty:t.qty,in:t.in,out:t.out,buys:t.buys})}else{J.push({id:Date.now()+i,...t,why:'미분류',memo:''});add++}});
+  saveJ();return{add,upd}}
+async function nmLoad(){if(nmBusy)return;
+  if(!LIVE_HOST){nmMsg='나무 연동은 codingzoaa.github.io/pulse 에서만 동작합니다.';nmRender();return}
+  let from=$('#nmFrom').value,to=$('#nmTo').value;const today=nmDay(new Date());if(!from||!to||from>to){toast('기간을 확인해 주세요');return}if(to>today)to=today;
+  nmBusy=true;$('#nmGo').disabled=true;
+  try{if(!await nmEnsureKey())throw Object.assign(Error('key'),{code:pnSt==='mismatch'?'NOTE_KEY_MISMATCH':'OWNER_NOT_SET'});
+    let a=from,n=0;
+    while(a<=to){let b=nmAdd(a,30);if(b>to)b=to;nmMsg=`${a} ~ ${b} 체결 조회 중…`;nmRender();
+      const r=await nmReq(`/api/namuh/fills?from=${a}&to=${b}`);
+      for(let d=a;d<=b;d=nmAdd(d,1))delete NMF[d];r.fills.forEach(f=>{(NMF[f.date]??=[]).push(f)});n+=r.fills.length;store.set('pulse.namuh.fills',NMF);a=nmAdd(b,1)}
+    const m=nmMerge();store.set('pulse.namuh.at',Date.now());nmMsg=`${from} ~ ${to} 체결 ${n}건을 불러왔습니다. 새 거래 ${m.add}건${m.upd?`, 바뀐 거래 ${m.upd}건`:''}.`;toast('나무증권 체결을 불러왔습니다')}
+  catch(e){nmMsg=nmErr(e)}
+  nmBusy=false;$('#nmGo').disabled=false;journal()}
+function nmRender(){const at=store.get('pulse.namuh.at',0),F=nmFills();
+  $('#nmSt').textContent=at?`마지막 불러오기 ${new Date(at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:'';
+  if(!$('#nmTo').value)$('#nmTo').value=nmDay(new Date());if(!$('#nmFrom').value)$('#nmFrom').value=nmAdd(nmDay(new Date()),-90);
+  $('#nmNote').innerHTML=nmMsg?`<b>${esc(nmMsg)}</b>`:'매도 체결을 같은 종목의 앞선 매수 체결과 먼저 산 순서(선입선출)로 짝지어 거래 내역에 넣습니다. 수수료·세금은 빼지 않은 금액입니다. 매매 근거와 메모는 직접 적으면 다시 불러와도 그대로 남습니다.';
+  const{orphan,open}=nmTrades(F),g={};open.forEach(l=>{const x=g[l.code]??={name:l.name,q:0,c:0};x.q+=l.qty;x.c+=l.qty*l.price});
+  const op=Object.values(g);
+  $('#nmOpen').innerHTML=(op.length?`<p class="nmopen">아직 팔지 않은 매수: ${op.map(x=>`${esc(x.name)} ${x.q.toLocaleString('ko-KR')}주(평균 ${Math.round(x.c/x.q).toLocaleString('ko-KR')})`).join(' · ')}</p>`:'')+(orphan.length?`<p class="nmopen mut">짝이 될 매수가 기간 안에 없는 매도 ${orphan.length}건은 손익 계산에서 뺐습니다. 시작일을 더 앞으로 당겨 불러오면 맞춰집니다.</p>`:'');
+  $('#nmCnt').textContent=F.length?`${F.length}건`:'';
+  $('#nmTable').innerHTML=F.length?'<thead><tr><th>날짜</th><th>종목</th><th>구분</th><th class="r">수량</th><th class="r">평균 체결가</th><th class="r">체결 금액</th><th>계좌</th></tr></thead><tbody>'+[...F].reverse().map(f=>`<tr><td>${esc(f.date)}</td><td>${esc(f.name)}</td><td class="${f.side==='buy'?'up':'dn'}">${esc(f.kind||(f.side==='buy'?'매수':'매도'))}</td><td class="r">${f.qty.toLocaleString('ko-KR')}</td><td class="r">${f.price.toLocaleString('ko-KR')}</td><td class="r">${f.amount.toLocaleString('ko-KR')}</td><td class="mut">${esc(f.acct||'')}</td></tr>`).join('')+'</tbody>':''}
+$('#nmGo').addEventListener('click',nmLoad);
+
+/* 차트: 일봉·주봉은 매수·매도 날짜에 삼각형, 분봉은 그날의 매수·매도 평균가를 점선으로 표시합니다. */
+function jcOpen(t){jcT=t;jcTf='D';$('#jChart').hidden=false;jcDraw();$('#jChart').scrollIntoView({behavior:'smooth',block:'center'})}
+$('#jcClose').addEventListener('click',()=>{$('#jChart').hidden=true;jcT=null});
+$('#jcTf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;jcTf=b.dataset.tf;jcDraw()});
+async function jcDraw(){const t=jcT;if(!t)return;const bd=(t.buys||[])[0];
+  const tfs=[['D','일봉'],['W','주봉'],['5m@'+t.date,`5분봉 ${t.date.slice(5).replace('-','/')} 매도일`],...(bd&&bd!==t.date?[['5m@'+bd,`5분봉 ${bd.slice(5).replace('-','/')} 매수일`]]:[])];
+  $('#jcTf').innerHTML=tfs.map(([v,l])=>`<button type="button" data-tf="${esc(v)}" aria-pressed="${v===jcTf}">${esc(l)}</button>`).join('');
+  $('#jcTitle').textContent=`${t.sym} · 매수 ${(+t.in).toLocaleString('ko-KR')} → 매도 ${(+t.out).toLocaleString('ko-KR')}`;
+  const svg=$('#jcSvg');if(!LIVE_HOST){svg.innerHTML='';$('#jcNote').textContent='차트는 codingzoaa.github.io/pulse 에서만 불러옵니다.';return}
+  const [tf,day]=jcTf.split('@'),key=`${t.code}|${tf}|${day||''}`;$('#jcNote').textContent='차트 불러오는 중…';
+  try{const d=JCC[key]||(JCC[key]=await nmReq(`/api/namuh/chart?code=${encodeURIComponent(t.code)}&tf=${tf}${day?'&end='+day:''}`).catch(e=>{delete JCC[key];throw e}));
+    if(jcT!==t||jcTf!==(day?tf+'@'+day:tf))return;
+    jcSvg(svg,d.bars,t,tf,day);$('#jcNote').textContent=`${d.source} · ${tf==='5m'?'시각별 체결 시각은 증권사 조회에 없어 평균가만 점선으로 표시합니다.':'▲ 매수일 · ▼ 매도일 · 점선은 평균 매수가·매도가'}`}
+  catch(e){svg.innerHTML='';$('#jcNote').textContent=nmErr(e)}}
+function jcSvg(svg,bars,t,tf,day){if(!bars.length){svg.innerHTML='';return}
+  const W=svg.clientWidth||700,H=svg.clientHeight||340,L=8,R=74,T=12,B=24,ymd=d=>d.replace(/-/g,'');
+  let B2=bars;if(tf!=='5m'){const s=ymd((t.buys||[])[0]||t.date),i=B2.findIndex(b=>b.d>=s);const st=Math.max(0,Math.min(i<0?B2.length:i,B2.length)-(tf==='W'?20:40));B2=B2.slice(st,st+(tf==='W'?80:160))}
+  const n=B2.length,lo=Math.min(...B2.map(b=>b.l),+t.in,+t.out),hi=Math.max(...B2.map(b=>b.h),+t.in,+t.out),pad=(hi-lo)*.06||1,mn=lo-pad,mx=hi+pad;
+  const pw=W-L-R,cw=pw/n,X=i=>L+(i+.5)*cw,Y=v=>T+(mx-v)*(H-T-B)/(mx-mn),up=css('--up'),dn=css('--dn'),mu=css('--mut'),ln=css('--line');
+  let g='';for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${ln}"/><text x="${W-R+6}" y="${Y(v)+4}" font-size="11" fill="${mu}">${Math.round(v).toLocaleString('ko-KR')}</text>`}
+  const bw=Math.max(1,cw*.65),lab=b=>tf==='5m'?`${b.t.slice(0,2)}:${b.t.slice(2,4)}`:`${b.d.slice(4,6)}/${b.d.slice(6)}`;
+  B2.forEach((b,i)=>{const c=b.c>=b.o?up:dn,y1=Y(Math.max(b.o,b.c)),y2=Y(Math.min(b.o,b.c));g+=`<g><title>${esc(tf==='5m'?lab(b):b.d.slice(0,4)+'/'+lab(b))} 시 ${b.o.toLocaleString('ko-KR')} 고 ${b.h.toLocaleString('ko-KR')} 저 ${b.l.toLocaleString('ko-KR')} 종 ${b.c.toLocaleString('ko-KR')}</title><line x1="${X(i)}" x2="${X(i)}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${c}"/><rect x="${(X(i)-bw/2).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,y2-y1).toFixed(1)}" fill="${c}"/></g>`});
+  [[+t.in,up,'매수'],[+t.out,dn,'매도']].forEach(([v,c,l])=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="5 4" opacity=".8"/><text x="${W-R+6}" y="${Y(v)-4}" font-size="11" font-weight="700" fill="${c}">${l}</text>`});
+  if(tf!=='5m'){const idx=d=>{const s=ymd(d);let j=-1;B2.forEach((b,i)=>{if(b.d<=s)j=i});return j};
+    const mk=(d,c,down)=>{const i=idx(d);if(i<0)return'';const b=B2[i],x=X(i),y=down?Y(b.h)-6:Y(b.l)+6,s=7;return down?`<path d="M${x-s} ${y-s*1.4}L${x+s} ${y-s*1.4}L${x} ${y}Z" fill="${c}"/>`:`<path d="M${x-s} ${y+s*1.4}L${x+s} ${y+s*1.4}L${x} ${y}Z" fill="${c}"/>`};
+    (t.buys||[]).forEach(d=>g+=mk(d,up,false));g+=mk(t.date,dn,true)}
+  [0,Math.floor((n-1)/2),n-1].forEach((i,k)=>{g+=`<text x="${X(i)}" y="${H-6}" font-size="11" fill="${mu}" text-anchor="${['start','middle','end'][k]}">${esc(lab(B2[i]))}</text>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g}
 
 /* ---------- 수급 ---------- */
 const INV=[{k:'p',n:'개인',c:'var(--c1)'},{k:'f',n:'외국인',c:'var(--c2)'},{k:'i',n:'기관',c:'var(--c3)'}];
