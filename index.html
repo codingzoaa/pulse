@@ -1796,17 +1796,21 @@ async function jcDraw(){const t=jcT;if(!t)return;const bd=(t.buys||[])[0];
   const [tf,day]=jcTf.split('@'),key=`${t.code}|${tf}|${day||''}`;$('#jcNote').textContent='차트 불러오는 중…';
   try{const d=JCC[key]||(JCC[key]=await nmReq(`/api/namuh/chart?code=${encodeURIComponent(t.code)}&tf=${tf}${day?'&end='+day:''}`).catch(e=>{delete JCC[key];throw e}));
     if(jcT!==t||jcTf!==(day?tf+'@'+day:tf))return;
-    jcSvg(svg,d.bars,t,tf,day);$('#jcNote').textContent=`${d.source} · ${tf==='5m'?'시각별 체결 시각은 증권사 조회에 없어 평균가만 점선으로 표시합니다.':'▲ 매수일 · ▼ 매도일 · 점선은 평균 매수가·매도가'}`}
+    jcSvg(svg,d.bars,t,tf,day);$('#jcNote').textContent=`${d.source} · ${tf==='5m'?'옅은 색 구간은 그날 내 체결 평균가가 거래된 시간대(추정)입니다. 증권사 조회에 체결 시각이 없어 정확한 시각은 아닙니다. 빨강 매수·파랑 매도.':'▲ 매수일 · ▼ 매도일 · 점선은 평균 매수가·매도가'}`}
   catch(e){svg.innerHTML='';$('#jcNote').textContent=nmErr(e)}}
 function jcSvg(svg,bars,t,tf,day){if(!bars.length){svg.innerHTML='';return}
   const W=svg.clientWidth||700,H=svg.clientHeight||340,L=8,R=74,T=12,B=24,ymd=d=>d.replace(/-/g,'');
   let B2=bars;if(tf!=='5m'){const s=ymd((t.buys||[])[0]||t.date),i=B2.findIndex(b=>b.d>=s);const st=Math.max(0,Math.min(i<0?B2.length:i,B2.length)-(tf==='W'?20:40));B2=B2.slice(st,st+(tf==='W'?80:160))}
-  const n=B2.length,lo=Math.min(...B2.map(b=>b.l),+t.in,+t.out),hi=Math.max(...B2.map(b=>b.h),+t.in,+t.out),pad=(hi-lo)*.06||1,mn=lo-pad,mx=hi+pad;
+  const ref=tf==='5m'?(NMF[day]||[]).filter(f=>f.code===t.code).map(f=>f.price):[+t.in,+t.out],n=B2.length,lo=Math.min(...B2.map(b=>b.l),...ref),hi=Math.max(...B2.map(b=>b.h),...ref),pad=(hi-lo)*.06||1,mn=lo-pad,mx=hi+pad;
   const pw=W-L-R,cw=pw/n,X=i=>L+(i+.5)*cw,Y=v=>T+(mx-v)*(H-T-B)/(mx-mn),up=css('--up'),dn=css('--dn'),mu=css('--mut'),ln=css('--line');
   let g='';for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${ln}"/><text x="${W-R+6}" y="${Y(v)+4}" font-size="11" fill="${mu}">${Math.round(v).toLocaleString('ko-KR')}</text>`}
+  if(tf==='5m'&&day){const fs=(NMF[day]||[]).filter(f=>f.code===t.code&&f.acct&&f.price>0);
+    fs.forEach(f=>{const c=f.side==='buy'?up:dn;let run=null;const seg=[];B2.forEach((b,i)=>{const hit=b.l<=f.price&&f.price<=b.h;if(hit&&run==null)run=i;if((!hit||i===n-1)&&run!=null){seg.push([run,hit?i:i-1]);run=null}});
+      seg.forEach(([a,z])=>{g+=`<rect x="${(X(a)-cw/2).toFixed(1)}" y="${T}" width="${((z-a+1)*cw).toFixed(1)}" height="${H-T-B}" fill="${c}" opacity=".08"><title>${esc(f.name)} ${f.side==='buy'?'매수':'매도'} ${f.qty.toLocaleString('ko-KR')}주 평균 ${f.price.toLocaleString('ko-KR')} · 이 가격이 거래된 시간대(추정)</title></rect>`});
+      g+=`<line x1="${L}" x2="${W-R}" y1="${Y(f.price)}" y2="${Y(f.price)}" stroke="${c}" stroke-width="1.5" opacity=".9"/>`})}
   const bw=Math.max(1,cw*.65),lab=b=>tf==='5m'?`${b.t.slice(0,2)}:${b.t.slice(2,4)}`:`${b.d.slice(4,6)}/${b.d.slice(6)}`;
   B2.forEach((b,i)=>{const c=b.c>=b.o?up:dn,y1=Y(Math.max(b.o,b.c)),y2=Y(Math.min(b.o,b.c));g+=`<g><title>${esc(tf==='5m'?lab(b):b.d.slice(0,4)+'/'+lab(b))} 시 ${b.o.toLocaleString('ko-KR')} 고 ${b.h.toLocaleString('ko-KR')} 저 ${b.l.toLocaleString('ko-KR')} 종 ${b.c.toLocaleString('ko-KR')}</title><line x1="${X(i)}" x2="${X(i)}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${c}"/><rect x="${(X(i)-bw/2).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,y2-y1).toFixed(1)}" fill="${c}"/></g>`});
-  [[+t.in,up,'매수'],[+t.out,dn,'매도']].forEach(([v,c,l])=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="5 4" opacity=".8"/><text x="${W-R+6}" y="${Y(v)-4}" font-size="11" font-weight="700" fill="${c}">${l}</text>`});
+  [[+t.in,up,'매수'],[+t.out,dn,'매도']].filter(([v])=>v>=mn&&v<=mx).forEach(([v,c,l])=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="5 4" opacity=".8"/><text x="${W-R+6}" y="${Y(v)-4}" font-size="11" font-weight="700" fill="${c}">${l}</text>`});
   if(tf!=='5m'){const idx=d=>{const s=ymd(d);let j=-1;B2.forEach((b,i)=>{if(b.d<=s)j=i});return j};
     const mk=(d,c,down)=>{const i=idx(d);if(i<0)return'';const b=B2[i],x=X(i),y=down?Y(b.h)-6:Y(b.l)+6,s=7;return down?`<path d="M${x-s} ${y-s*1.4}L${x+s} ${y-s*1.4}L${x} ${y}Z" fill="${c}"/>`:`<path d="M${x-s} ${y+s*1.4}L${x+s} ${y+s*1.4}L${x} ${y}Z" fill="${c}"/>`};
     (t.buys||[]).forEach(d=>g+=mk(d,up,false));g+=mk(t.date,dn,true)}
