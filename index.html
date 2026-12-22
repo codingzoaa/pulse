@@ -68,6 +68,9 @@ section.view{display:none}section.view.on{display:block}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .tabs button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
 .usss{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.usss button .sm{opacity:.75}
+.usfbar{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin:0 0 6px}.usfc{display:flex;gap:5px;flex-wrap:wrap}.usfc button,.usfo button{min-height:30px;font-size:13px;padding:0 11px;border-radius:999px}.usfc button .num{opacity:.7;font-size:12px}.usfc button[aria-pressed=true],.usfo button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.usfo{display:flex;gap:4px;flex:none}
+.uslist{list-style:none;margin:0;padding:0}.uslist li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}.uslist li:first-child{border-top:0}.ustm{font-size:13px;color:var(--mut);padding-top:2px}.ustm.up{color:var(--up);font-weight:700}
+.usttl{margin:0;font-weight:700;line-height:1.45}.usttl a{color:inherit;text-decoration:none}.usttl a:hover{text-decoration:underline}.ushot{display:inline-block;background:var(--up);color:#fff;font-size:11px;padding:1px 6px;border-radius:4px;margin-right:6px;vertical-align:1px}.usen{margin:2px 0 0;font-size:12.5px;color:var(--mut);line-height:1.4}.usft{margin:4px 0 0;display:flex;gap:8px;align-items:center;font-size:12px;flex-wrap:wrap}.usct{background:var(--soft);padding:1px 7px;border-radius:4px}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
 th{font-size:13px;color:var(--mut);font-weight:600}
@@ -3213,13 +3216,17 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(route==='today'&&$('[data-uslive]'))usLiveLoad()},60000);
 const kHM=iso=>{const d=new Date(iso);return Number.isFinite(+d)?hm(d):''};
 /* 미국 장 구분(뉴욕 시각, 서머타임 자동): 개장 전 04:00~09:30(전날 20:00 뒤와 주말 포함), 장중 09:30~16:00, 장 마감 후 16:00~20:00 */
+// 번역 전 기사도 종목으로 묶도록 제목에서 대형주 이름을 찾습니다(번역되면 서버 카드의 종목을 씁니다)
+const USCO=[[/\bNvidia\b/i,'엔비디아','NVDA'],[/\bApple\b/i,'애플','AAPL'],[/\bMicrosoft\b/i,'마이크로소프트','MSFT'],[/\b(Alphabet|Google)\b/i,'알파벳','GOOGL'],[/\bAmazon\b/i,'아마존','AMZN'],[/\bMeta\b(?! ?(Platforms?)? ?metals)/i,'메타','META'],[/\bTesla\b/i,'테슬라','TSLA'],[/\bBroadcom\b/i,'브로드컴','AVGO'],[/\bIntel\b/i,'인텔','INTC'],[/\b(AMD|Advanced Micro)\b/,'AMD','AMD'],[/\bMicron\b/i,'마이크론','MU'],[/\bTSMC|Taiwan Semiconductor\b/i,'TSMC','TSM'],[/\bASML\b/,'ASML','ASML'],[/\bOracle\b/i,'오라클','ORCL'],[/\bNetflix\b/i,'넷플릭스','NFLX'],[/\bPalantir\b/i,'팔란티어','PLTR'],[/\bQualcomm\b/i,'퀄컴','QCOM'],[/\bSalesforce\b/i,'세일즈포스','CRM'],[/\bJPMorgan\b/i,'JP모건','JPM'],[/\bBoeing\b/i,'보잉','BA'],[/\bWalmart\b/i,'월마트','WMT'],[/\bBerkshire\b/i,'버크셔','BRK.B'],[/\b(OpenAI)\b/,'오픈AI',''],[/\bAnthropic\b/,'앤트로픽','']];
+// 낚시성 투자 칼럼은 중요순에서 뒤로 보냅니다
+const USBAIT=/\b\d+ (?:[A-Z][\w()-]* ){0,4}Stocks?\b|Better (?:Buy|Bargain)|Could Be Worth|Should Know|Is It Time|Worst Over\?|Millionaire|Doozy|Uh-Oh|Here's (?:What|Why|How)|Next Nvidia|Buy (?:Now|and Hold)|Bad News for/i;
 const NYF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const usSess=d=>{const f=Object.fromEntries(NYF.formatToParts(d).map(x=>[x.type,x.value])),m=+f.hour*60+ +f.minute;return/Sat|Sun/.test(f.weekday)?'pre':m>=570&&m<960?'reg':m>=960&&m<1200?'post':'pre'};
 // 그 기사가 속한 미국 거래일(뉴욕 날짜): 20시 뒤와 주말 기사는 다음 거래일의 '개장 전'
 const usSessDay=d=>{const f=Object.fromEntries(NYF.formatToParts(d).map(x=>[x.type,x.value])),m=+f.hour*60+ +f.minute;let t=Date.UTC(+f.year,+f.month-1,+f.day);if(m>=1200)t+=864e5;let w=new Date(t).getUTCDay();while(w===0||w===6){t+=864e5;w=new Date(t).getUTCDay()}return new Date(t).toISOString().slice(0,10)};
 const USSN=[['pre','개장 전',[[20,0],[9,30]]],['reg','장중',[[9,30],[16,0]]],['post','장 마감 후',[[16,0],[20,0]]]];
 const etKst=(h,m)=>{const now=new Date(),f=Object.fromEntries(NYF.formatToParts(now).map(x=>[x.type,x.value])),off=Math.round(((now.getUTCHours()+9)%24*60+now.getUTCMinutes()-(+f.hour*60+ +f.minute)+1440)%1440/60);return pad2((h+off)%24)+':'+pad2(m)};
-let USS=null;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-uss]');if(b){USS=b.dataset.uss;if(route==='today')modePanel()}});
+let USS=null,USF='all',USO=store.get('pulse.uso','imp');document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-uss],[data-usf],[data-uso]');if(!t)return;if(t.dataset.uss){USS=t.dataset.uss;USF='all'}else if(t.dataset.usf)USF=t.dataset.usf;else{USO=t.dataset.uso;store.set('pulse.uso',USO)}if(route==='today')modePanel()});
 function usLiveHTML(k){const d=USL;if(!d)return`<p class="sm mut" data-uslive>외신 기사를 불러오는 중입니다.</p>`;
   const G=d.groups.filter(g=>g.items&&g.items.length);
   if(!G.length)return`<p class="sm mut" data-uslive>최근 24시간 안에 들어온 외신 기사가 없습니다.</p>`;
@@ -3232,14 +3239,18 @@ function usLiveHTML(k){const d=USL;if(!d)return`<p class="sm mut" data-uslive>�
   // 기본은 지금 장 구분, 그 구분에 기사가 없으면 가장 최근 기사의 구분
   const pick=USS&&cnt(USS)?USS:cnt(cur)?cur:(R0[0]||{}).ss||cur,R=R0.filter(r=>r.ss===pick);
   const seg=`<div class="tabs usss" role="group" aria-label="미국 장 구분">${USSN.map(([k,n,[[h1,m1],[h2,m2]]])=>`<button type="button" data-uss="${k}" aria-pressed="${k===pick}">${n}${k===cur?' · 지금':''} <span class="sm num">${etKst(h1,m1)}~${etKst(h2,m2)} · ${cnt(k)}</span></button>`).join('')}</div>`;
-  const nM=isPC?6:4,nC=isPC?6:4;
-  const co=R.filter(r=>r.c&&r.c.kind==='company').slice(0,nC),ma=R.filter(r=>!(r.c&&r.c.kind==='company')).slice(0,nM);
-  const tags=[];ma.forEach(r=>{const t=(r.c&&r.c.tag)||r.g.sector||'기타';let o=tags.find(q=>q.t===t);if(!o)tags.push(o={t,L:[]});o.L.push(r)});
-  const meta=r=>`<div class="usmeta"><span class="sm mut">${esc(r.x.source)} · ${kHM(r.x.published)}${r.g.count>1?` · 기사 ${r.g.count}건`:''}</span>${en(r.x,r.g)}</div>`;
-  const row=r=>`<li><p class="usln">${txt(r.x)}</p>${meta(r)}</li>`;
-  const macro=ma.length?`<div class="usb"><h3 class="ush">국제 뉴스</h3>${tags.map(o=>`<div class="usq"><span class="uchip">${esc(o.t)}</span><ul class="usl2">${o.L.map(row).join('')}</ul></div>`).join('')}</div>`:'';
-  const comp=co.length?`<div class="usb"><h3 class="ush">개별 기업</h3><ul class="usl2 usco">${co.map(r=>`<li><div class="usch">${r.c.tk?`<span class="ustk">$${esc(r.c.tk)}</span>`:''}${r.c.co?`<b>${esc(r.c.co)}</b>`:''}${r.c.tag?`<span class="uchip">${esc(r.c.tag)}</span>`:''}</div><p class="usln">${txt(r.x)}</p>${meta(r)}</li>`).join('')}</ul></div>`:'';
-  return`${seg}<div class="usl usgrid" data-uslive>${macro||comp?macro+comp:'<p class="sm mut">이 시간대에 들어온 기사가 없습니다.</p>'}</div>`}
+  // 분류: 종목(기업 기사) · 시장(지수·금리·지표·정책) · 섹터(그 밖의 업종). 중요순은 관련 기사 수·언론사 수·핵심 키워드로 매깁니다.
+  const MK=/^(시장 전체|금리·연준|경제지표|정책)$/,coOf=h=>USCO.find(([re])=>re.test(h)),cat=r=>r.c&&r.c.kind==='company'||!r.c&&coOf(r.x.headline||'')?'stock':MK.test(r.g.sector||'시장 전체')?'market':'sector';
+  const imp=r=>{const h=r.x.headline||'';let v=Math.min(r.g.count||1,6)*2+new Set(r.g.items.map(y=>y.source)).size;USW.forEach(([re,w])=>{if(re.test(h))v+=w});if(USBAIT.test(h))v-=6;return v};
+  R.forEach(r=>{r.k=cat(r);r.v=imp(r);r.t=Date.parse(r.x.published)||0});
+  const secs=[];R.filter(r=>r.k!=='market').forEach(r=>{const n=r.g.sector;if(!n||MK.test(n))return;let o=secs.find(q=>q.n===n);if(!o)secs.push(o={n,c:0});o.c++});secs.sort((a,b)=>b.c-a.c);
+  const f=USF,fit=r=>f==='all'||f===r.k||f==='sec:'+r.g.sector,L=R.filter(fit).sort(USO==='new'?(a,b)=>b.t-a.t:(a,b)=>b.v-a.v||b.t-a.t).slice(0,isPC?14:8);
+  const cnt2=k=>R.filter(r=>r.k===k).length,chip=(v,n,c)=>`<button type="button" data-usf="${esc(v)}" aria-pressed="${f===v}">${esc(n)}${c!=null?` <span class="num">${c}</span>`:''}</button>`;
+  const bar=`<div class="usfbar"><div class="usfc">${chip('all','전체')}${chip('market','시장',cnt2('market'))}${chip('stock','종목',cnt2('stock'))}${chip('sector','섹터',cnt2('sector'))}${secs.slice(0,6).map(o=>chip('sec:'+o.n,o.n,o.c)).join('')}</div><div class="usfo" role="group" aria-label="정렬">${[['imp','중요순'],['new','최신순']].map(([v,n])=>`<button type="button" data-uso="${v}" aria-pressed="${USO===v}">${n}</button>`).join('')}</div></div>`;
+  const now=Date.now(),coTag=r=>{if(r.c&&r.c.kind==='company')return[r.c.co||r.c.tag||'기업',r.c.tk];const m=coOf(r.x.headline||'');return m?[m[1],m[2]]:['기업','']},ko=r=>r.c&&r.c.line?em(r.c):r.x.headlineKo?esc(r.x.headlineKo):'';
+  const row=r=>{const k=ko(r),hot=now-r.t<30*60000&&r.v>=8,ct=r.k==='stock'?coTag(r):null,tg=ct?`<span class="usct"><b>${esc(ct[0])}</b>${ct[1]?` ${esc(ct[1])}`:''}</span>`:`<span class="usct">${esc(r.k==='market'?'시장':r.g.sector||'섹터')}</span>`;
+    return`<li><span class="ustm num${hot?' up':''}">${kHM(r.x.published)}</span><div><p class="usttl">${hot?'<span class="ushot">속보</span>':''}<a href="${lk(r.x)}" ${A}${k?'':' lang="en"'}>${k||esc(r.x.headline)}</a>${k?'':` ${tagS(r.x.status)}`}</p>${k?`<p class="usen" lang="en">${esc(r.x.headline)}</p>`:''}<p class="usft">${tg}<span class="mut">${esc(r.x.source)}${r.g.count>1?` · 관련 ${r.g.count-1}건`:''}</span></p></div></li>`};
+  return`${seg}${bar}<div class="usl" data-uslive>${L.length?`<ul class="uslist">${L.map(row).join('')}</ul>`:'<p class="sm mut">이 조건에 맞는 기사가 없습니다.</p>'}</div>`}
 function usLiveSub(){const d=USL;if(!d)return'외신 원문 제목을 한국어로 옮겼습니다';const ck=d.checkedAt?Date.parse(d.checkedAt):NaN,kh=(new Date().getUTCHours()+9)%24,late=!Number.isFinite(ck)||Date.now()-ck>(kh>=20||kh<6?20:40)*60000;
   return`최근 24시간 · 마지막 확인 ${Number.isFinite(ck)?kHM(d.checkedAt):'기록 없음'}${late?' · <span class="dn">갱신 지연</span>':''}${d.pending?` · 번역 대기 ${d.pending}건`:''} · 제목을 누르면 원문으로 이동합니다`}
 /* ---------- v94: 미국 뉴스는 외신 원문 (Google News · Yahoo Finance RSS) ---------- */
