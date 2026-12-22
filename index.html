@@ -3327,8 +3327,8 @@ const PCPLAN={
  live:{3:[['sum','note','ldr','ev','news'],['idx','srs','theme'],['flow','prog']],2:[['sum','note','ldr','ev','news'],['idx','srs','flow','prog','theme']]},
  after:{3:[['sum','note','flowk','ev'],['brief','nh','ldr'],['theme']],2:[['sum','note','flowk','theme'],['brief','nh','ldr','ev']]},
  uspre:{3:[['sum','figs','tonight'],['news'],['uspre','ussec','usmov','ev']],2:[['sum','figs','tonight','uspre','ussec'],['news','usmov','ev']]},
- uslive:{3:[['sum','usidx','ev','usglob'],['uspre','ussec','usma'],['usmov','news']],2:[['sum','usidx','ev','uspre','ussec','usma','usglob'],['usmov','news']]},
- pre:{3:[['sum','usidx','usglob','mov'],['ussec','news'],['usma','usmov','ev']],2:[['sum','usidx','usglob','ussec','mov'],['news','usma','usmov','ev']]},
+ uslive:{3:[['sum','usidx','mov','ev'],['ussec','usma','usglob'],['usmov','news']],2:[['sum','usidx','mov','ev'],['ussec','usma','usglob','usmov','news']]},
+ pre:{3:[['sum','usidx','mov','ev'],['ussec','usma','usglob'],['usmov','news']],2:[['sum','usidx','mov','ev'],['ussec','usma','usglob','usmov','news']]},
  kpre:{3:[['sum','usov'],['mnews'],['top10','ev']],2:[['sum','usov','top10'],['mnews','ev']]}};
 const PCKEY=[[/^지수 등락/,'idx'],[/^수급과 지수 흐름/,'flow'],[/^비차익 프로그램/,'prog'],[/^주도주 ·/,'ldr'],[/특징 테마|강세 테마/,'theme'],[/^아침 핵심 뉴스/,'mnews'],[/뉴스|이슈/,'news'],[/^간밤 미장/,'usov'],[/^시장 마감 브리핑/,'brief'],[/^주도 섹터 및 주도주/,'ldr'],[/상한가 종목/,'nh'],[/^핵심 지표/,'figs'],[/^오늘 밤 일정/,'tonight'],[/^(지수 마감|시장 등락)/,'usidx'],[/^S&P 500 섹터/,'ussec'],[/^프리장 거래대금/,'uspre'],[/^아시아/,'usglob'],[/20일선/,'usma'],[/시가총액/,'usmov'],[/^특징주/,'mov']];
 function pcRestore(){const P=$('#modePanel'),hd=$('.tdhd'),nt=$('#tdNote');if(hd.parentElement!==P.parentElement){P.parentElement.insertBefore(hd,P);P.parentElement.insertBefore(nt,P)}P.classList.remove('pcg','c2','c3');hd.classList.remove('nosub','nochip')}
@@ -3397,6 +3397,7 @@ function modePanel(){
      +usNewsSect('미국 주요 뉴스',6,{liveUs:true})}
   else{t=`미장 장중: 나스닥 ${pct(chg(q))}, S&P 500 ${pct(chg(sp))}`;
     h=sect('시장 등락',`${usState()[0]} · 전일 대비`,isPC?usIdxPC():usIdx())
+     +(!MOV.length?'':sect('특징주','빅테크 ±3%, 시총 100억 달러 이상 ±5%',`<div class="movers num">${MOV.map(x=>{const a=A.find(y=>y.id===x.tk),c=a?chg(a):x.ch;return`<div><span class="sm mut">${esc(x.ss)} · ${esc(x.tk)}</span><h3>${esc(x.n)}</h3><b class="big num ${c>=0?'up':'dn'}">${pct(c,1)}</b><p class="sm mut" style="margin:2px 0 0">${esc(x.why)}</p></div>`}).join('')}</div>`))
      +(USSEC.length?usSecSect('S&P 500 섹터 등락',()=>sect('S&P 500 섹터 등락','',secB())):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
      +(LXQ?usMaHTML()+usMoversHTML():'')
      +usNewsSect('미국 실시간 주요 뉴스',isPC?6:5,{liveUs:true})}
