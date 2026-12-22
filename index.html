@@ -107,7 +107,7 @@ form.j .w{grid-column:1/-1}
 .jrname{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:14px}.jrname b{font-size:18px}.jrname small{font-weight:400;color:var(--mut);font-size:13px}
 .jrohlc{display:block;margin:10px 0 4px;min-height:19px;font-size:12px;color:var(--mut)}
 #jcBox{width:100%;height:405px;position:relative;touch-action:pan-y}
-.jrledger{border-top:1px solid var(--line);padding-top:12px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.jrledger .b{color:#0a8a5f}.jrledger .s{color:#e0193a}.jrledger span{color:var(--mut)}
+.jrledger{border-top:1px solid var(--line);padding-top:12px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.jrledger .b{color:#0a8a5f}.jrledger details{width:100%}.jrledger summary{cursor:pointer;font-weight:600}.jled2{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:8px}.jled2 h4{margin:0 0 4px;font-size:13px}.jled2 ul{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}.jled2 li{padding:2px 0;font-size:12.5px}@media (max-width:650px){.jled2{grid-template-columns:1fr}}.jrledger .s{color:#e0193a}.jrledger span{color:var(--mut)}
 #jcOv{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}#jcOv .jcbg{position:absolute;top:0;bottom:26px;background:light-dark(rgba(120,130,125,.10),rgba(200,210,205,.07))}#jcOv .jcvl{position:absolute;top:0;bottom:26px;border-left:1px dashed var(--mut);opacity:.7}#jcOv .jcgl{position:absolute;top:4px;font-size:11px;color:var(--mut);white-space:nowrap;background:var(--bg);padding:0 3px;border-radius:3px}
 #jChart.big{position:fixed;inset:0;z-index:100;overflow:auto;border-radius:0}#jChart.big #jcBox{height:max(350px,calc(100dvh - 260px))}
 .jtr{display:grid;grid-template-columns:.9fr 1.8fr 1fr 1.1fr;align-items:center;gap:4px;width:100%;padding:12px 4px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:13px;min-height:0}.jtr .r{text-align:right}.jth{margin-top:10px}
@@ -1172,7 +1172,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
     </div>
     <div class="jrp" id="jReplay">
       <article id="jChart">
-        <div class="jrhd"><h3>체결 차트 복기</h3><span class="sm mut" id="jcSrc"></span><div class="jrctl"><span id="jcModes" class="jrctl" role="group" aria-label="보기 범위"><button type="button" data-mode="both">전일+당일</button><button type="button" data-mode="day">당일</button><button type="button" data-mode="focus">체결 구간</button></span><button type="button" id="jcQty" aria-pressed="true">수량</button><button type="button" id="jcBig">⛶ 확대</button></div></div>
+        <div class="jrhd"><h3>체결 차트 복기</h3><span class="sm mut" id="jcSrc"></span><div class="jrctl"><span id="jcModes" class="jrctl" role="group" aria-label="보기 범위"><button type="button" data-mode="both">전일+당일</button><button type="button" data-mode="day">당일</button><button type="button" data-mode="focus">체결 구간</button></span><button type="button" id="jcPx" aria-pressed="false">단가</button><button type="button" id="jcQty" aria-pressed="false">수량</button><button type="button" id="jcBig">⛶ 확대</button></div></div>
         <div class="jrtool"><div class="tabs" id="jcTf" role="group" aria-label="차트 주기"></div><div id="jcDay" role="group" aria-label="분봉 날짜"></div></div>
         <div class="jrname" id="jcName"></div>
         <small class="jrohlc num" id="jcOhlc"></small>
@@ -1190,7 +1190,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
       <article><h3>시간대별 수익</h3><p class="sm mut" style="margin:4px 0 0">최초 진입 시각(KST) 기준 · 종료 매매 전체 손익 · 행을 눌러 거래 보기</p><div class="jbars" id="jHours"></div></article>
       <article><h3>주도 섹터별 성과</h3><p class="sm mut" id="jSecRule" style="margin:4px 0 0"></p><div class="jbars" id="jSecs"></div></article>
     </div>
-    <div class="nmbox" id="nmBox">
+    <div class="nmbox" id="nmBox" hidden>
       <div class="nmhd"><h3>나무증권 체결 불러오기</h3><span class="sm mut" id="nmSt"></span></div>
       <div class="nmrow"><label>시작일<input type="date" id="nmFrom"></label><label>종료일<input type="date" id="nmTo"></label><button class="pri" type="button" id="nmGo">체결내역 불러오기</button></div>
       <p class="sm mut" id="nmNote" style="margin:8px 0 0">매도 체결을 같은 종목의 앞선 매수 체결과 먼저 산 순서(선입선출)로 짝지어 거래 내역에 넣습니다. 수수료·세금은 빼지 않은 금액입니다. 매매 근거와 메모는 직접 적으면 다시 불러와도 그대로 남습니다.</p>
@@ -1927,7 +1927,7 @@ function nmAutoRender(){const el=$('#nmAutoTx');if(!el)return;$('#nmAutoSt').hid
   el.innerHTML=[`자동 업데이트(08~20시 30분마다) · 화면 <b>${at?esc(nmHM(at)):'아직 없음'}</b>${at?` · 오늘 주문 ${tn}건(체결 ${tc}회)`:''}`,
     fs?`서버 저장 <b>${esc(fs.date===today?nmHM(fs.at):fs.date.slice(5)+' '+nmHM(fs.at))}</b>${fs.date===today?` · 주문 ${fs.count}건`:''}`:(nmSrv?'서버 저장 아직 없음':''),
     no&&no.lastNoticeAt?`실시간 체결통보 마지막 수신 ${esc(nmHM(no.lastNoticeAt))}`:'',no&&no.lastError?`<span class="bad">체결통보 오류: ${esc(String(no.lastError).slice(0,60))}</span>`:'',
-    nmAutoErr?`<span class="bad">${esc(nmAutoErr)}</span>`:''].filter(Boolean).join(' · ')+(()=>{const g=nmSrv&&nmSrv.fillsDiag;if(!g||g.date!==today)return'';const by={};(g.pages||[]).forEach(p=>{const k={'00':'전체','01':'거래소','02':'코스닥'}[p.mkt]||'?';by[k]=(by[k]||0)+p.rows});const dr=Object.entries(g.dropped||{}).map(([k,v])=>`${k} ${v}`).join(', ');return`<br><small>진단 ${esc(nmHM(g.at))}: 나무 응답 ${Object.entries(by).map(([k,v])=>`${k} ${v}행`).join(' · ')} · ${(g.pages||[]).length}쪽 · 합친 주문 ${g.orders??'–'}건${dr?` · 뺀 행 ${esc(dr)}`:''}${g.notices!=null?` · 체결통보 ${g.notices}건(보충 ${g.supplemented||0}건)`:''}${(g.pages||[]).some(p=>p.msg)?` · 메시지: ${esc([...new Set(g.pages.map(p=>p.msg).filter(Boolean))].join(' / ').slice(0,80))}`:''}</small>`})()+(tn?`<br>오늘 종목별: ${Object.entries(per).map(([n,x])=>`${esc(n)} 주문 ${x.o}건·체결 ${x.c}회(${x.b?`매수 ${x.b.toLocaleString('ko-KR')}주`:''}${x.b&&x.s?' ':''}${x.s?`매도 ${x.s.toLocaleString('ko-KR')}주`:''})`).join(' · ')}`:'')}
+    nmAutoErr?`<span class="bad">${esc(nmAutoErr)}</span>`:'',nmBackMsg?esc(nmBackMsg):''].filter(Boolean).join(' · ')+(()=>{const g=nmSrv&&nmSrv.fillsDiag;if(!g||g.date!==today)return'';const by={};(g.pages||[]).forEach(p=>{const k={'00':'전체','01':'거래소','02':'코스닥'}[p.mkt]||'?';by[k]=(by[k]||0)+p.rows});const dr=Object.entries(g.dropped||{}).map(([k,v])=>`${k} ${v}`).join(', ');return`<br><small>진단 ${esc(nmHM(g.at))}: 나무 응답 ${Object.entries(by).map(([k,v])=>`${k} ${v}행`).join(' · ')} · ${(g.pages||[]).length}쪽 · 합친 주문 ${g.orders??'–'}건${dr?` · 뺀 행 ${esc(dr)}`:''}${g.notices!=null?` · 체결통보 ${g.notices}건(보충 ${g.supplemented||0}건)`:''}${(g.pages||[]).some(p=>p.msg)?` · 메시지: ${esc([...new Set(g.pages.map(p=>p.msg).filter(Boolean))].join(' / ').slice(0,80))}`:''}</small>`})()+(tn?`<br>오늘 종목별: ${Object.entries(per).map(([n,x])=>`${esc(n)} 주문 ${x.o}건·체결 ${x.c}회(${x.b?`매수 ${x.b.toLocaleString('ko-KR')}주`:''}${x.b&&x.s?' ':''}${x.s?`매도 ${x.s.toLocaleString('ko-KR')}주`:''})`).join(' · ')}`:'')}
 $('#nmNow').addEventListener('click',()=>{nmAutoAt=0;nmAuto(true,true)});
 async function nmAuto(force,now){if(!LIVE_HOST||nmBusy||!pnKey()||route!=='journal'||document.hidden)return;
   const ks=Object.keys(NMF).sort(),last=store.get('pulse.namuh.sync','')||ks.at(-1);if(!now&&!last&&!store.get('pulse.namuh.at',0))return;/* 처음 한 번은 직접 기간을 골라 불러옵니다 */
@@ -1936,7 +1936,20 @@ async function nmAuto(force,now){if(!LIVE_HOST||nmBusy||!pnKey()||route!=='journ
   nmBusy=true;$('#nmNow').disabled=true;$('#nmAutoTx').textContent='체결 받는 중…';
   try{const r=await nmReq(`/api/namuh/fills?from=${from}&to=${today}`);nmAutoErr='';for(let d=from;d<=today;d=nmAdd(d,1))delete NMF[d];r.fills.forEach(f=>{(NMF[f.date]??=[]).push(f)});store.set('pulse.namuh.fills',NMF);
     const m=nmMerge();store.set('pulse.namuh.at',Date.now());store.set('pulse.namuh.sync',today);nmMsg=`자동 업데이트: ${from} ~ ${today} 체결 ${r.fills.length}건${m.add?`, 새 거래 ${m.add}건`:''}.`;if(m.add)toast(`새 거래 ${m.add}건을 불러왔습니다`)}
-  catch(e){if(e.code==='NAMUH_RATE_LIMITED'&&!nmRetry){nmRetry=setTimeout(()=>{nmRetry=0;nmAutoAt=0;nmAuto(true,true)},20000);nmMsg='나무 호출 한도에 걸려 20초 뒤 한 번 더 받습니다. 이미 받은 체결은 그대로 둡니다.'}else nmMsg='자동 업데이트 실패: '+nmErr(e)+' · 이미 받은 체결은 그대로 둡니다.';nmAutoErr=nmMsg}nmBusy=false;$('#nmNow').disabled=false;journal();nmReq('/api/namuh/status').then(v=>{nmSrv=v;nmAutoRender()}).catch(()=>{})}
+  catch(e){if(e.code==='NAMUH_RATE_LIMITED'&&!nmRetry){nmRetry=setTimeout(()=>{nmRetry=0;nmAutoAt=0;nmAuto(true,true)},20000);nmMsg='나무 호출 한도에 걸려 20초 뒤 한 번 더 받습니다. 이미 받은 체결은 그대로 둡니다.'}else nmMsg='자동 업데이트 실패: '+nmErr(e)+' · 이미 받은 체결은 그대로 둡니다.';nmAutoErr=nmMsg}nmBusy=false;$('#nmNow').disabled=false;journal();if(!nmAutoErr)nmBack();nmReq('/api/namuh/status').then(v=>{nmSrv=v;nmAutoRender()}).catch(()=>{})}
+/* 짝 없는 매도가 있으면 그보다 앞선 체결을 31일씩(한 번에 최대 2구간, 최대 1년 전까지) 자동으로 더 받습니다. 불러오기 상자를 없앤 대신입니다. */
+let nmBackBusy=false;
+async function nmBack(){if(nmBackBusy||!LIVE_HOST||!pnKey())return;const today=nmDay(new Date()),floor=nmAdd(today,-364);
+  nmBackBusy=true;try{for(let k=0;k<2;k++){const{orphan}=nmTrades(nmFills());if(!orphan.length)break;
+    const first=Object.keys(NMF).sort()[0]||today;if(first<=floor)break;
+    const to=nmAdd(first,-1),from=nmAdd(to,-30)<floor?floor:nmAdd(to,-30);if(from>to)break;
+    nmBackMsg=`짝 없는 매도 ${orphan.length}건 · 이전 체결(${from.slice(5)}~${to.slice(5)}) 받는 중…`;nmAutoRender();
+    const r=await nmReq(`/api/namuh/fills?from=${from}&to=${to}`);for(let d=from;d<=to;d=nmAdd(d,1))delete NMF[d];r.fills.forEach(f=>{(NMF[f.date]??=[]).push(f)});
+    if(!r.fills.length)for(let d=from;d<=to;d=nmAdd(d,1))if(!NMF[d])NMF[d]=[];/* 빈 날도 받은 것으로 남겨 다시 묻지 않음 */
+    store.set('pulse.namuh.fills',NMF);nmMerge()}}
+  catch(e){nmBackMsg='이전 체결 받기 실패: '+nmErr(e)}finally{nmBackBusy=false}
+  const{orphan}=nmTrades(nmFills());nmBackMsg=orphan.length?`짝 없는 매도 ${orphan.length}건(그 매수가 ${Object.keys(NMF).sort()[0]||''} 이전이거나 받은 기간 밖)`:nmBackMsg.startsWith('이전 체결 받기 실패')?nmBackMsg:'';journal()}
+let nmBackMsg='';
 setInterval(()=>nmAuto(),60000);document.addEventListener('visibilitychange',()=>nmAuto());
 
 /* 차트: 일봉·주봉은 매수·매도 날짜에 삼각형, 분봉은 그날의 매수·매도 평균가를 점선으로 표시합니다. */
@@ -1962,7 +1975,7 @@ function jDayRows(){const A=jMonthA||jAnalyze(),g=new Map();
     const ev=sells.map(t=>A.byNk[t.nk]).filter(Boolean);r.pnl=ev.length?ev.reduce((a,e)=>a+e.pnl,0):null;
     r.cost=sells.reduce((a,t)=>a+(t.src?t.src.reduce((s,x)=>s+x.qty*x.price,0):t.in*t.qty),0);
     const bq=r.own.filter(f=>f.side==='buy'),sq=r.own.filter(f=>f.side==='sell'),sum=(L,k)=>L.reduce((a,f)=>a+f[k],0);
-    r.bq=sum(bq,'qty');r.sq=sum(sq,'qty');r.qty=r.sq;r.nb=bq.reduce((a,f)=>a+(f.count||1),0);r.ns=sq.reduce((a,f)=>a+(f.count||1),0);
+    r.bq=sum(bq,'qty');r.sq=sum(sq,'qty');r.orphan=Math.max(0,r.sq-sells.reduce((a,t)=>a+t.qty,0));r.qty=r.sq;r.nb=bq.reduce((a,f)=>a+(f.count||1),0);r.ns=sq.reduce((a,f)=>a+(f.count||1),0);
     const allB=r.fl.filter(f=>f.side==='buy'),bQ=allB.reduce((a,f)=>a+(f.use||f.qty),0);r.in=bQ?allB.reduce((a,f)=>a+(f.use||f.qty)*f.price,0)/bQ:0;r.out=r.sq?sum(sq,'amount')/r.sq||sq.reduce((a,f)=>a+f.qty*f.price,0)/r.sq:0;
     r.t0=r.own.flatMap(f=>f.times||[]).map(x=>x.t).sort()[0]||''}
   return JDR=[...g.values()].sort((a,b)=>b.date.localeCompare(a.date)||(b.t0||'').localeCompare(a.t0||''))}
@@ -1981,7 +1994,7 @@ function jcList(){JDR=null;const all=jcTrades();$('#jReplay').hidden=!all.length
   $('#jtCount').innerHTML=`${esc(jF?jF.l:`${+JM.slice(5)}월 전체`)} · ${T.length}종목${days.size===1&&T.some(t=>t.pnl!=null)?` · <span class="${jCol(dp)}">${esc(jWon(dp))}</span>`:''}`;
   const top=$('#jtList').scrollTop;
   $('#jtList').innerHTML=T.length?T.map(t=>{const v=t.pnl;
-    return`<button type="button" class="jtr${t.id==jcSel?' on':''}" data-jt="${esc(t.id)}"><span>${esc(t.date.slice(5).replace('-','/'))}</span><b>${esc(t.sym)}</b><span class="mut">${t.nb?`<i class="jb">▲${t.nb}</i>`:''}${t.ns?`<i class="js">▼${t.ns}</i>`:''}</span><b class="r ${v==null?'mut':jCol(v)}">${v==null?'보유':esc(jWon(v).replace('원',''))}</b></button>`}).join(''):`<p class="sm mut" style="padding:12px 4px">이 범위에는 나무 체결이 없습니다.</p>`;
+    return`<button type="button" class="jtr${t.id==jcSel?' on':''}" data-jt="${esc(t.id)}"><span>${esc(t.date.slice(5).replace('-','/'))}</span><b>${esc(t.sym)}</b><span class="mut">${t.nb?`<i class="jb">▲${t.nb}</i>`:''}${t.ns?`<i class="js">▼${t.ns}</i>`:''}</span><b class="r ${v==null?'mut':jCol(v)}"${t.orphan?` title="짝이 되는 매수를 찾지 못한 매도 ${t.orphan}주는 손익에서 빠졌습니다"`:''}>${v==null?(t.orphan?'짝 없음':'보유'):esc(jWon(v).replace('원',''))}${t.orphan?'*':''}</b></button>`}).join(''):`<p class="sm mut" style="padding:12px 4px">이 범위에는 나무 체결이 없습니다.</p>`;
   $('#jtList').scrollTop=top;
   const cur=T.find(x=>x.id==jcSel)||null;if(jcSel!=prev||!jcT||!cur||jcT.id!==cur.id||jcT.fl.length!==cur.fl.length){jcT=cur;if(jcT){if(jcSel!=prev)jcDayV=jcT.date;jcDraw()}}else jcT=cur}
 $('#jtList').addEventListener('click',e=>{const b=e.target.closest('[data-jt]');if(!b)return;jcPick(b.dataset.jt,innerWidth<1000)});
@@ -1999,18 +2012,20 @@ const jcD=d=>d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);
 const jcFetchC=(key,path)=>JCC[key]||(JCC[key]=nmReq(path).catch(e=>{delete JCC[key];throw e}));
 const jcDaily=(code,end)=>jcFetchC(`${code}|D|${end||''}`,`/api/namuh/chart?code=${encodeURIComponent(code)}&tf=D${end?'&end='+end:''}`);
 const jcDayBars=(code,tf,day,mkt)=>jcFetchC(`${code}|${tf}|${day}|${mkt}`,`/api/namuh/chart?code=${encodeURIComponent(code)}&tf=${tf}&end=${day}&mkt=${mkt}`);
-let jcS=null,jcQty=store.get('pulse.jc.qty',true);/* 지금 그린 차트의 상태 · 화살표 라벨에 수량 표시 여부 */
-$('#jcQty').setAttribute('aria-pressed',jcQty);$('#jcQty').addEventListener('click',()=>{jcQty=!jcQty;store.set('pulse.jc.qty',jcQty);$('#jcQty').setAttribute('aria-pressed',jcQty);if(jcS&&jcChart){const r=jcChart.timeScale().getVisibleLogicalRange();jcRender(r)}});
+let jcS=null,jcQty=store.get('pulse.jc.qty2',false),jcPx=store.get('pulse.jc.px',false);/* 화살표 라벨: 기본은 '매수'·'매도'만, 단가·수량은 버튼으로 켬 */
+[['#jcQty','jcQty','pulse.jc.qty2'],['#jcPx','jcPx','pulse.jc.px']].forEach(([id,v,k])=>{const on=()=>v==='jcQty'?jcQty:jcPx;$(id).setAttribute('aria-pressed',on());$(id).addEventListener('click',()=>{if(v==='jcQty')jcQty=!jcQty;else jcPx=!jcPx;store.set(k,on());$(id).setAttribute('aria-pressed',on());if(jcS&&jcChart){const r=jcChart.timeScale().getVisibleLogicalRange();jcRender(r)}})});
 /* 나무 API는 초당 호출 수가 정해져 있어, 날짜별 분봉은 한 번에 하나씩 받고 한도에 걸리면 잠시 쉬었다 다시 받습니다. */
 async function jcSeq(days,f){const out=[];for(const d of days){let r=null;for(let k=0;k<3;k++){try{r=await f(d);break}catch(e){if(e.code!=='NAMUH_RATE_LIMITED'&&e.code!=='NAMUH_TIMEOUT'&&e.status!==503)break;await new Promise(z=>setTimeout(z,1200*(k+1)))}}out.push(r)}return out}
 async function jcDraw(){const t=jcT=jcT||jcTrades().find(x=>x.id==jcSel);if(!t)return;
   const F=jcFills(t),fd=[...new Set([...(t.buys||[]),...F.map(f=>f.date),t.date])].sort(),minute=jcTf!=='D';if(!fd.includes(jcDayV))jcDayV=t.date;
   $('#jcTf').innerHTML=[['1m','1분봉'],['5m','5분봉'],['D','일봉']].map(([v,l])=>`<button type="button" data-tf="${v}" aria-pressed="${v===jcTf}">${l}</button>`).join('');
   const v=t.pnl,r=v!=null&&t.cost?v/t.cost*100:null,q=x=>(+x).toLocaleString('ko-KR');
-  $('#jcName').innerHTML=`<b>${esc(t.sym)} <small>${esc(t.date.slice(5).replace('-','/'))}${t.bq?` · 매수 ${q(t.bq)}주`:''}${t.sq?` · 매도 ${q(t.sq)}주`:''}</small></b>${v!=null?`<b class="${v>=0?'up':'dn'}">${esc((v>=0?'+':'-')+jcN(Math.abs(v)))}원 <small class="${v>=0?'up':'dn'}">${r!=null?`${r>=0?'+':''}${r.toFixed(2)}%`:''}</small><small> · 그날 실현</small></b>`:'<b class="mut" style="font-size:14px">그날 매도 없음 · 보유</b>'}`;
-  $('#jcLedger').innerHTML=F.length?F.flatMap(f=>{const b=f.side==='buy',c=b?'b':'s',w=b?'▲ 매수':'▼ 매도';
-    return f.times&&f.times.length?f.times.map(x=>`<b class="${c}">${w} ${esc(f.date.slice(5).replace('-','/'))} ${esc(x.t.slice(0,5))} · ${jcN(x.p)}원</b><span>${x.q.toLocaleString('ko-KR')}주</span>`)
-      :[`<b class="${c}">${w} ${esc(f.date.slice(5).replace('-','/'))} · 평균 ${jcN(f.price)}원</b><span>${(f.use||f.qty).toLocaleString('ko-KR')}주 · 시각 기록 없음</span>`]}).join(''):'<span>이 거래의 체결 원본이 이 브라우저에 없습니다. 위에서 해당 기간을 다시 불러오세요.</span>';
+  $('#jcName').innerHTML=`<b>${esc(t.sym)} <small>${esc(t.date.slice(5).replace('-','/'))}${t.bq?` · 매수 ${q(t.bq)}주`:''}${t.sq?` · 매도 ${q(t.sq)}주`:''}</small></b>${v!=null?`<b class="${v>=0?'up':'dn'}">${esc((v>=0?'+':'-')+jcN(Math.abs(v)))}원 <small class="${v>=0?'up':'dn'}">${r!=null?`${r>=0?'+':''}${r.toFixed(2)}%`:''}</small><small> · 그날 실현${t.orphan?` (짝 없는 매도 ${t.orphan.toLocaleString('ko-KR')}주 제외)`:''}</small></b>`:`<b class="mut" style="font-size:14px">${t.orphan?`짝 없는 매도 ${t.orphan.toLocaleString('ko-KR')}주 · 손익 계산 전`:'그날 매도 없음 · 보유'}</b>`}`;
+  {const q=x=>(+x).toLocaleString('ko-KR'),line=(f,c)=>{const d=esc(f.date.slice(5).replace('-','/')),tq=(f.times||[]).reduce((a,x)=>a+x.q,0),use=f.use||f.qty,out=(f.times||[]).map(x=>`<li><b class="${c}">${d} ${esc(x.t.slice(0,5))}</b> ${jcN(x.p)}원 <span>${q(x.q)}주</span></li>`);
+      if(use-tq>0)out.push(`<li><b class="${c}">${d} 시각 없음</b> 평균 ${jcN(f.price)}원 <span>${q(use-tq)}주</span></li>`);return out};
+    const B=F.filter(f=>f.side==='buy'),S=F.filter(f=>f.side==='sell'),sq=L=>L.reduce((a,f)=>a+(f.use||f.qty),0),open=store.get('pulse.jc.led',false);
+    $('#jcLedger').innerHTML=F.length?`<details id="jcLed"${open?' open':''}><summary>체결 내역 · 매수 ${q(sq(B))}주 · 매도 ${q(sq(S))}주</summary><div class="jled2"><div><h4 class="b">▲ 매수</h4><ul>${B.flatMap(f=>line(f,'b')).join('')||'<li class="mut">없음</li>'}</ul></div><div><h4 class="s">▼ 매도</h4><ul>${S.flatMap(f=>line(f,'s')).join('')||'<li class="mut">없음</li>'}</ul></div></div></details>`:'<span>이 종목의 체결 원본이 이 브라우저에 없습니다.</span>';
+    const d=$('#jcLed');if(d)d.addEventListener('toggle',()=>store.set('pulse.jc.led',d.open))}
   const box=$('#jcBox');if(!LIVE_HOST){box.textContent='';$('#jcNote').textContent='차트는 codingzoaa.github.io/pulse 에서만 불러옵니다.';return}
   const want=t.id+'|'+jcTf;$('#jcNote').textContent='차트 불러오는 중…';
   try{const [L,dd]=await Promise.all([lwc(),jcDaily(t.code)]);if(jcT!==t||t.id+'|'+jcTf!==want)return;
@@ -2092,7 +2107,7 @@ function jcRender(keep){const S=jcS,L=S.L,box=$('#jcBox'),bars=S.bars,minute=S.m
   S.pts=pts;
   const g=new Map();pts.forEach(x=>{const k=x.k+'|'+x.buy;const a=g.get(k)||{...x,n:0,qs:0,ps:0};a.n++;a.qs+=x.q;a.ps+=x.p*x.q;g.set(k,a)});
   const mk=[...g.values()].map(a=>{const p=Math.round(a.ps/a.qs);return{time:a.k,position:a.buy?'belowBar':'aboveBar',color:a.buy?JB:JS,shape:a.buy?'arrowUp':'arrowDown',size:1.7,
-    text:`${a.buy?'매수':'매도'} ${jcN(p)}${jcQty?(a.n>1?` · ${a.n}건 ${a.qs.toLocaleString('ko-KR')}주`:` · ${a.qs.toLocaleString('ko-KR')}주`):''}`}}).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);
+    text:[a.buy?'매수':'매도',jcPx?jcN(p):'',jcQty?(a.n>1?`${a.n}건 ${a.qs.toLocaleString('ko-KR')}주`:`${a.qs.toLocaleString('ko-KR')}주`):''].filter(Boolean).join(' · ').replace(' · ',' ')}}).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);
   if(mk.length)L.createSeriesMarkers(cs,mk);
   const fb=pts.filter(x=>x.buy).sort((a,b)=>a.i-b.i)[0],ls=pts.filter(x=>!x.buy).sort((a,b)=>b.i-a.i)[0];
   if(fb&&ls&&ls.i>fb.i){const lk=ch.addSeries(L.LineSeries,{color:fade(ink,.7),lineWidth:1,lineStyle:L.LineStyle.Dashed,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});lk.setData([{time:fb.k,value:fb.p},{time:ls.k,value:ls.p}])}
