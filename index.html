@@ -67,6 +67,7 @@ section.view{display:none}section.view.on{display:block}
 .figs b{display:block;font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:clamp(20px,calc(2.2*var(--vw)),26px);line-height:1.1;white-space:nowrap}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .tabs button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.uspre{display:grid;gap:14px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .usss{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.usss button .sm{opacity:.75}
 .usfbar{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin:0 0 6px}.usfc{display:flex;gap:5px;flex-wrap:wrap}.usfc button,.usfo button{min-height:30px;font-size:13px;padding:0 11px;border-radius:999px}.usfc button .num{opacity:.7;font-size:12px}.usfc button[aria-pressed=true],.usfo button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.usfo{display:flex;gap:4px;flex:none}
 .uslist{list-style:none;margin:0;padding:0}.uslist li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}.uslist li:first-child{border-top:0}.ustm{font-size:13px;color:var(--mut);padding-top:2px}.ustm.up{color:var(--up);font-weight:700}
@@ -3081,6 +3082,12 @@ function usMoversHTML(){const M=LXQ&&LXQ.movers;if(!M||!M.gainers||rkUS())return
   return sect('시가총액 300억 달러 이상 TOP10',`${sub}<br><span class="lvb on">실데이터</span> Nasdaq 종목 스크리너 · 뉴욕 ${esc(M.date)} · 한국 시간 ${hm(at)} 수집 · 대상 ${M.count||'-'}종목${pv?' · 순위 변화는 전 거래일 대비':''}`,
    `<div class="tgs">${tgl('umv',usMv,[['value','거래대금 순'],['ch','상승률 순']])}</div><div class="scroll"><table class="num usmv" data-xp="1"><colgroup><col style="width:52px"><col><col style="width:84px"><col style="width:104px"></colgroup><thead><tr><th>순위</th><th>종목</th><th class="r">등락률</th><th class="r">거래대금</th></tr></thead><tbody>${L.map((x,i)=>{const p=pv?pv.indexOf(x.symbol)+1:0,d=p?p-(i+1):null;
      return`<tr data-yq="${esc(x.symbol)}"><td><b>${i+1}</b><br><span class="sm">${!pv?'<span class="mut">–</span>':!p?'<span class="up">NEW</span>':d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'<span class="mut">–</span>'}</span></td><td style="white-space:normal">${isPC&&USKO[x.symbol]?`<span class="mvn"><b>${esc(USKO[x.symbol])}</b> <span class="mve">${esc(x.name)}</span> <span class="sm mut">↗</span></span><br><span class="sm mut">${esc(x.symbol)}${x.ko?' · '+esc(x.ko):''}</span>`:`<b>${esc(USKO[x.symbol]||x.name)}</b> <span class="sm mut">↗</span><br><span class="sm mut">${USKO[x.symbol]?esc(x.name)+' · ':''}${esc(x.symbol)}${x.ko?' · '+esc(x.ko):''}</span>`}</td><td class="r ${x.changePct>=0?'up':'dn'}"><b>${pct(x.changePct)}</b></td><td class="r">${usd(x.value)}</td></tr>`}).join('')}</tbody></table></div>`)}
+/* 프리장 거래대금·거래량 상위 10: Nasdaq 시장 움직임(프리장 거래량 상위) 목록에서 $5 미만·워런트·레버리지 ETF를 빼고, 거래대금은 가격×거래량으로 계산 */
+function usPreHTML(){const P=LXQ&&LXQ.premarket;if(!P||!P.volume||!P.volume.length||Date.now()-Date.parse(P.asOf)>20*3600e3)return'';
+  const usd=v=>v>=1e8?(v/1e8).toFixed(v>=1e10?0:1)+'억 달러':Math.round(v/1e4).toLocaleString()+'만 달러',shr=v=>v>=1e6?(v/1e6).toFixed(1)+'백만 주':Math.round(v/1e4).toLocaleString()+'만 주',at=new Date(P.asOf);
+  const tb=(t,L,f)=>`<div><h3 class="sm" style="margin:0 0 4px">${t}</h3><table class="num usmv"><colgroup><col style="width:34px"><col><col style="width:76px"><col style="width:96px"></colgroup><tbody>${L.map((x,i)=>`<tr data-yq="${esc(x.symbol)}"><td><b>${i+1}</b></td><td style="white-space:normal"><b>${esc(USKO[x.symbol]||x.symbol)}</b><br><span class="sm mut">${esc(x.symbol)} · $${x.price.toFixed(2)}</span></td><td class="r ${x.changePct>=0?'up':'dn'}"><b>${pct(x.changePct)}</b></td><td class="r">${f(x)}</td></tr>`).join('')}</tbody></table></div>`;
+  return sect('프리장 거래대금 · 거래량 상위 10',`<span class="lvb on">실데이터</span> Nasdaq 프리장 거래량 상위 목록 · 뉴욕 ${esc(P.date)} · 한국 시간 ${hm(at)} 기준 · $5 미만·워런트·레버리지 ETF 제외 · 거래대금은 같은 목록에서 가격×거래량으로 계산`,
+   `<div class="uspre">${tb('거래대금 상위',P.value,x=>usd(x.value))}${tb('거래량 상위',P.volume,x=>shr(x.volume))}</div>`)}
 /* 시장 코멘트: 강한(약한) 이유, 섹터, 시간대별 돈과 섹터 흐름 */
 function secAt(){const P=LXP;if(P&&P.points&&P.points.length>1){const mn=t=>{const [h,m]=t.split(':').map(Number);return h*60+m-540};const pts=P.points.map(p=>({k:mn(p.t),v:p.v}));
     const names=P.sectors.map(x=>spName(x.name)),big=P.sectors.map((x,i)=>({i,cap:x.cap||0})).sort((a,b)=>b.cap-a.cap).slice(0,20).map(x=>x.i);
@@ -3358,11 +3365,12 @@ function modePanel(){
      +sect(LXD&&!STS?'상한가 종목':'신고가·상한가 종목',LXD&&!STS?'섹터별로 묶었습니다 · 신고가 판정 자료는 아직 수집하지 않습니다':'섹터별로 묶어 거래대금 합계 순으로 정렬했습니다'+(STS?` · 신고가는 ${esc(STS.date)} 종가 기준`:''),nhHTML())
      +(isPC?sect('오늘의 강세 테마와 강한 이유','테마별 상승률 높은 종목과 관련 종목 뉴스',(newsLoad(),themesHTML(1,1))):sect('오늘의 특징 테마 · 강세 이유','테마별 종목 등락과 관련 종목 뉴스',(newsLoad(),themesHTML(1)))+(newsSect('마감 뉴스',5)||''))}
   else if(m==='uspre'){const evs=E.filter(e=>e.c==='미국'&&e.at>Date.now()-3600e3&&e.at<Date.now()+20*3600e3).slice(0,5);t=`미장 개장 전: ${USX[0].n} ${pct(usCh(USX[0]))}, ${USX[1].n} ${pct(usCh(USX[1]))}`;
-    h=sect('핵심 지표','',`<div class="figs num f4">${USX.map(x=>idxFig(x.n,x.a?fmt(x.a):x.p.toLocaleString(),x.a||x.c,x.a&&x.a.url)).join('')}</div>`)
+    h=usPreHTML()+sect('핵심 지표','',`<div class="figs num f4">${USX.map(x=>idxFig(x.n,x.a?fmt(x.a):x.p.toLocaleString(),x.a||x.c,x.a&&x.a.url)).join('')}</div>`)
      +sect('오늘 밤 일정',`정규장 ${ot} 개장 (한국 시간)`,evs.length?dayGroups(evs,e=>`<li class="ev2"><span class="num">${hm(new Date(e.at))}</span><span>${'★'.repeat(e.i)}<span class="mut">${'★'.repeat(3-e.i)}</span></span><b>${esc(evName(e.n))}</b><span class="sm mut">${e.f?'예상 '+esc(e.f):(String(e.n).match(/EPS 예상 [^ ]+/)||[''])[0]}</span></li>`):'<p class="sm mut">예정된 미국 지표가 없습니다.</p>')
      +usNewsSect('미국 주요 뉴스',6,{liveUs:true})}
   else{t=`미장 장중: 나스닥 ${pct(chg(q))}, S&P 500 ${pct(chg(sp))}`;
     h=sect('시장 등락',`${usState()[0]} · 전일 대비`,isPC?usIdxPC():usIdx())
+     +usPreHTML()
      +(USSEC.length?sect('S&P 500 섹터 등락','',secB()):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
      +(LXQ?usMaHTML()+usMoversHTML():'')
      +usNewsSect('미국 실시간 주요 뉴스',isPC?6:5,{liveUs:true})}
