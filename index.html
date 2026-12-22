@@ -1790,7 +1790,7 @@ function nmRender(){const at=store.get('pulse.namuh.at',0),F=nmFills();
 $('#nmGo').addEventListener('click',nmLoad);
 
 /* 차트: 일봉·주봉은 매수·매도 날짜에 삼각형, 분봉은 그날의 매수·매도 평균가를 점선으로 표시합니다. */
-function jcOpen(t){jcT=t;jcTf='D';jcDayV=t.date;$('#jChart').hidden=false;jcDraw();$('#jChart').scrollIntoView({behavior:'smooth',block:'center'})}
+function jcOpen(t){jcT=t;jcTf='5m';jcDayV=t.date;$('#jChart').hidden=false;jcDraw();$('#jChart').scrollIntoView({behavior:'smooth',block:'center'})}
 let jcDayV=null,jcChart=null,LWCP=null;
 /* TradingView Lightweight Charts(Apache-2.0)를 같은 사이트의 vendor 폴더에서 처음 열 때만 불러옵니다. */
 const lwc=()=>LWCP||(LWCP=new Promise((ok,no)=>{if(window.LightweightCharts)return ok(window.LightweightCharts);const sc=document.createElement('script');sc.src='vendor/lightweight-charts.standalone.production.js';sc.onload=()=>ok(window.LightweightCharts);sc.onerror=()=>{LWCP=null;no(Object.assign(Error('LWC'),{code:'CHART_LIB'}))};document.head.appendChild(sc)}));
@@ -1808,7 +1808,7 @@ async function jcDraw(){const t=jcT;if(!t)return;const days=[...new Set([...(t.b
     if(jcT!==t||jcTf+'|'+(jcTf==='D'?'':jcDayV)!==want)return;
     jcRender(L,box,d.bars,t,jcTf,day);
     const hasT=minute&&(NMF[day]||[]).some(f=>f.code===t.code&&f.times&&f.times.length);
-    $('#jcNote').textContent=`${d.source} · `+(!d.bars.length?'이 날짜의 봉 자료가 없습니다.':minute?(hasT?'▲ 매수 ▼ 매도는 실시간 체결통보로 기록한 체결 시각입니다.':'이 날은 체결 시각 기록이 없어 평균 매수가·매도가 선만 보입니다.'):'▲ 매수일 · ▼ 매도일 · 가로선은 평균 매수가·매도가')}
+    $('#jcNote').textContent=`${d.source} · `+(!d.bars.length?'이 날짜의 봉 자료가 없습니다.':minute?(hasT?'▲ 매수 ▼ 매도 화살표는 실시간 체결통보로 받은 체결 한 건마다 실제 시각·가격에 찍었습니다(분할 체결은 각각 표시).':'이 날은 체결 시각 기록이 없어 주문별 평균 체결가만 점선으로 표시합니다. 실시간 체결 기록은 2026-12-22 장부터 쌓입니다.'):'▲ 매수 ▼ 매도는 주문(분할 체결)별 평균 체결가 위치 · 가로선은 거래 전체 평균 매수가·매도가')}
   catch(e){$('#jcNote').textContent=e.code==='CHART_LIB'?'차트 라이브러리를 불러오지 못했습니다.':nmErr(e)}}
 function jcRender(L,box,bars,t,tf,day){if(jcChart){jcChart.remove();jcChart=null}box.textContent='';if(!bars.length)return;
   const rc=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;box.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c},fade=(c,a)=>{const n=(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3);return`rgba(${n.join(',')},${a})`};
@@ -1825,11 +1825,16 @@ function jcRender(L,box,bars,t,tf,day){if(jcChart){jcChart.remove();jcChart=null
   [[+t.in,up,'평균 매수'],[+t.out,dn,'평균 매도']].forEach(([p,c,l])=>cs.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:L.LineStyle.Dashed,axisLabelVisible:true,title:l}));
   const mk=[];
   if(!minute){const near=ds=>{const s=ds.replace(/-/g,'');let k=null;bars.forEach(b=>{if(b.d<=s)k=b});return k};
-    (t.buys||[]).forEach(d=>{const b=near(d);if(b)mk.push({time:time(b),position:'belowBar',color:up,shape:'arrowUp',text:'매수'})});
-    const sb=near(t.date);if(sb)mk.push({time:time(sb),position:'aboveBar',color:dn,shape:'arrowDown',text:'매도'})}
-  else (NMF[day]||[]).filter(f=>f.code===t.code&&f.times&&f.times.length).forEach(f=>f.times.forEach(x=>{const hm=x.t.replace(/:/g,'').slice(0,4),step=tf==='5m'?5:1;
-    const m=(+hm.slice(0,2))*60+(+hm.slice(2)),bm=Math.floor(m/step)*step,tt=String(Math.floor(bm/60)).padStart(2,'0')+String(bm%60).padStart(2,'0');
-    const buy=f.side==='buy';mk.push({time:jcKst(day.replace(/-/g,''),tt),position:buy?'belowBar':'aboveBar',color:buy?up:dn,shape:buy?'arrowUp':'arrowDown',text:`${buy?'매수':'매도'} ${x.q}@${x.p.toLocaleString('ko-KR')}`})}));
+    const fs=Object.keys(NMF).filter(d=>d>=((t.buys||[])[0]||t.date)&&d<=t.date).flatMap(d=>(NMF[d]||[]).filter(f=>f.code===t.code&&f.acct&&(f.side==='sell'?d===t.date:(t.buys||[]).includes(d))));
+    if(fs.length)fs.forEach(f=>{const b=near(f.date),buy=f.side==='buy';if(b)mk.push({time:time(b),position:buy?'atPriceBottom':'atPriceTop',price:f.price,color:buy?up:dn,shape:buy?'arrowUp':'arrowDown',text:`${buy?'매수':'매도'} ${f.qty.toLocaleString('ko-KR')}주 ${f.price.toLocaleString('ko-KR')}`})});
+    else{(t.buys||[]).forEach(d=>{const b=near(d);if(b)mk.push({time:time(b),position:'belowBar',color:up,shape:'arrowUp',text:'매수'})});
+    const sb=near(t.date);if(sb)mk.push({time:time(sb),position:'aboveBar',color:dn,shape:'arrowDown',text:'매도'})}}
+  else{/* 분할 체결: 실시간 체결통보 한 건마다 그 시각·가격에 화살표. 시각 기록이 없는 체결은 주문별 평균가 선으로 */
+    const step=tf==='5m'?5:1,first=bars[0],last=bars.at(-1),t0=+first.t.slice(0,2)*60+ +first.t.slice(2,4),t1=+last.t.slice(0,2)*60+ +last.t.slice(2,4);
+    (NMF[day]||[]).filter(f=>f.code===t.code).forEach(f=>{const buy=f.side==='buy',c=buy?up:dn;
+      if(!(f.times&&f.times.length)){cs.createPriceLine({price:f.price,color:c,lineWidth:1,lineStyle:L.LineStyle.Dotted,axisLabelVisible:true,title:`${buy?'매수':'매도'} ${f.qty.toLocaleString('ko-KR')}주(시각 없음)`});return}
+      f.times.forEach(x=>{const m=+x.t.slice(0,2)*60+ +x.t.slice(3,5);if(m<t0||m>t1+step)return;const bm=Math.floor(m/step)*step,tt=String(Math.floor(bm/60)).padStart(2,'0')+String(bm%60).padStart(2,'0');
+        mk.push({time:jcKst(day.replace(/-/g,''),tt),position:buy?'atPriceBottom':'atPriceTop',price:x.p,color:c,shape:buy?'arrowUp':'arrowDown',text:`${x.t.slice(0,5)} ${buy?'매수':'매도'} ${x.q.toLocaleString('ko-KR')}주 ${x.p.toLocaleString('ko-KR')}`})})})}
   mk.sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);if(mk.length)L.createSeriesMarkers(cs,mk);
   if(!minute){const s=(t.buys||[])[0]||t.date,fi=bars.findIndex(b=>b.d>=s.replace(/-/g,''));const from=Math.max(0,(fi<0?bars.length-1:fi)-40),to=Math.min(bars.length-1,bars.findIndex(b=>b.d>=t.date.replace(/-/g,''))+20);if(to>from)ch.timeScale().setVisibleLogicalRange({from,to})}
   else ch.timeScale().fitContent()}
