@@ -111,7 +111,7 @@ form.j .w{grid-column:1/-1}
 #jcOv{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}#jcOv .jcbg{position:absolute;top:0;bottom:26px;background:light-dark(rgba(120,130,125,.10),rgba(200,210,205,.07))}#jcOv .jcvl{position:absolute;top:0;bottom:26px;border-left:1px dashed var(--mut);opacity:.7}#jcOv .jcgl{position:absolute;top:4px;font-size:11px;color:var(--mut);white-space:nowrap;background:var(--bg);padding:0 3px;border-radius:3px}
 #jChart.big{position:fixed;inset:0;z-index:100;overflow:auto;border-radius:0}#jChart.big #jcBox{height:max(350px,calc(100dvh - 260px))}
 .jtr{display:grid;grid-template-columns:.9fr 1.8fr 1fr 1.1fr;align-items:center;gap:4px;width:100%;padding:12px 4px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:13px;min-height:0}.jtr .r{text-align:right}.jth{margin-top:10px}
-#jtList{max-height:470px;overflow:auto}#jtList button.on{box-shadow:inset 3px 0 var(--brand);background:var(--soft)}
+#jtList{max-height:470px;overflow:auto}#jtList i{font-style:normal;margin-right:6px;font-size:12px}#jtList .jb{color:#0a8a5f}#jtList .js{color:#e0193a}#jtList button.on{box-shadow:inset 3px 0 var(--brand);background:var(--soft)}
 @media (max-width:999px){#jTrades{order:-1}#jtList{max-height:256px}}@media (max-width:650px){#jcBox{height:345px}.jrp>article{padding:13px}.jrledger{font-size:12px}.jrname b{font-size:16px}}
 .jmhd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:24px}.jmhd h3{margin:0;font-size:19px}.jmctl{display:flex;gap:6px}.jmctl select,.jmctl button{min-height:34px;font-size:13px}
 .jmstats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:12px;border:1px solid var(--line);border-radius:13px;padding:16px 19px}.jmstats div{padding-left:12px;border-left:1px solid var(--line);min-width:0}.jmstats div:first-child{border:0;padding:0}.jmstats b{display:block;margin-top:6px;font-size:clamp(15px,1.55vw,21px)}.jmstats small{color:var(--mut);font-size:12px}.jmstats i{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:2px}
@@ -1182,7 +1182,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
       </article>
       <article id="jTrades">
         <div class="jrhd"><h3 id="jtCount">불러온 거래</h3></div>
-        <div class="jtr jth sm mut"><span>청산일</span><span>종목</span><span>진입</span><span class="r">손익</span></div>
+        <div class="jtr jth sm mut"><span>체결일</span><span>종목</span><span>체결</span><span class="r">그날 손익</span></div>
         <div id="jtList"></div>
       </article>
     </div>
@@ -1911,7 +1911,7 @@ let jMonthA=null;
 /* 거래 목록에 들어갈 거래: 선택한 달(청산일) + 날짜·시간대·섹터 선택 */
 function jListed(){const A=jMonthA||jAnalyze(),T=jcTrades().filter(t=>t.date.startsWith(JM));if(!jF)return T;
   if(jF.f==='d')return T.filter(t=>t.date===jF.k);
-  const f=jF.f==='#jHours'?jHourOf:ep=>jSecOf(ep).s,keep=new Set(A.eps.filter(ep=>ep.end.startsWith(JM)&&f(ep)===jF.k).flatMap(ep=>ep.nks));return T.filter(t=>keep.has(t.nk))}
+  const f=jF.f==='#jHours'?jHourOf:ep=>jSecOf(ep).s,keep=new Set(A.eps.filter(ep=>ep.end.startsWith(JM)&&f(ep)===jF.k).flatMap(ep=>ep.nks));return T.filter(t=>t.nks.some(k=>keep.has(k)))}
 function jSelect(f,k,l){jF=jF&&jF.f===f&&jF.k===k?null:{f,k,l};jcSel=null;jMonth();if(jF&&innerWidth<1000)$('#jTrades').scrollIntoView({behavior:'smooth',block:'start'})}
 $('#jCal').addEventListener('click',e=>{const b=e.target.closest('[data-jd]');if(b&&!b.disabled)jSelect('d',b.dataset.jd,b.dataset.jd.slice(5).replace('-','/'))});
 ['#jHours','#jSecs'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-jg]');if(b)jSelect(b.dataset.jg,b.dataset.jk,b.dataset.jl)}));
@@ -1948,25 +1948,44 @@ let jcDayV=null,jcChart=null,LWCP=null,jcSel=store.get('pulse.jc.sel',null),jcMo
 const lwc=()=>LWCP||(LWCP=new Promise((ok,no)=>{if(window.LightweightCharts)return ok(window.LightweightCharts);const sc=document.createElement('script');sc.src='vendor/lightweight-charts.standalone.production.js';sc.onload=()=>ok(window.LightweightCharts);sc.onerror=()=>{LWCP=null;no(Object.assign(Error('LWC'),{code:'CHART_LIB'}))};document.head.appendChild(sc)}));
 const jcKst=(d,t)=>Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+t.slice(0,2),+t.slice(2,4))/1000;/* KST 시각을 그대로 보이도록 UTC로 둡니다 */
 const jcN=v=>Math.round(v).toLocaleString('ko-KR');
-const jcTrades=()=>J.filter(t=>t.nk&&t.code).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
-/* 거래에 들어간 실제 체결(주문) 목록. 새로 불러온 거래는 선입선출로 짝지은 매수 주문을 정확히 알고, 예전 기록은 매수일의 같은 종목 매수로 대신합니다. */
-function jcFills(t){const [,acct,sd,sno]=t.nk.split('|'),out=[];
+/* 오른쪽 목록은 '체결한 날 × 종목' 한 줄입니다. 그날 그 종목의 매수·매도 체결을 모두 모으고, 그날 판 물량의 짝이 된 앞선 매수도 함께 차트에 보입니다.
+   손익은 그날 매도 체결의 실현손익(선입선출 원가, 비용 차감 전)을 종목별로 더한 값입니다. */
+let JDR=null;
+function jDayRows(){const A=jMonthA||jAnalyze(),g=new Map();
+  Object.keys(NMF).sort().forEach(d=>(NMF[d]||[]).forEach(f=>{if(!f.code)return;const k=d+'|'+f.code;const r=g.get(k)||{id:'D|'+k,date:d,code:f.code,sym:f.name,fl:[],own:[],nks:[]};r.own.push(f);g.set(k,r)}));
+  const T=J.filter(t=>t.nk&&t.code);
+  for(const r of g.values()){const sells=T.filter(t=>t.date===r.date&&t.code===r.code);r.nks=sells.map(t=>t.nk);
+    const src=new Map();sells.forEach(t=>(t.src||[]).forEach(x=>{if(x.date===r.date)return;const k=x.date+'|'+x.no;const o=src.get(k)||{...x,qty:0};o.qty+=x.qty;src.set(k,o)}));
+    const prior=[...src.values()].map(x=>{const f=Object.values(NMF).flat().find(f=>f.date===x.date&&String(f.no)===String(x.no)&&f.code===r.code);return f?{...f,use:x.qty}:{date:x.date,no:x.no,side:'buy',qty:x.qty,use:x.qty,price:x.price,code:r.code,name:r.sym}});
+    r.fl=[...prior,...r.own].sort((a,b)=>a.date.localeCompare(b.date)||((a.times||[])[0]?.t||'').localeCompare((b.times||[])[0]?.t||''));
+    r.buys=[...new Set(prior.map(f=>f.date))].sort();
+    const ev=sells.map(t=>A.byNk[t.nk]).filter(Boolean);r.pnl=ev.length?ev.reduce((a,e)=>a+e.pnl,0):null;
+    r.cost=sells.reduce((a,t)=>a+(t.src?t.src.reduce((s,x)=>s+x.qty*x.price,0):t.in*t.qty),0);
+    const bq=r.own.filter(f=>f.side==='buy'),sq=r.own.filter(f=>f.side==='sell'),sum=(L,k)=>L.reduce((a,f)=>a+f[k],0);
+    r.bq=sum(bq,'qty');r.sq=sum(sq,'qty');r.qty=r.sq;r.nb=bq.reduce((a,f)=>a+(f.count||1),0);r.ns=sq.reduce((a,f)=>a+(f.count||1),0);
+    const allB=r.fl.filter(f=>f.side==='buy'),bQ=allB.reduce((a,f)=>a+(f.use||f.qty),0);r.in=bQ?allB.reduce((a,f)=>a+(f.use||f.qty)*f.price,0)/bQ:0;r.out=r.sq?sum(sq,'amount')/r.sq||sq.reduce((a,f)=>a+f.qty*f.price,0)/r.sq:0;
+    r.t0=r.own.flatMap(f=>f.times||[]).map(x=>x.t).sort()[0]||''}
+  return JDR=[...g.values()].sort((a,b)=>b.date.localeCompare(a.date)||(b.t0||'').localeCompare(a.t0||''))}
+const jcTrades=()=>JDR||jDayRows();
+function jcFills(t){if(t.fl)return t.fl;const [,acct,sd,sno]=t.nk.split('|'),out=[];
   const sell=(NMF[sd]||[]).find(f=>f.acct===acct&&String(f.no)===sno);
   const buys=t.src?t.src.map(s=>{const f=(NMF[s.date]||[]).find(f=>f.acct===acct&&String(f.no)===String(s.no));return f?{...f,use:s.qty}:{date:s.date,no:s.no,side:'buy',qty:s.qty,price:s.price,use:s.qty,code:t.code,name:t.sym}})
     :(t.buys||[]).flatMap(d=>(NMF[d]||[]).filter(f=>f.acct===acct&&f.code===t.code&&f.side==='buy'));
   out.push(...buys);if(sell)out.push(sell);return out}
-function jcOpen(t){jcPick(t.id,true)}
-function jcPick(id,scroll){const t=J.find(x=>x.id==id);if(!t)return;if(!t.date.startsWith(JM)||!jListed().includes(t)){JM=t.date.slice(0,7);jF=null;jMonth()}jcSel=t.id;store.set('pulse.jc.sel',jcSel);jcT=t;jcDayV=t.date;jcList();jcDraw();if(scroll)$('#jChart').scrollIntoView({behavior:'smooth',block:'start'})}
-function jcList(){const all=jcTrades();$('#jReplay').hidden=!all.length;if(!all.length)return;
-  const T=jListed(),A=jMonthA||jAnalyze();
+function jcOpen(t){const r=jcTrades().find(x=>x.date===t.date&&x.code===t.code);if(r)jcPick(r.id,true)}
+function jcPick(id,scroll){const t=jcTrades().find(x=>x.id==id);if(!t)return;if(!t.date.startsWith(JM)||!jListed().includes(t)){JM=t.date.slice(0,7);jF=null;jMonth()}jcSel=t.id;store.set('pulse.jc.sel',jcSel);jcT=t;jcDayV=t.date;jcList();jcDraw();if(scroll)$('#jChart').scrollIntoView({behavior:'smooth',block:'start'})}
+function jcList(){JDR=null;const all=jcTrades();$('#jReplay').hidden=!all.length;if(!all.length)return;
+  const T=jListed();
   const prev=jcSel;if(!T.some(t=>t.id==jcSel))jcSel=T.length?T[0].id:null;
-  $('#jtCount').textContent=`${jF?jF.l:`${+JM.slice(5)}월 전체`} · ${T.length}건`;
+  const days=new Set(T.map(t=>t.date)),dp=T.reduce((a,t)=>a+(t.pnl||0),0);
+  $('#jtCount').innerHTML=`${esc(jF?jF.l:`${+JM.slice(5)}월 전체`)} · ${T.length}종목${days.size===1&&T.some(t=>t.pnl!=null)?` · <span class="${jCol(dp)}">${esc(jWon(dp))}</span>`:''}`;
   const top=$('#jtList').scrollTop;
-  $('#jtList').innerHTML=T.length?T.map(t=>{const v=jPnl(t,A),fs=jcFills(t).filter(f=>f.side==='buy'),ft=fs.flatMap(f=>f.times||[]).map(x=>x.t).sort()[0],ent=ft?ft.slice(0,5):((t.buys||[])[0]||'').slice(5).replace('-','/');
-    return`<button type="button" class="jtr${t.id==jcSel?' on':''}" data-jt="${t.id}"><span>${esc(t.date.slice(5).replace('-','/'))}</span><b>${esc(t.sym)}</b><span class="mut">${esc(ent||'–')}</span><b class="r ${jCol(v)}">${esc(jWon(v).replace('원',''))}</b></button>`}).join(''):`<p class="sm mut" style="padding:12px 4px">이 범위에는 차트로 볼 수 있는 나무 거래가 없습니다.</p>`;
+  $('#jtList').innerHTML=T.length?T.map(t=>{const v=t.pnl;
+    return`<button type="button" class="jtr${t.id==jcSel?' on':''}" data-jt="${esc(t.id)}"><span>${esc(t.date.slice(5).replace('-','/'))}</span><b>${esc(t.sym)}</b><span class="mut">${t.nb?`<i class="jb">▲${t.nb}</i>`:''}${t.ns?`<i class="js">▼${t.ns}</i>`:''}</span><b class="r ${v==null?'mut':jCol(v)}">${v==null?'보유':esc(jWon(v).replace('원',''))}</b></button>`}).join(''):`<p class="sm mut" style="padding:12px 4px">이 범위에는 나무 체결이 없습니다.</p>`;
   $('#jtList').scrollTop=top;
-  if(jcSel!=prev||!jcT||!J.includes(jcT)){jcT=J.find(x=>x.id==jcSel)||null;if(jcT){jcDayV=jcT.date;jcDraw()}}}
+  const cur=T.find(x=>x.id==jcSel)||null;if(jcSel!=prev||!jcT||!cur||jcT.id!==cur.id||jcT.fl.length!==cur.fl.length){jcT=cur;if(jcT){if(jcSel!=prev)jcDayV=jcT.date;jcDraw()}}else jcT=cur}
 $('#jtList').addEventListener('click',e=>{const b=e.target.closest('[data-jt]');if(!b)return;jcPick(b.dataset.jt,innerWidth<1000)});
+
 $('#jcTf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;jcTf=b.dataset.tf;store.set('pulse.jc.tf',jcTf);jcDraw()});
 $('#jcDay').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;jcDayV=b.dataset.day;jcMode='day';store.set('pulse.jc.mode',jcMode);if(jcS)jcRender()});
 $('#jcModes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;jcMode=b.dataset.mode;store.set('pulse.jc.mode',jcMode);jcView()});
@@ -1984,11 +2003,11 @@ let jcS=null,jcQty=store.get('pulse.jc.qty',true);/* 지금 그린 차트의 상
 $('#jcQty').setAttribute('aria-pressed',jcQty);$('#jcQty').addEventListener('click',()=>{jcQty=!jcQty;store.set('pulse.jc.qty',jcQty);$('#jcQty').setAttribute('aria-pressed',jcQty);if(jcS&&jcChart){const r=jcChart.timeScale().getVisibleLogicalRange();jcRender(r)}});
 /* 나무 API는 초당 호출 수가 정해져 있어, 날짜별 분봉은 한 번에 하나씩 받고 한도에 걸리면 잠시 쉬었다 다시 받습니다. */
 async function jcSeq(days,f){const out=[];for(const d of days){let r=null;for(let k=0;k<3;k++){try{r=await f(d);break}catch(e){if(e.code!=='NAMUH_RATE_LIMITED'&&e.code!=='NAMUH_TIMEOUT'&&e.status!==503)break;await new Promise(z=>setTimeout(z,1200*(k+1)))}}out.push(r)}return out}
-async function jcDraw(){const t=jcT=jcT&&J.includes(jcT)?jcT:J.find(x=>x.id==jcSel);if(!t)return;
+async function jcDraw(){const t=jcT=jcT||jcTrades().find(x=>x.id==jcSel);if(!t)return;
   const F=jcFills(t),fd=[...new Set([...(t.buys||[]),...F.map(f=>f.date),t.date])].sort(),minute=jcTf!=='D';if(!fd.includes(jcDayV))jcDayV=t.date;
   $('#jcTf').innerHTML=[['1m','1분봉'],['5m','5분봉'],['D','일봉']].map(([v,l])=>`<button type="button" data-tf="${v}" aria-pressed="${v===jcTf}">${l}</button>`).join('');
-  const v=jPnl(t,jMonthA||jAnalyze()),r=t.src?v/t.src.reduce((a,x)=>a+x.qty*x.price,0)*100:(t.out/t.in-1)*100;
-  $('#jcName').innerHTML=`<b>${esc(t.sym)} <small>${esc(t.date.slice(5).replace('-','/'))} 청산 · ${(+t.qty).toLocaleString('ko-KR')}주</small></b><b class="${v>=0?'up':'dn'}">${esc((v>=0?'+':'-')+jcN(Math.abs(v)))}원 <small class="${v>=0?'up':'dn'}">${r>=0?'+':''}${r.toFixed(2)}%</small></b>`;
+  const v=t.pnl,r=v!=null&&t.cost?v/t.cost*100:null,q=x=>(+x).toLocaleString('ko-KR');
+  $('#jcName').innerHTML=`<b>${esc(t.sym)} <small>${esc(t.date.slice(5).replace('-','/'))}${t.bq?` · 매수 ${q(t.bq)}주`:''}${t.sq?` · 매도 ${q(t.sq)}주`:''}</small></b>${v!=null?`<b class="${v>=0?'up':'dn'}">${esc((v>=0?'+':'-')+jcN(Math.abs(v)))}원 <small class="${v>=0?'up':'dn'}">${r!=null?`${r>=0?'+':''}${r.toFixed(2)}%`:''}</small><small> · 그날 실현</small></b>`:'<b class="mut" style="font-size:14px">그날 매도 없음 · 보유</b>'}`;
   $('#jcLedger').innerHTML=F.length?F.flatMap(f=>{const b=f.side==='buy',c=b?'b':'s',w=b?'▲ 매수':'▼ 매도';
     return f.times&&f.times.length?f.times.map(x=>`<b class="${c}">${w} ${esc(f.date.slice(5).replace('-','/'))} ${esc(x.t.slice(0,5))} · ${jcN(x.p)}원</b><span>${x.q.toLocaleString('ko-KR')}주</span>`)
       :[`<b class="${c}">${w} ${esc(f.date.slice(5).replace('-','/'))} · 평균 ${jcN(f.price)}원</b><span>${(f.use||f.qty).toLocaleString('ko-KR')}주 · 시각 기록 없음</span>`]}).join(''):'<span>이 거래의 체결 원본이 이 브라우저에 없습니다. 위에서 해당 기간을 다시 불러오세요.</span>';
@@ -2077,7 +2096,7 @@ function jcRender(keep){const S=jcS,L=S.L,box=$('#jcBox'),bars=S.bars,minute=S.m
   if(mk.length)L.createSeriesMarkers(cs,mk);
   const fb=pts.filter(x=>x.buy).sort((a,b)=>a.i-b.i)[0],ls=pts.filter(x=>!x.buy).sort((a,b)=>b.i-a.i)[0];
   if(fb&&ls&&ls.i>fb.i){const lk=ch.addSeries(L.LineSeries,{color:fade(ink,.7),lineWidth:1,lineStyle:L.LineStyle.Dashed,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});lk.setData([{time:fb.k,value:fb.p},{time:ls.k,value:ls.p}])}
-  else if(!minute||pts.length)[[+t.in,JB,'평균 매수'],[+t.out,JS,'평균 매도']].forEach(([p,c,l])=>cs.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:L.LineStyle.Dashed,axisLabelVisible:true,title:l}));
+  else if(!minute||pts.length)[[+t.in,JB,'평균 매수'],[+t.out,JS,'평균 매도']].filter(x=>x[0]>0).forEach(([p,c,l])=>cs.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:L.LineStyle.Dashed,axisLabelVisible:true,title:l}));
   /* 전일 종가: 선택한 날(당일)의 직전 거래일 KRX 종가 */
   let pc=null;if(minute){const k=S.TD.indexOf(jcDayV),p=k>0?S.daily.get(S.TD[k-1]):null;if(p){pc=p.c;cs.createPriceLine({price:p.c,color:mu,lineWidth:1,lineStyle:L.LineStyle.Dotted,axisLabelVisible:true,title:'전일 종가'})}}
   const gd=S.gap[jcDayV];
