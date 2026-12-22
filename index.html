@@ -1834,7 +1834,7 @@ function nmRender(){const at=store.get('pulse.namuh.at',0),F=nmFills();
   const op=Object.values(g);
   $('#nmOpen').innerHTML=(op.length?`<p class="nmopen">아직 팔지 않은 매수: ${op.map(x=>`${esc(x.name)} ${x.q.toLocaleString('ko-KR')}주(평균 ${Math.round(x.c/x.q).toLocaleString('ko-KR')})`).join(' · ')}</p>`:'')+(orphan.length?`<p class="nmopen mut">짝이 될 매수가 기간 안에 없는 매도 ${orphan.length}건은 손익 계산에서 뺐습니다. 시작일을 더 앞으로 당겨 불러오면 맞춰집니다.</p>`:'');
   $('#nmCnt').textContent=F.length?`${F.length}건`:'';
-  $('#nmTable').innerHTML=F.length?'<thead><tr><th>날짜</th><th>체결 시각</th><th>종목</th><th>구분</th><th class="r">수량</th><th class="r">평균 체결가</th><th class="r">체결 금액</th><th>계좌</th></tr></thead><tbody>'+[...F].reverse().map(f=>`<tr><td>${esc(f.date)}</td><td class="mut">${f.times&&f.times.length?esc(f.times[0].t.slice(0,5)+(f.times.length>1?' 외 '+(f.times.length-1)+'건':'')):'–'}</td><td>${esc(f.name)}</td><td class="${f.side==='buy'?'up':'dn'}">${esc(f.kind||(f.side==='buy'?'매수':'매도'))}</td><td class="r">${f.qty.toLocaleString('ko-KR')}</td><td class="r">${f.price.toLocaleString('ko-KR')}</td><td class="r">${f.amount.toLocaleString('ko-KR')}</td><td class="mut">${esc(f.acct||'')}</td></tr>`).join('')+'</tbody>':''}
+  $('#nmTable').innerHTML=F.length?'<thead><tr><th>날짜</th><th>체결 시각</th><th>종목</th><th>구분</th><th class="r">수량</th><th class="r">평균 체결가</th><th class="r">체결 금액</th><th>계좌</th></tr></thead><tbody>'+[...F].reverse().map(f=>`<tr><td>${esc(f.date)}</td><td class="mut">${f.times&&f.times.length?esc(f.times[0].t.slice(0,5)+(f.times.length>1?' 외 '+(f.times.length-1)+'건':'')):'–'}</td><td>${esc(f.name)}</td><td class="${f.side==='buy'?'up':'dn'}">${esc(f.kind||(f.side==='buy'?'매수':'매도'))}${f.count>1?` <span class="mut">· ${f.count}회</span>`:''}${f.market?` <span class="mut">${esc(f.market)}</span>`:''}</td><td class="r">${f.qty.toLocaleString('ko-KR')}</td><td class="r">${f.price.toLocaleString('ko-KR')}</td><td class="r">${f.amount.toLocaleString('ko-KR')}</td><td class="mut">${esc(f.acct||'')}</td></tr>`).join('')+'</tbody>':''}
 $('#nmGo').addEventListener('click',nmLoad);
 /* ---------- 월간 성과: 캘린더 · 누적손익·낙폭 · 시간대 · 주도 섹터 ----------
    모두 실제 기록(나무 체결 + 직접 기록한 거래)에서만 계산합니다. 수수료·세금은 나무 응답에 없어 '비용 차감 전'입니다.
@@ -1919,11 +1919,12 @@ $('#jtrPl').addEventListener('click',()=>{jtrDd=false;jMonth()});$('#jtrDd').add
 let nmAutoAt=0,nmSrv=null,nmAutoErr='';
 const nmHM=v=>v?new Date(v).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}):'';
 function nmAutoRender(){const el=$('#nmAutoTx');if(!el)return;$('#nmAutoSt').hidden=!LIVE_HOST||!pnKey();
-  const at=store.get('pulse.namuh.at',0),today=nmDay(new Date()),tn=(NMF[today]||[]).length,fs=nmSrv&&nmSrv.fillSync,no=nmSrv&&nmSrv.notice;
-  el.innerHTML=[`자동 업데이트(08~20시 30분마다) · 화면 <b>${at?esc(nmHM(at)):'아직 없음'}</b>${at?` · 오늘 체결 ${tn}건`:''}`,
-    fs?`서버 저장 <b>${esc(fs.date===today?nmHM(fs.at):fs.date.slice(5)+' '+nmHM(fs.at))}</b>${fs.date===today?` · ${fs.count}건`:''}`:(nmSrv?'서버 저장 아직 없음':''),
+  const at=store.get('pulse.namuh.at',0),today=nmDay(new Date()),TF=NMF[today]||[],tn=TF.length,tc=TF.reduce((a,f)=>a+(f.count||1),0),fs=nmSrv&&nmSrv.fillSync,no=nmSrv&&nmSrv.notice;
+  const per={};TF.forEach(f=>{const x=per[f.name]??={o:0,c:0,b:0,s:0};x.o++;x.c+=f.count||1;f.side==='buy'?x.b+=f.qty:x.s+=f.qty});
+  el.innerHTML=[`자동 업데이트(08~20시 30분마다) · 화면 <b>${at?esc(nmHM(at)):'아직 없음'}</b>${at?` · 오늘 주문 ${tn}건(체결 ${tc}회)`:''}`,
+    fs?`서버 저장 <b>${esc(fs.date===today?nmHM(fs.at):fs.date.slice(5)+' '+nmHM(fs.at))}</b>${fs.date===today?` · 주문 ${fs.count}건`:''}`:(nmSrv?'서버 저장 아직 없음':''),
     no&&no.lastNoticeAt?`실시간 체결통보 마지막 수신 ${esc(nmHM(no.lastNoticeAt))}`:'',no&&no.lastError?`<span class="bad">체결통보 오류: ${esc(String(no.lastError).slice(0,60))}</span>`:'',
-    nmAutoErr?`<span class="bad">${esc(nmAutoErr)}</span>`:''].filter(Boolean).join(' · ')}
+    nmAutoErr?`<span class="bad">${esc(nmAutoErr)}</span>`:''].filter(Boolean).join(' · ')+(tn?`<br>오늘 종목별: ${Object.entries(per).map(([n,x])=>`${esc(n)} 주문 ${x.o}건·체결 ${x.c}회(${x.b?`매수 ${x.b.toLocaleString('ko-KR')}주`:''}${x.b&&x.s?' ':''}${x.s?`매도 ${x.s.toLocaleString('ko-KR')}주`:''})`).join(' · ')}`:'')}
 $('#nmNow').addEventListener('click',()=>{nmAutoAt=0;nmAuto(true,true)});
 async function nmAuto(force,now){if(!LIVE_HOST||nmBusy||!pnKey()||route!=='journal'||document.hidden)return;
   const ks=Object.keys(NMF).sort(),last=store.get('pulse.namuh.sync','')||ks.at(-1);if(!now&&!last&&!store.get('pulse.namuh.at',0))return;/* 처음 한 번은 직접 기간을 골라 불러옵니다 */
