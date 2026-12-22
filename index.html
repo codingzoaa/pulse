@@ -1764,18 +1764,18 @@ $('#nForm').addEventListener('submit',e=>{e.preventDefault();const b=$('#nB').va
 const td=new Date(),ds=k=>{const d=new Date(td);d.setDate(d.getDate()-k);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const JSEED=new Set(['1|삼성전자|50|53200','2|SK하이닉스|10|178000','3|KODEX 200|100|33150','4|삼성전자|30|55400','5|SK하이닉스|8|169000']);
 /* 체결 계산은 일단 J_FROM 이후 체결만. 그 전 체결·거래는 지우지 않고 저장소에 남긴 채 계산·화면에서만 뺍니다(JHID). J_FROM 을 비우면 되돌아갑니다. */
-const J_FROM='2026-12-01',jOff=t=>!!t.nk&&(t.off||(J_FROM&&t.date<J_FROM));
+const J_FROM='2026-12-01',J_STAT='2026-12-22',jStat=d=>!J_STAT||d>=J_STAT,jStatTx=()=>J_STAT?`${+J_STAT.slice(5,7)}/${+J_STAT.slice(8)}부터 집계`:'',jOff=t=>!!t.nk&&(t.off||(J_FROM&&t.date<J_FROM));
 let J=(store.get('pulse.journal',null)||[]).filter(t=>!JSEED.has(`${t.id}|${t.sym}|${t.qty}|${t.in}`)),JHID=J.filter(jOff);J=J.filter(t=>!jOff(t));
 let editId=null;
 const pl=t=>(t.out-t.in)*t.qty*(t.side==='매수'?1:-1);
 const saveJ=()=>store.set('pulse.journal',[...JHID,...J]);saveJ();
 function journal(){
   const q=$('#jq').value.trim().toLowerCase(),rows=[...J].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).filter(t=>!q||(t.sym+t.memo+t.why).toLowerCase().includes(q));
-  const JA=jAnalyze(),p=J.map(t=>jPnl(t,JA)),w=p.filter(x=>x>0),l=p.filter(x=>x<=0),tot=p.reduce((a,b)=>a+b,0);
+  const JS_=J.filter(t=>jStat(t.date)),JA=jAnalyze(),p=JS_.map(t=>jPnl(t,JA)),w=p.filter(x=>x>0),l=p.filter(x=>x<=0),tot=p.reduce((a,b)=>a+b,0);
   const aw=w.length?w.reduce((a,b)=>a+b,0)/w.length:0,al=l.length?-l.reduce((a,b)=>a+b,0)/l.length:0;
-  $('#jTitle').textContent=J.length?`${J.length}건 기록, 실현 손익 ${won(tot)}`:'첫 거래를 기록해 보세요';
-  const E=!J.length;$('#jFigs').innerHTML=[['실현 손익',E?'–':won(tot),E?'':tot>=0?'up':'dn'],['승률',J.length?(w.length/J.length*100).toFixed(0)+'%':'–',''],['평균 수익',w.length?won(aw):'–',w.length?'up':''],['평균 손실',l.length?won(-al):'–',l.length?'dn':''],['손익비',al?(aw/al).toFixed(2):'–',''],['거래당 기대값',J.length?won(tot/J.length):'–','']].map(f=>`<div><span class="sm mut">${f[0]}</span><b class="${f[2]}">${esc(f[1])}</b></div>`).join('');
-  const grp=k=>{const m={};J.forEach(t=>{(m[t[k]]??=[]).push(t)});return Object.entries(m)};
+  $('#jTitle').textContent=J.length?`${JS_.length}건 기록, 실현 손익 ${won(tot)}${J_STAT?` · ${jStatTx()}`:''}`:'첫 거래를 기록해 보세요';
+  const E=!JS_.length;$('#jFigs').innerHTML=[['실현 손익',E?'–':won(tot),E?'':tot>=0?'up':'dn'],['승률',JS_.length?(w.length/JS_.length*100).toFixed(0)+'%':'–',''],['평균 수익',w.length?won(aw):'–',w.length?'up':''],['평균 손실',l.length?won(-al):'–',l.length?'dn':''],['손익비',al?(aw/al).toFixed(2):'–',''],['거래당 기대값',J.length?won(tot/J.length):'–','']].map(f=>`<div><span class="sm mut">${f[0]}</span><b class="${f[2]}">${esc(f[1])}</b></div>`).join('');
+  const grp=k=>{const m={};JS_.forEach(t=>{(m[t[k]]??=[]).push(t)});return Object.entries(m)};
   const bs=grp('sym').map(([s,ts])=>[s,ts.reduce((a,t)=>a+jPnl(t,JA),0)]).sort((a,b)=>b[1]-a[1]),bm=Math.max(...bs.map(x=>Math.abs(x[1])),1);
   $('#bySym').innerHTML=bs.map(([s,v])=>`<div class="tagrow" style="grid-template-columns:100px minmax(0,1fr) 110px"><span>${esc(s)}</span><div class="bar"><i style="left:50%;width:${Math.abs(v)/bm*50}%;${v<0?`left:${50-Math.abs(v)/bm*50}%;`:''}background:${v>=0?'var(--up)':'var(--dn)'}"></i></div><span class="num r ${v>=0?'up':'dn'}" style="text-align:right">${won(v)}</span></div>`).join('')||'<p class="mut">기록이 없습니다.</p>';
   $('#byWhy').innerHTML=grp('why').map(([s,ts])=>{const r=ts.filter(t=>jPnl(t,JA)>0).length/ts.length;return`<div class="tagrow" style="grid-template-columns:100px minmax(0,1fr) 110px"><span>${esc(s)}</span><div class="bar"><i style="width:${r*100}%;${s==='충동'?'background:var(--warn)':''}"></i></div><span class="num" style="text-align:right">${Math.round(r*100)}% · ${ts.length}건</span></div>`}).join('')||'';
@@ -1875,12 +1875,12 @@ function jSecOf(ep){if(ep.manual||!ep.code)return{s:'미확인',why:'직접 기�
   const at=Date.parse(`${ep.start}T${ep.t}+09:00`),snap=d.history.filter(h=>Date.parse(h.asOf)<=at).at(-1);if(!snap)return{s:'미확인',why:'진입 전 관측 없음'};
   const g={};(snap.stocks||[]).forEach(x=>{const s=(JSEC[x.symbol]&&JSEC[x.symbol][1])||(x.themes||[])[0];if(s&&x.turnoverKRW>0)g[s]=(g[s]||0)+x.turnoverKRW});
   const top=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]),r=top.indexOf(sec);return r<0?{s:'기타',why:sec}:{s:sec,r:r+1}}
-function jMonth(){const A=jAnalyze(),now=nmDay(new Date()).slice(0,7);
+function jMonth(){const A0=jAnalyze(),A={...A0,ev:A0.ev.filter(e=>jStat(e.date)),eps:A0.eps.filter(e=>jStat(e.end))},now=nmDay(new Date()).slice(0,7);
   const months=[...new Set([now,...A.ev.map(e=>e.date.slice(0,7)),...A.eps.map(e=>e.end.slice(0,7))])].sort().reverse();if(!months.includes(JM))JM=months.find(m=>A.ev.some(e=>e.date.startsWith(m)))||now;
   $('#jmSel').innerHTML=months.map(m=>`<option value="${m}"${m===JM?' selected':''}>${+m.slice(0,4)}년 ${+m.slice(5)}월</option>`).join('');
   const mo=+JM.slice(5),E=A.ev.filter(e=>e.date.startsWith(JM)),P=A.eps.filter(e=>e.end.startsWith(JM)),net=E.reduce((a,e)=>a+e.pnl,0),pe=P.reduce((a,e)=>a+e.pnl,0);
   const w=P.filter(e=>e.pnl>0),l=P.filter(e=>e.pnl<0),aw=w.length?w.reduce((a,e)=>a+e.pnl,0)/w.length:0,al=l.length?-l.reduce((a,e)=>a+e.pnl,0)/l.length:0;
-  $('#jmTitle').textContent=`${+JM.slice(0,4)}년 ${mo}월`;
+  const st=J_STAT&&J_STAT.startsWith(JM)?+J_STAT.slice(8):1;$('#jmTitle').textContent=`${+JM.slice(0,4)}년 ${mo}월${J_STAT&&JM<=J_STAT.slice(0,7)?` · ${jStatTx()}`:''}`;
   $('#jmStats').innerHTML=[['순손익',E.length?jWon(net):'–',jCol(net),'비용 차감 전'],['종료 매매',P.length+'건','',''],['승률',P.length?(w.length/P.length*100).toFixed(1)+'%':'–','',''],['손익비',w.length&&l.length?(aw/al).toFixed(2):'–','',''],['건당 기대값',P.length?jWon(pe/P.length):'–',P.length?jCol(pe):'',''],['계좌 MDD','–','','평가액·입출금 자료 없음']].map(([k,v,c,s])=>`<div><small>${k}</small><b class="${c}">${esc(v)}</b>${s?`<i>${s}</i>`:''}</div>`).join('');
   const diff=net-pe,partial=E.filter(e=>!e.ep.end||!e.ep.end.startsWith(JM)).length,early=P.reduce((a,ep)=>a+(ep.manual?0:ep.nks.filter(k=>!A.byNk[k].date.startsWith(JM)).length),0);
   $('#jmNote').textContent=!E.length&&!P.length?`${mo}월에는 실현된 거래가 없습니다.`:Math.round(diff)?[`월 실현손익과 종료 매매 손익 합계가 ${jWon(diff)} 다릅니다.`,partial?`아직 다 팔지 않았거나 다음 달에 청산된 종목의 부분청산 ${partial}건은 이 달 실현손익에만 들어갑니다.`:'',early?`지난달 부분청산 ${early}건은 이 달 종료 매매 손익에만 들어갑니다.`:''].filter(Boolean).join(' '):'';
@@ -1897,7 +1897,7 @@ function jMonth(){const A=jAnalyze(),now=nmDay(new Date()).slice(0,7);
   const up=jtrDd?'var(--dn)':'var(--brand)';
   $('#jtrPl').setAttribute('aria-pressed',!jtrDd);$('#jtrDd').setAttribute('aria-pressed',jtrDd);
   $('#jtrTitle').textContent=jtrDd?'실현손익 낙폭':'누적 실현손익';
-  $('#jtrHint').textContent=jtrDd?`${mo}월 1일 0원부터 누적 실현손익의 고점 대비 하락 · 원`:`${mo}월 1일 0원부터 · 매도일 기준 · 원`;
+  $('#jtrHint').textContent=jtrDd?`${mo}월 ${st}일 0원부터 누적 실현손익의 고점 대비 하락 · 원`:`${mo}월 ${st}일 0원부터 · 매도일 기준 · 원`;
   const tick=[0,1,2,3,4].map(i=>mx-rg*i/4);
   $('#jtrSvg').innerHTML=ds.length?tick.map(v=>`<path d="M56 ${Y(v)}H568" stroke="var(--line)"/><text x="50" y="${Y(v)+4}" text-anchor="end">${jMan(v)}만</text>`).join('')+`<path d="M${X(0)} ${Y(0)}${S.map((v,i)=>`L${X(i)} ${Y(v)}`).join('')}L${X(S.length-1)} ${Y(0)}Z" fill="${up}" opacity=".12"/><polyline points="${S.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="${up}" stroke-width="2.5"/>`+S.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${jF&&jF.f==='d'&&jF.k===ds[i-1]?6:3.5}" fill="${up}"><title>${i?ds[i-1].slice(5).replace('-','/'):'월초'} ${jWon(v)}</title></circle>`+(i&&(S.length<9||i%Math.ceil(S.length/7)===0)?`<text x="${X(i)}" y="204" text-anchor="middle">${+ds[i-1].slice(8)}일</text>`:'')).join(''):`<text x="300" y="105" text-anchor="middle">${mo}월 실현손익이 없습니다</text>`;
   $('#jtrNote').textContent=jtrDd?(ds.length?`실현손익 기준 최대 낙폭 ${jWon(Math.min(...dd))}. 계좌 MDD(%)는 일별 평가액과 입출금 기록이 없어 계산하지 않습니다.`:''):(ds.length?`월말 누적 ${jWon(c)} · 비용 차감 전`:'');
@@ -1913,7 +1913,7 @@ function jMonth(){const A=jAnalyze(),now=nmDay(new Date()).slice(0,7);
   jMonthA=A;jSecLoad(P);jcList()}
 let jMonthA=null;
 /* 거래 목록에 들어갈 거래: 선택한 달(청산일) + 날짜·시간대·섹터 선택 */
-function jListed(){const A=jMonthA||jAnalyze(),T=jcTrades().filter(t=>t.date.startsWith(JM));if(!jF)return T;
+function jListed(){const A=jMonthA||jAnalyze(),T=jcTrades().filter(t=>t.date.startsWith(JM)&&jStat(t.date));if(!jF)return T;
   if(jF.f==='d')return T.filter(t=>t.date===jF.k);
   const f=jF.f==='#jHours'?jHourOf:ep=>jSecOf(ep).s,keep=new Set(A.eps.filter(ep=>ep.end.startsWith(JM)&&f(ep)===jF.k).flatMap(ep=>ep.nks));return T.filter(t=>t.nks.some(k=>keep.has(k)))}
 function jSelect(f,k,l){jF=jF&&jF.f===f&&jF.k===k?null:{f,k,l};jcSel=null;jMonth();if(jF&&innerWidth<1000)$('#jTrades').scrollIntoView({behavior:'smooth',block:'start'})}
