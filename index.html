@@ -1796,7 +1796,10 @@ $('#jq').addEventListener('input',journal);$('#jHist').open=!!store.get('pulse.j
 let NMF=store.get('pulse.namuh.fills',{}),nmBusy=false,nmMsg='',jcT=null,jcTf=store.get('pulse.jc.tf','5m');const JCC={};
 const nmDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const nmAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return nmDay(x)};
-async function nmReq(path){const r=await fetch(API+path,{headers:{Authorization:'Bearer '+pnKey()},cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'HTTP'+r.status),{code:j.error,status:r.status,detail:j.detail});return j}
+/* 나무로 가는 요청은 한 줄로 세워 차례로 보냅니다(계정 하나의 초당 호출 한도를 화면·차트가 함께 씀). */
+let nmQ=Promise.resolve();
+function nmReq(path){const p=nmQ.then(()=>nmReq1(path));nmQ=p.catch(()=>{}).then(()=>new Promise(z=>setTimeout(z,250)));return p}
+async function nmReq1(path){const r=await fetch(API+path,{headers:{Authorization:'Bearer '+pnKey()},cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'HTTP'+r.status),{code:j.error,status:r.status,detail:j.detail});return j}
 const NMERR={NAMUH_NOT_CONFIGURED:'서버에 나무 앱키가 아직 등록되지 않았습니다.',NOTE_KEY_MISMATCH:'이 기기의 개인 노트 키가 서버의 키와 다릅니다. 개인 노트에서 처음 쓴 기기의 키를 넣어 주세요.',OWNER_NOT_SET:'개인 노트 키가 아직 서버에 등록되지 않았습니다.',NAMUH_TOKEN_FAILED:'나무 접근 토큰을 받지 못했습니다. 앱키·시크릿을 확인해 주세요.',NAMUH_NO_ACCOUNT:'조회할 실계좌를 찾지 못했습니다.',NAMUH_RATE_LIMITED:'나무 API 호출 한도에 걸렸습니다. 잠시 뒤 다시 눌러 주세요.',DATE_TOO_OLD:'체결 조회는 최근 1년까지만 됩니다.',NAMUH_TIMEOUT:'나무 서버 응답이 늦습니다. 다시 시도해 주세요.'};
 const nmErr=e=>NMERR[e.code]||(e.code?`불러오지 못했습니다 (${e.code}${e.detail?' · '+e.detail:''})`:'서버에 연결하지 못했습니다.');
 async function nmEnsureKey(){if(pnKey())return true;store.set('pulse.pn.key',pnNewKey());pnAt=0;await pnSync(true);return pnSt==='ok'}
@@ -1924,16 +1927,16 @@ function nmAutoRender(){const el=$('#nmAutoTx');if(!el)return;$('#nmAutoSt').hid
   el.innerHTML=[`자동 업데이트(08~20시 30분마다) · 화면 <b>${at?esc(nmHM(at)):'아직 없음'}</b>${at?` · 오늘 주문 ${tn}건(체결 ${tc}회)`:''}`,
     fs?`서버 저장 <b>${esc(fs.date===today?nmHM(fs.at):fs.date.slice(5)+' '+nmHM(fs.at))}</b>${fs.date===today?` · 주문 ${fs.count}건`:''}`:(nmSrv?'서버 저장 아직 없음':''),
     no&&no.lastNoticeAt?`실시간 체결통보 마지막 수신 ${esc(nmHM(no.lastNoticeAt))}`:'',no&&no.lastError?`<span class="bad">체결통보 오류: ${esc(String(no.lastError).slice(0,60))}</span>`:'',
-    nmAutoErr?`<span class="bad">${esc(nmAutoErr)}</span>`:''].filter(Boolean).join(' · ')+(tn?`<br>오늘 종목별: ${Object.entries(per).map(([n,x])=>`${esc(n)} 주문 ${x.o}건·체결 ${x.c}회(${x.b?`매수 ${x.b.toLocaleString('ko-KR')}주`:''}${x.b&&x.s?' ':''}${x.s?`매도 ${x.s.toLocaleString('ko-KR')}주`:''})`).join(' · ')}`:'')}
+    nmAutoErr?`<span class="bad">${esc(nmAutoErr)}</span>`:''].filter(Boolean).join(' · ')+(()=>{const g=nmSrv&&nmSrv.fillsDiag;if(!g||g.date!==today)return'';const by={};(g.pages||[]).forEach(p=>{const k={'00':'전체','01':'거래소','02':'코스닥'}[p.mkt]||'?';by[k]=(by[k]||0)+p.rows});const dr=Object.entries(g.dropped||{}).map(([k,v])=>`${k} ${v}`).join(', ');return`<br><small>진단 ${esc(nmHM(g.at))}: 나무 응답 ${Object.entries(by).map(([k,v])=>`${k} ${v}행`).join(' · ')} · ${(g.pages||[]).length}쪽 · 합친 주문 ${g.orders??'–'}건${dr?` · 뺀 행 ${esc(dr)}`:''}${g.notices!=null?` · 체결통보 ${g.notices}건(보충 ${g.supplemented||0}건)`:''}${(g.pages||[]).some(p=>p.msg)?` · 메시지: ${esc([...new Set(g.pages.map(p=>p.msg).filter(Boolean))].join(' / ').slice(0,80))}`:''}</small>`})()+(tn?`<br>오늘 종목별: ${Object.entries(per).map(([n,x])=>`${esc(n)} 주문 ${x.o}건·체결 ${x.c}회(${x.b?`매수 ${x.b.toLocaleString('ko-KR')}주`:''}${x.b&&x.s?' ':''}${x.s?`매도 ${x.s.toLocaleString('ko-KR')}주`:''})`).join(' · ')}`:'')}
 $('#nmNow').addEventListener('click',()=>{nmAutoAt=0;nmAuto(true,true)});
 async function nmAuto(force,now){if(!LIVE_HOST||nmBusy||!pnKey()||route!=='journal'||document.hidden)return;
   const ks=Object.keys(NMF).sort(),last=store.get('pulse.namuh.sync','')||ks.at(-1);if(!now&&!last&&!store.get('pulse.namuh.at',0))return;/* 처음 한 번은 직접 기간을 골라 불러옵니다 */
   const kh=new Date(Date.now()+9*3600e3).getUTCHours();if(!force&&(kh<8||kh>=20||Date.now()-nmAutoAt<30*60000))return;if(force&&!now&&Date.now()-nmAutoAt<60000)return;nmAutoAt=Date.now();
   const today=nmDay(new Date()),from=last?(nmAdd(last,-1)<nmAdd(today,-30)?nmAdd(today,-30):nmAdd(last,-1)):nmAdd(today,-7);
-  nmBusy=true;$('#nmNow').disabled=true;$('#nmAutoTx').textContent='체결 받는 중…';nmReq('/api/namuh/status').then(v=>{nmSrv=v;nmAutoRender()}).catch(()=>{});
+  nmBusy=true;$('#nmNow').disabled=true;$('#nmAutoTx').textContent='체결 받는 중…';
   try{const r=await nmReq(`/api/namuh/fills?from=${from}&to=${today}`);nmAutoErr='';for(let d=from;d<=today;d=nmAdd(d,1))delete NMF[d];r.fills.forEach(f=>{(NMF[f.date]??=[]).push(f)});store.set('pulse.namuh.fills',NMF);
     const m=nmMerge();store.set('pulse.namuh.at',Date.now());store.set('pulse.namuh.sync',today);nmMsg=`자동 업데이트: ${from} ~ ${today} 체결 ${r.fills.length}건${m.add?`, 새 거래 ${m.add}건`:''}.`;if(m.add)toast(`새 거래 ${m.add}건을 불러왔습니다`)}
-  catch(e){if(e.code==='NAMUH_RATE_LIMITED'&&!nmRetry){nmRetry=setTimeout(()=>{nmRetry=0;nmAutoAt=0;nmAuto(true,true)},20000);nmMsg='나무 호출 한도에 걸려 20초 뒤 한 번 더 받습니다. 이미 받은 체결은 그대로 둡니다.'}else nmMsg='자동 업데이트 실패: '+nmErr(e)+' · 이미 받은 체결은 그대로 둡니다.';nmAutoErr=nmMsg}nmBusy=false;$('#nmNow').disabled=false;journal()}
+  catch(e){if(e.code==='NAMUH_RATE_LIMITED'&&!nmRetry){nmRetry=setTimeout(()=>{nmRetry=0;nmAutoAt=0;nmAuto(true,true)},20000);nmMsg='나무 호출 한도에 걸려 20초 뒤 한 번 더 받습니다. 이미 받은 체결은 그대로 둡니다.'}else nmMsg='자동 업데이트 실패: '+nmErr(e)+' · 이미 받은 체결은 그대로 둡니다.';nmAutoErr=nmMsg}nmBusy=false;$('#nmNow').disabled=false;journal();nmReq('/api/namuh/status').then(v=>{nmSrv=v;nmAutoRender()}).catch(()=>{})}
 setInterval(()=>nmAuto(),60000);document.addEventListener('visibilitychange',()=>nmAuto());
 
 /* 차트: 일봉·주봉은 매수·매도 날짜에 삼각형, 분봉은 그날의 매수·매도 평균가를 점선으로 표시합니다. */
