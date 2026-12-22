@@ -1765,16 +1765,16 @@ const pl=t=>(t.out-t.in)*t.qty*(t.side==='매수'?1:-1);
 const saveJ=()=>store.set('pulse.journal',J);
 function journal(){
   const q=$('#jq').value.trim().toLowerCase(),rows=[...J].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).filter(t=>!q||(t.sym+t.memo+t.why).toLowerCase().includes(q));
-  const p=J.map(pl),w=p.filter(x=>x>0),l=p.filter(x=>x<=0),tot=p.reduce((a,b)=>a+b,0);
+  const JA=jAnalyze(),p=J.map(t=>jPnl(t,JA)),w=p.filter(x=>x>0),l=p.filter(x=>x<=0),tot=p.reduce((a,b)=>a+b,0);
   const aw=w.length?w.reduce((a,b)=>a+b,0)/w.length:0,al=l.length?-l.reduce((a,b)=>a+b,0)/l.length:0;
   $('#jTitle').textContent=J.length?`${J.length}건 기록, 실현 손익 ${won(tot)}`:'첫 거래를 기록해 보세요';
   const E=!J.length;$('#jFigs').innerHTML=[['실현 손익',E?'–':won(tot),E?'':tot>=0?'up':'dn'],['승률',J.length?(w.length/J.length*100).toFixed(0)+'%':'–',''],['평균 수익',w.length?won(aw):'–',w.length?'up':''],['평균 손실',l.length?won(-al):'–',l.length?'dn':''],['손익비',al?(aw/al).toFixed(2):'–',''],['거래당 기대값',J.length?won(tot/J.length):'–','']].map(f=>`<div><span class="sm mut">${f[0]}</span><b class="${f[2]}">${esc(f[1])}</b></div>`).join('');
   const grp=k=>{const m={};J.forEach(t=>{(m[t[k]]??=[]).push(t)});return Object.entries(m)};
-  const bs=grp('sym').map(([s,ts])=>[s,ts.reduce((a,t)=>a+pl(t),0)]).sort((a,b)=>b[1]-a[1]),bm=Math.max(...bs.map(x=>Math.abs(x[1])),1);
+  const bs=grp('sym').map(([s,ts])=>[s,ts.reduce((a,t)=>a+jPnl(t,JA),0)]).sort((a,b)=>b[1]-a[1]),bm=Math.max(...bs.map(x=>Math.abs(x[1])),1);
   $('#bySym').innerHTML=bs.map(([s,v])=>`<div class="tagrow" style="grid-template-columns:100px minmax(0,1fr) 110px"><span>${esc(s)}</span><div class="bar"><i style="left:50%;width:${Math.abs(v)/bm*50}%;${v<0?`left:${50-Math.abs(v)/bm*50}%;`:''}background:${v>=0?'var(--up)':'var(--dn)'}"></i></div><span class="num r ${v>=0?'up':'dn'}" style="text-align:right">${won(v)}</span></div>`).join('')||'<p class="mut">기록이 없습니다.</p>';
-  $('#byWhy').innerHTML=grp('why').map(([s,ts])=>{const r=ts.filter(t=>pl(t)>0).length/ts.length;return`<div class="tagrow" style="grid-template-columns:100px minmax(0,1fr) 110px"><span>${esc(s)}</span><div class="bar"><i style="width:${r*100}%;${s==='충동'?'background:var(--warn)':''}"></i></div><span class="num" style="text-align:right">${Math.round(r*100)}% · ${ts.length}건</span></div>`}).join('')||'';
+  $('#byWhy').innerHTML=grp('why').map(([s,ts])=>{const r=ts.filter(t=>jPnl(t,JA)>0).length/ts.length;return`<div class="tagrow" style="grid-template-columns:100px minmax(0,1fr) 110px"><span>${esc(s)}</span><div class="bar"><i style="width:${r*100}%;${s==='충동'?'background:var(--warn)':''}"></i></div><span class="num" style="text-align:right">${Math.round(r*100)}% · ${ts.length}건</span></div>`}).join('')||'';
   $('#jhCnt').textContent=`${rows.length}건${q?' (검색)':''}`;
-  $('#jTable').innerHTML=rows.length?rows.map(t=>{const v=pl(t),n=x=>(+x).toLocaleString('ko-KR');return`<div class="jhr"><span class="mut">${esc(t.date.slice(2).replace(/-/g,'.'))}</span><b>${esc(t.sym)}${t.nk?'<span class="nmtag">나무</span>':''}</b><span class="jhm mut">${n(t.qty)}주 · ${n(t.in)} → ${n(t.out)}${t.side==='매도'?' · 매도 진입':''} · ${esc(t.why)}${t.memo?' · '+esc(t.memo):''}</span><b class="r ${v>=0?'up':'dn'}">${won(v)}</b><span class="jhb">${t.code?`<button data-c="${t.id}">차트</button>`:''}<button data-e="${t.id}">수정</button><button data-d="${t.id}">삭제</button></span></div>`}).join(''):'<p class="sm mut">기록이 없습니다.</p>';
+  $('#jTable').innerHTML=rows.length?rows.map(t=>{const v=jPnl(t,JA),n=x=>(+x).toLocaleString('ko-KR');return`<div class="jhr"><span class="mut">${esc(t.date.slice(2).replace(/-/g,'.'))}</span><b>${esc(t.sym)}${t.nk?'<span class="nmtag">나무</span>':''}</b><span class="jhm mut">${n(t.qty)}주 · ${n(t.in)} → ${n(t.out)}${t.side==='매도'?' · 매도 진입':''} · ${esc(t.why)}${t.memo?' · '+esc(t.memo):''}</span><b class="r ${v>=0?'up':'dn'}">${won(v)}</b><span class="jhb">${t.code?`<button data-c="${t.id}">차트</button>`:''}<button data-e="${t.id}">수정</button><button data-d="${t.id}">삭제</button></span></div>`}).join(''):'<p class="sm mut">기록이 없습니다.</p>';
   nmRender();jMonth();
 }
 const F=['Date','Sym','Side','Qty','In','Out','Why','Memo'],K=['date','sym','side','qty','in','out','why','memo'];
@@ -1965,6 +1965,8 @@ const jcFetchC=(key,path)=>JCC[key]||(JCC[key]=nmReq(path).catch(e=>{delete JCC[
 const jcDaily=(code,end)=>jcFetchC(`${code}|D|${end||''}`,`/api/namuh/chart?code=${encodeURIComponent(code)}&tf=D${end?'&end='+end:''}`);
 const jcDayBars=(code,tf,day,mkt)=>jcFetchC(`${code}|${tf}|${day}|${mkt}`,`/api/namuh/chart?code=${encodeURIComponent(code)}&tf=${tf}&end=${day}&mkt=${mkt}`);
 let jcS=null;/* 지금 그린 차트의 상태 */
+/* 나무 API는 초당 호출 수가 정해져 있어, 날짜별 분봉은 한 번에 하나씩 받고 한도에 걸리면 잠시 쉬었다 다시 받습니다. */
+async function jcSeq(days,f){const out=[];for(const d of days){let r=null;for(let k=0;k<3;k++){try{r=await f(d);break}catch(e){if(e.code!=='NAMUH_RATE_LIMITED'&&e.code!=='NAMUH_TIMEOUT'&&e.status!==503)break;await new Promise(z=>setTimeout(z,1200*(k+1)))}}out.push(r)}return out}
 async function jcDraw(){const t=jcT=jcT&&J.includes(jcT)?jcT:J.find(x=>x.id==jcSel);if(!t)return;
   const F=jcFills(t),fd=[...new Set([...(t.buys||[]),...F.map(f=>f.date),t.date])].sort(),minute=jcTf!=='D';if(!fd.includes(jcDayV))jcDayV=t.date;
   $('#jcTf').innerHTML=[['1m','1분봉'],['5m','5분봉'],['D','일봉']].map(([v,l])=>`<button type="button" data-tf="${v}" aria-pressed="${v===jcTf}">${l}</button>`).join('');
@@ -1982,8 +1984,8 @@ async function jcDraw(){const t=jcT=jcT&&J.includes(jcT)?jcT:J.find(x=>x.id==jcS
       let days=TD.filter(d=>d>=(prev||f0)&&d<=last);if(!days.length)days=fd;/* 일봉에 없는 날(오늘 장 시작 전 등)은 체결일 그대로 */
       let cut=0;if(days.length>JC_CAP[jcTf]){const keep=new Set([...days.slice(-JC_CAP[jcTf]),prev,...fd].filter(Boolean)),n0=days.length;days=days.filter(d=>keep.has(d));cut=n0-days.length}
       S.prevDay=prev;S.mkt=days[0]>=JC_UNT?'UNT':'KRX';
-      let got=await Promise.all(days.map(d=>jcDayBars(t.code,jcTf,d,S.mkt).catch(()=>null)));
-      if(S.mkt==='UNT'&&got.some(g=>g&&g.basis==='KRX')){S.mkt='KRX';got=await Promise.all(days.map(d=>jcDayBars(t.code,jcTf,d,'KRX').catch(()=>null)))}
+      let got=await jcSeq(days,d=>jcDayBars(t.code,jcTf,d,S.mkt));
+      if(S.mkt==='UNT'&&got.some(g=>g&&g.basis==='KRX')){S.mkt='KRX';got=await jcSeq(days,d=>jcDayBars(t.code,jcTf,d,'KRX'))}
       if(jcT!==t||t.id+'|'+jcTf!==want)return;
       S.days=days.filter((d,i)=>got[i]&&got[i].bars.length);S.bars=got.flatMap(g=>g?g.bars:[]);S.source=(got.find(Boolean)||dd).source;
       const miss=days.filter((d,i)=>!got[i]||!got[i].bars.length);S.note=[cut?`보유 기간이 길어 체결이 없는 중간 ${cut}거래일은 건너뛰고 이었습니다(점선 옆 날짜 참고).`:'',miss.length?`${miss.map(d=>d.slice(5).replace('-','/')).join(', ')} 분봉은 나무에서 받지 못해 비워 두었습니다.`:''].filter(Boolean).join(' ')}
@@ -1994,7 +1996,7 @@ async function jcDraw(){const t=jcT=jcT&&J.includes(jcT)?jcT:J.find(x=>x.id==jcS
 async function jcMore(){const S=jcS;if(!S||S.loading||!S.more)return;S.loading=true;
   try{let add=[];
     if(S.minute){const first=S.days[0]||S.fd[0],i=S.TD.indexOf(first),ds=S.TD.slice(Math.max(0,i-JC_MORE[S.tf]),Math.max(0,i));if(!ds.length){S.more=false;return}
-      const got=await Promise.all(ds.map(d=>jcDayBars(S.t.code,S.tf,d,S.mkt).catch(()=>null)));if(jcS!==S)return;
+      const got=await jcSeq(ds,d=>jcDayBars(S.t.code,S.tf,d,S.mkt));if(jcS!==S)return;
       add=got.flatMap(g=>g?g.bars:[]);S.days=[...ds.filter((d,k)=>got[k]&&got[k].bars.length),...S.days];if(!add.length&&ds[0]===S.TD[0])S.more=false}
     else{const e=S.bars[0];if(!e){S.more=false;return}const d=new Date(Date.UTC(+e.d.slice(0,4),+e.d.slice(4,6)-1,+e.d.slice(6,8)-1)).toISOString().slice(0,10);
       const g=await jcDaily(S.t.code,d).catch(()=>null);if(jcS!==S)return;add=(g?g.bars:[]).filter(b=>b.d<e.d);if(!add.length)S.more=false}
@@ -2017,11 +2019,12 @@ function jcOv(){const S=jcS,ov=$('#jcOv');if(!ov)return;if(!S||!jcChart||!S.minu
   const ts=jcChart.timeScale(),bs=ts.options().barSpacing,W=$('#jcBox').clientWidth-(S.cs.priceScale().width()||0),x=i=>ts.logicalToCoordinate(i),cl=v=>Math.max(0,Math.min(W,v));
   const first=S.fd[0],h=[];S.starts.forEach(({i,d},k)=>{const xl=x(i)-bs/2;
     if(d<first){const nx=k+1<S.starts.length?x(S.starts[k+1].i)-bs/2:x(S.bars.length-1)+bs/2,l=cl(xl),r=cl(nx);if(r>l)h.push(`<i class="jcbg" style="left:${l}px;width:${r-l}px"></i>`)}
-    if(k>0&&xl>=0&&xl<=W){const g=S.gap[d];h.push(`<i class="jcvl" style="left:${xl}px"></i><span class="jcgl" style="left:${xl+4}px">${esc(d.slice(5).replace('-','/'))}${g!=null?` · 갭 <b class="${g>0?'up':g<0?'dn':''}">${g>0?'+':''}${g.toFixed(2)}%</b>`:''}</span>`)}});
+    if(k>0&&xl>=0&&xl<=W){const g=S.gap[d],pd=S.TD[S.TD.indexOf(d)-1],skip=pd&&S.starts[k-1].d!==pd;h.push(`<i class="jcvl" style="left:${xl}px"></i><span class="jcgl" style="left:${xl+4}px">${esc(d.slice(5).replace('-','/'))}${g!=null?` · 갭 <b class="${g>0?'up':g<0?'dn':''}">${g>0?'+':''}${g.toFixed(2)}%</b>${skip?` (${esc(pd.slice(5).replace('-','/'))} 종가 대비)`:''}`:''}</span>`)}});
   ov.innerHTML=h.join('')}
 function jcRender(keep){const S=jcS,L=S.L,box=$('#jcBox'),bars=S.bars,minute=S.minute,tf=S.tf,t=S.t,F=S.F;
   if(jcChart){jcChart.remove();jcChart=null}box.textContent='';$('#jcOhlc').textContent='';
-  $('#jcSrc').textContent={'1m':'1분봉','5m':'5분봉',D:'일봉'}[tf]+(minute?` · ${S.mkt==='UNT'?'KRX+NXT 통합':'KRX 정규장'}`:' · KRX');
+  const ext=minute&&bars.some(b=>b.t<'090100'||b.t>'153000');S.ext=ext;
+  $('#jcSrc').textContent={'1m':'1분봉','5m':'5분봉',D:'일봉'}[tf]+(minute?` · ${S.mkt==='UNT'?(ext?'KRX+NXT 통합 08:00~20:00':'KRX+NXT 통합 · 정규장 시간만 받음'):'KRX 정규장'}`:' · KRX');
   if(!bars.length){$('#jcNote').textContent=`${S.source||''} · 받을 수 있는 봉 자료가 없습니다. 아래 체결 목록으로 확인하세요.`;jcView();return}
   const rc=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;box.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c},fade=(c,a)=>{const n=(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3);return`rgba(${n.join(',')},${a})`};
   const up=rc('--up'),dn=rc('--dn'),mu=rc('--mut'),ln=rc('--line'),ink=rc('--ink'),step=tf==='5m'?5:1;
