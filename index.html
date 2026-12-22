@@ -2935,6 +2935,33 @@ function drawSec(){const svg=$('#secPath');if(!svg)return;const W=svg.clientWidt
   const last=Math.max(0,...SPATH.map(s=>s.v.length-1)),tm=i=>{const m=540+i*5;return`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
   svg._tip={a:0,b:last,x0:X(0),x1:X(last),t:T,bm:B,row:i=>`<p>${tm(i)}</p>`+SPATH.filter(s=>s.v[i]!=null).sort((a,b)=>b.v[i]-a.v[i]).map(s=>tipR(`<i class="fdot" style="background:${s.c}"></i>${esc(s.n)}`,pct(s.v[i],1),s.v[i]>=0?'up':'dn')).join('')}}
 
+// 미국 섹터 장중 흐름 (Yahoo 5분봉, 정규장 09:30~16:00 ET, 79칸)
+const USPC=['#e4002b','#d96c00','#7b3fe4','#00838f','#2e7d32','#607d8b','#8d6e63','#1d5bd8'];
+function usPath(){const R=((LXQ&&LXQ.rows)||[]).filter(r=>r.group==='sector'&&Array.isArray(r.intra)&&r.intra.length>=2);if(R.length<4)return null;
+  const S=R.map(r=>{const v=Array(79).fill(null);r.intra.forEach(([k,x])=>{if(k>=0&&k<79)v[k]=x});let l=null;for(let k=0;k<79;k++){if(v[k]!=null)l=k}return{n:r.name,t:r.id,v,L:l,e:v[l],d:r.quoteDate}}).sort((a,b)=>b.e-a.e);
+  const P=S.length>8?[...S.slice(0,4),...S.slice(-4)]:S;P.forEach((s,i)=>s.c=USPC[P.length>8?i:Math.round(i*7/Math.max(1,P.length-1))]);
+  const d=S[0].d,L=Math.max(...S.map(s=>s.L));let o=null;if(d){const g=Date.parse(d+'T09:30:00Z'),f=Object.fromEntries(NYF.formatToParts(new Date(g)).map(x=>[x.type,x.value]));o=g+(g-Date.parse(`${f.year}-${f.month}-${f.day}T${f.hour.replace('24','00')}:${f.minute}:00Z`))}
+  return{S,P,L,open:o,close:L>=78}}
+const usAt=(U,k)=>U.open?kst(new Date(U.open+k*3e5),{hour:'2-digit',minute:'2-digit',hour12:false}):'';
+function usSecBody(){const U=usPath();if(!U)return null;const{S,L}=U,A=Math.min(6,L),at=k=>S.filter(s=>s.v[k]!=null).sort((a,b)=>b.v[k]-a.v[k]);
+  const a0=at(A)[0],top=S[0],bot=S.at(-1),up=S.filter(s=>s.e>0).length,j=(n,x,y)=>jo(n,x,y);
+  const txt=(L<12?`지금까지 <b>${esc(top.n)}</b>(${pct(top.e,1)})${j(top.n,'이','가')} 가장 강하고 <b>${esc(bot.n)}</b>(${pct(bot.e,1)})${j(bot.n,'이','가')} 가장 약합니다. `
+   :a0&&a0.n!==top.n?`장 초반엔 <b>${esc(a0.n)}</b>(${usAt(U,A)} ${pct(a0.v[A],1)})${j(a0.n,'이','가')} 앞섰고, ${U.close?'마감':'지금'}은 <b>${esc(top.n)}</b>${j(top.n,'이','가')} ${pct(top.e,1)}로 가장 강합니다. `
+   :`<b>${esc(top.n)}</b>${j(top.n,'이','가')} 장 초반부터 ${U.close?'마감':'지금'}까지 가장 강했습니다(${pct(top.e,1)}). `)+`가장 약한 섹터는 <b>${esc(bot.n)}</b>(${pct(bot.e,1)}) · 상승 ${up} · 하락 ${S.length-up}.`;
+  return{txt,body:`<svg class="chart" id="usSecPath" role="img" aria-label="미국 섹터별 장중 등락률 추이"></svg>
+   <details class="shd" id="usShd"${usOpen?' open':''}><summary>11개 섹터 전체 등락</summary>${hbars(USSEC.map(x=>({n:x.n,t:x.t,c:x.c})))}</details>
+   <p class="sm mut">${S.length>8?'11개 섹터 중 가장 강한 4개와 가장 약한 4개입니다. ':''}전일 종가 대비 섹터 ETF 등락률(%) · 5분 간격 · Yahoo Finance · 시간은 한국 시간</p>`}}
+let usHi=null,usOpen=false;document.addEventListener('toggle',e=>{if(e.target.id==='usShd')usOpen=e.target.open},true);
+function drawUsSec(){const svg=$('#usSecPath');if(!svg)return;const U=usPath();if(!U)return;const{P,L}=U,W=svg.clientWidth||600,H=svg.clientHeight||280,Lm=40,Rm=W<500?96:116,T=10,B=24,n=79;
+  const all=P.flatMap(s=>s.v.filter(v=>v!=null));let mn=Math.min(0,...all),mx=Math.max(0,...all);if(mx-mn<.5){mx+=.25;mn-=.25}const X=i=>Lm+i*(W-Lm-Rm)/(n-1),Y=v=>T+(mx-v)*(H-T-B)/(mx-mn),mu=css('--mut'),ln=css('--line');let g='';
+  const sp=Math.max(Math.abs(mn),mx),st=sp>4?2:sp>2?1:sp>1?.5:.25;for(let v=Math.ceil(mn/st)*st;v<=mx+1e-9;v+=st){const w=+v.toFixed(2);g+=`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(w)}" y2="${Y(w)}" stroke="${ln}"${w?'':' stroke-width="1.6"'}/><text x="${Lm-5}" y="${Y(w)+4}" font-size="11" text-anchor="end" fill="${mu}">${w>0?'+':''}${w}%</text>`}
+  [6,18,30,42,54,66,78].forEach(k=>{g+=`<line x1="${X(k)}" x2="${X(k)}" y1="${T}" y2="${H-B}" stroke="${ln}" stroke-dasharray="2 3"/><text x="${X(k)}" y="${H-6}" font-size="11" text-anchor="middle" fill="${mu}">${usAt(U,k).replace(/:00$/,'시').replace(/^0(\d)시/,'$1시')}</text>`});
+  P.forEach(s=>{const on=!usHi||usHi===s.n;let d='',pen=0;s.v.forEach((v,i)=>{if(v==null)return;d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=1});g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${usHi===s.n?3:1.8}" opacity="${on?1:.15}"/>`});
+  const labs=P.map(s=>({s,y:Y(s.e)}));labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<14)labs[i].y=labs[i-1].y+14;const ov=labs.length?labs.at(-1).y-(H-B+4):0;if(ov>0)labs.forEach(l=>l.y-=ov);
+  labs.forEach(({s,y})=>{const on=!usHi||usHi===s.n;g+=`<text x="${X(s.L)+6}" y="${y+4}" font-size="12" font-weight="700" fill="${s.c}" opacity="${on?1:.25}">${esc(s.n)} ${s.e>0?'+':''}${s.e.toFixed(1)}</text>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+  svg._tip={a:0,b:L,x0:X(0),x1:X(L),t:T,bm:B,row:i=>`<p>${usAt(U,i)}</p>`+P.filter(s=>s.v[i]!=null).sort((a,b)=>b.v[i]-a.v[i]).map(s=>tipR(`<i class="fdot" style="background:${s.c}"></i>${esc(s.n)}`,pct(s.v[i],2),s.v[i]>=0?'up':'dn')).join('')}}
+const usSecSect=(t,fb)=>{const b=usSecBody();return b?sect(t,b.txt,b.body):fb()};
 const NH=(()=>{const r=rng(868);return U.filter(x=>x.amt>=100).map(x=>{const up=x.ch>=29.9,h=r();return{...x,tag:up?'상한가':x.ch>=4&&h<.55?(h<.18?'역사적 신고가':'52주 신고가'):null}}).filter(x=>x.tag)})();
 
 function cgrp(G,item){return`<div class="cg">${G.map((g,i)=>`<div class="cgr"><div class="cgh"><b>${esc(g.t)}</b>${i===0&&g.t!=='기타'&&g.t!=='신규상장'?'<span class="sm up">1위</span>':''}<span class="sm mut num">${g.st.length}종목 · ${g.amt.toLocaleString()}억</span></div><div class="cgi num">${g.st.map(item).join('')}</div></div>`).join('')}</div>`}
@@ -3083,7 +3110,7 @@ function usMoversHTML(){const M=LXQ&&LXQ.movers;if(!M||!M.gainers||rkUS())return
    `<div class="tgs">${tgl('umv',usMv,[['value','거래대금 순'],['ch','상승률 순']])}</div><div class="scroll"><table class="num usmv" data-xp="1"><colgroup><col style="width:52px"><col><col style="width:84px"><col style="width:104px"></colgroup><thead><tr><th>순위</th><th>종목</th><th class="r">등락률</th><th class="r">거래대금</th></tr></thead><tbody>${L.map((x,i)=>{const p=pv?pv.indexOf(x.symbol)+1:0,d=p?p-(i+1):null;
      return`<tr data-yq="${esc(x.symbol)}"><td><b>${i+1}</b><br><span class="sm">${!pv?'<span class="mut">–</span>':!p?'<span class="up">NEW</span>':d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'<span class="mut">–</span>'}</span></td><td style="white-space:normal">${isPC&&USKO[x.symbol]?`<span class="mvn"><b>${esc(USKO[x.symbol])}</b> <span class="mve">${esc(x.name)}</span> <span class="sm mut">↗</span></span><br><span class="sm mut">${esc(x.symbol)}${x.ko?' · '+esc(x.ko):''}</span>`:`<b>${esc(USKO[x.symbol]||x.name)}</b> <span class="sm mut">↗</span><br><span class="sm mut">${USKO[x.symbol]?esc(x.name)+' · ':''}${esc(x.symbol)}${x.ko?' · '+esc(x.ko):''}</span>`}</td><td class="r ${x.changePct>=0?'up':'dn'}"><b>${pct(x.changePct)}</b></td><td class="r">${usd(x.value)}</td></tr>`}).join('')}</tbody></table></div>`)}
 /* 프리장 거래대금·거래량 상위 10: Nasdaq 시장 움직임(프리장 거래량 상위 10) 목록 그대로, 동전주·ETF·워런트는 표시만. 거래대금은 가격×거래량 */
-function usPreHTML(){const P=LXQ&&LXQ.premarket;if(usSess(new Date())==='reg'||!P||!P.volume||!P.volume.length||Date.now()-Date.parse(P.asOf)>20*3600e3)return'';
+function usPreHTML(){const P=LXQ&&LXQ.premarket;if(!P||!P.volume||!P.volume.length||Date.now()-Date.parse(P.asOf)>20*3600e3)return'';
   const usd=v=>v>=1e8?(v/1e8).toFixed(v>=1e10?0:1)+'억 달러':Math.round(v/1e4).toLocaleString()+'만 달러',shr=v=>v>=1e6?(v/1e6).toFixed(1)+'백만 주':Math.round(v/1e4).toLocaleString()+'만 주',at=new Date(P.asOf);
   const tb=(t,L,f)=>`<div><h3 class="sm" style="margin:0 0 4px">${t}</h3><table class="num usmv"><colgroup><col style="width:34px"><col><col style="width:76px"><col style="width:96px"></colgroup><tbody>${L.map((x,i)=>`<tr data-yq="${esc(x.symbol)}"><td><b>${i+1}</b></td><td style="white-space:normal"><b>${esc(USKO[x.symbol]||x.name||x.symbol)}</b>${x.tag?` <span class="tag">${{etf:'레버리지 ETF',warrant:'워런트',penny:'$1 미만'}[x.tag]||''}</span>`:''}<br><span class="sm mut">${esc(x.symbol)} · $${x.price<1?x.price.toFixed(4):x.price.toFixed(2)}${x.live?'':' (전일 종가)'}</span></td><td class="r ${x.changePct>=0?'up':'dn'}"><b>${pct(x.changePct)}</b></td><td class="r">${f(x)}</td></tr>`).join('')}</tbody></table></div>`;
   return sect('프리장 거래대금 · 거래량 상위 10',`<span class="lvb on">실데이터</span> Nasdaq 프리장 거래량 상위 목록 · 뉴욕 ${esc(P.date)} · 한국 시간 ${hm(at)} 기준 · Nasdaq이 주는 상위 10종목 그대로(동전주·ETF 포함) · 가격은 프리장 시세, 거래대금은 같은 목록에서 가격×거래량으로 계산`,
@@ -3324,7 +3351,7 @@ function pcCards(m){if(!isPC||VD&&!['live','after'].includes(m))return'';let h='
   if(m==='live'&&LXSE&&LXSE.rows&&has('KOSPI')){const kc=chg(byId('KOSPI')),R=LXSE.rows.filter(r=>Number.isFinite(r.todayChangePct)).map(r=>({n:r.sector,t:`오늘 ${pct(r.todayChangePct,1)}`,c:r.todayChangePct-kc})).sort((a,b)=>b.c-a.c);
     if(R.length>=4)h+=pcSect('srs','섹터 상대강도',`섹터 ETF 오늘 등락률 − 코스피(${pct(kc,1)}) · 0보다 크면 시장보다 강함 · <a href="#rotation">자세히</a>`,hbars(R.length>10?[...R.slice(0,6),...R.slice(-4)]:R,1,'%p'))}
   if(m==='kpre'){const{d,v,amt}=rkLists(1);if(amt.length)h+=pcSect('top10','거래대금 TOP10',esc(d.sub),`<table class="ptb num" data-xp="1"><thead><tr><th>#</th><th>종목</th><th class="r">거래대금</th><th class="r">${esc(d.chN)}</th></tr></thead><tbody>${amt.map((x,i)=>`<tr><td class="mut">${i+1}</td><td class="nm">${esc(x.n)}</td><td class="r">${esc(v(x))}</td><td class="r ${x.ch>=0?'up':'dn'}">${limS(x.ch,1,x.sym)}</td></tr>`).join('')}</tbody></table>`)}
-  if(m==='uspre'){if(USSEC.length)h+=pcSect('ussec','S&P 500 섹터 11개','전일 종가 대비 · 업종 ETF 기준',hbars(USSEC.map(x=>({n:x.n,t:x.t,c:x.c}))));if(LXQ)h+=usMoversHTML().replace('<section class="ph"','<section class="ph pcx" data-k="usmov"')}
+  if(m==='uspre'){if(USSEC.length){const b=usSecBody();h+=b?pcSect('ussec','S&P 500 섹터 11개',b.txt,b.body):pcSect('ussec','S&P 500 섹터 11개','전일 종가 대비 · 업종 ETF 기준',hbars(USSEC.map(x=>({n:x.n,t:x.t,c:x.c}))))}if(LXQ)h+=usMoversHTML().replace('<section class="ph"','<section class="ph pcx" data-k="usmov"')}
   const now=Date.now(),ev=CEV.filter(e=>e.at>now-36e5&&e.at<now+36*36e5&&e.i>=2).slice(0,8);
   if(ev.length&&m!=='uspre')h+=pcSect('ev','주요 일정','앞으로 36시간 · 중요도 보통 이상 · <a href="#calendar">통합 일정</a>',dayGroups(ev,e=>`<li class="pev"><span class="num">${e.nt?'미정':hm(new Date(e.at))}</span><span><i class="sw" style="background:${CK[e.k].c}"></i>${e.i===3?'★ ':''}${esc(evName(e.n))}</span></li>`));
   return h}
@@ -3338,7 +3365,7 @@ function modePanel(){
   const secB=()=>hbars(USSEC.map(s=>({n:s.n,t:s.t,c:s.c})));
   if(m==='pre'){const up=USSEC.filter(s=>s.c>0).length;t=`간밤 미장: S&P 500 ${pct(chg(sp))}, 나스닥 ${pct(chg(q))}`;
     h=sect('지수 마감','뉴욕 종가 기준 · 전일 대비',usIdx())
-     +(USSEC.length?sect('S&P 500 섹터 11개',`상승 ${up} · 하락 ${11-up} · 가장 강한 섹터 ${esc(USSEC[0].n)}, 가장 약한 섹터 ${esc(USSEC.at(-1).n)}`,secB()):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
+     +(USSEC.length?usSecSect('S&P 500 섹터 11개',()=>sect('S&P 500 섹터 11개',`상승 ${up} · 하락 ${11-up} · 가장 강한 섹터 ${esc(USSEC[0].n)}, 가장 약한 섹터 ${esc(USSEC.at(-1).n)}`,secB())):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
      +(LXQ?usMaHTML()+usMoversHTML():'')
      +usNewsSect('간밤 미국 주요 뉴스',6,{liveUs:true})
      +(!MOV.length?'':sect('특징주','빅테크 ±3%, 시총 100억 달러 이상 ±5%',`<div class="movers num">${MOV.map(x=>{const a=A.find(y=>y.id===x.tk),c=a?chg(a):x.ch;return`<div><span class="sm mut">${esc(x.ss)} · ${esc(x.tk)}</span><h3>${esc(x.n)}</h3><b class="big num ${c>=0?'up':'dn'}">${pct(c,1)}</b><p class="sm mut" style="margin:2px 0 0">${esc(x.why)}</p></div>`}).join('')}</div>`))}
@@ -3370,13 +3397,12 @@ function modePanel(){
      +usNewsSect('미국 주요 뉴스',6,{liveUs:true})}
   else{t=`미장 장중: 나스닥 ${pct(chg(q))}, S&P 500 ${pct(chg(sp))}`;
     h=sect('시장 등락',`${usState()[0]} · 전일 대비`,isPC?usIdxPC():usIdx())
-     +usPreHTML()
-     +(USSEC.length?sect('S&P 500 섹터 등락','',secB()):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
+     +(USSEC.length?usSecSect('S&P 500 섹터 등락',()=>sect('S&P 500 섹터 등락','',secB())):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
      +(LXQ?usMaHTML()+usMoversHTML():'')
      +usNewsSect('미국 실시간 주요 뉴스',isPC?6:5,{liveUs:true})}
   pcRestore();h+=pcCards(m);$('#modePanel').innerHTML=h;$('#tdNote').innerHTML=m==='live'||m==='after'?mktNote(m):'';pcLayout(m);
   dNavSync();tdHead(m);
-  cbApply();if(m==='live')drawTd();if(m==='after')drawSec();
+  cbApply();if(m==='live')drawTd();if(m==='after')drawSec();drawUsSec();
   rkRender();
 }
 $('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;modeSel=b.dataset.v;store.set('pulse.mode2',modeSel);modePanel()});
@@ -3587,7 +3613,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.ivbt'))ivOpen()});
 function xpClose(v){if(!v)return;if(v._onclose){const f=v._onclose;v._onclose=null;f()}if(v.parentNode)v.parentNode.removeChild(v)}
 function xpOpen(tb,title){const v=document.createElement('div');v.className='xpv';v.setAttribute('role','dialog');v.innerHTML=`<header><b>${esc(title||'표 크게 보기')}</b><button type="button">닫기 ✕</button></header><div class="xpc"></div>`;const c=tb.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));v.querySelector('.xpc').appendChild(c);v.querySelector('button').onclick=()=>xpClose(v);document.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){xpClose(v);document.removeEventListener('keydown',k)}});document.body.appendChild(v)}
 function chOpen(sv){let h=null;for(let e=sv.parentElement,k=0;e&&k<5&&!h;e=e.parentElement,k++)h=e.querySelector('h2,h3,[id$="-name"]');const v=document.createElement('div');v.className='xpv';v.setAttribute('role','dialog');v.innerHTML=`<header><b>${esc(h?h.textContent.replace('⤢ 크게 보기','').trim():'차트 크게 보기')}</b><button type="button">닫기 ✕</button></header><div class="xpc"></div>`;const cap=[];for(let e=sv.nextElementSibling;e&&cap.length<3;e=e.nextElementSibling){if(e.matches('[id$="-axis"],[id$="-cap"],p.sm.mut')&&e.textContent.trim())cap.push(e);else if(!e.matches('[id$="-axis"],[id$="-cap"]'))break}const rd=CHRD[sv.id];let c;if(rd){const ph=document.createComment('ch');sv.parentNode.insertBefore(ph,sv);c=sv;c.classList.add('mv');v._onclose=()=>{c.classList.remove('mv');if(ph.isConnected){ph.parentNode.insertBefore(c,ph);ph.remove()}else c.remove();try{rd()}catch(e){}}}else{c=sv.cloneNode(true);c.removeAttribute('id');c.setAttribute('class',(c.getAttribute('class')||'')+' cxs');c._tip=sv._tip}v.querySelector('.xpc').appendChild(c);if(cap)cap.forEach(e=>{const q=e.cloneNode(true);q.removeAttribute('id');v.querySelector('.xpc').appendChild(q)});v.querySelector('header button').onclick=()=>xpClose(v);document.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){xpClose(v);document.removeEventListener('keydown',k)}});document.body.appendChild(v);if(rd)try{rd()}catch(e){}}
-const CHRD={secPath:()=>drawSec(),'kr-chart':()=>selView('kr'),'us-chart':()=>selView('us'),ddPx:()=>ddDetail(),ddDd:()=>ddDetail()};
+const CHRD={secPath:()=>drawSec(),usSecPath:()=>drawUsSec(),'kr-chart':()=>selView('kr'),'us-chart':()=>selView('us'),ddPx:()=>ddDetail(),ddDd:()=>ddDetail()};
 function chScan(){$$('main svg.chart').forEach(sv=>{if(sv.dataset.cx||sv.closest('[data-cbk],.xpv')||sv.id==='fgChart')return;sv.dataset.cx='1';const b=document.createElement('button');b.type='button';b.className='xpb chxb';b.textContent='⤢ 크게 보기';sv.parentNode.insertBefore(b,sv);b.onclick=()=>chOpen(sv)})}
 document.addEventListener('click',e=>{if(!e.target.closest('#mbk'))return;const v=[...document.querySelectorAll('.xpv')].pop();if(v){xpClose(v);return}if(CBK&&document.body.classList.contains('cbon')){const k=CBK;CBK=null;cbApply();cbRedraw(k)}});
 document.body.insertAdjacentHTML('beforeend','<div id="mbk" aria-hidden="true"></div>');
