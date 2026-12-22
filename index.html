@@ -122,6 +122,7 @@ form.j .w{grid-column:1/-1}
 @media (max-width:650px){#jtrSvg text{font-size:18px}.jmstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;padding:12px 10px}.jmstats div{padding:0;border:0}.jmstats b{font-size:15px}.jpair>article{padding:13px}.jbars button,.jbh{font-size:12px}}
 .jhist{margin-top:28px}.jhist>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;list-style:none}.jhist>summary::-webkit-details-marker{display:none}.jhist>summary h3{margin:0;display:inline}.jhist>summary::before{content:'▸';color:var(--mut)}.jhist[open]>summary::before{content:'▾'}
 .jhl{border-top:1px solid var(--line);max-height:420px;overflow:auto}.jhr{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;align-items:center;gap:2px 10px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:12.5px}.jhr>b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jhr .r{text-align:right}.jhm{grid-column:2/4;grid-row:2;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jhb{grid-column:4;grid-row:1/3;display:flex;gap:3px}.jhb button{min-height:26px;padding:0 7px;font-size:11.5px}.jhr>span:first-child{grid-row:1/3}
+.nmauto{margin:8px 0 0;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nmauto button{min-height:28px;font-size:12px;padding:0 9px}.nmauto b{color:var(--ink);font-weight:600}.nmauto .bad{color:var(--dn)}
 .nmbox{margin-top:24px;border:1px solid var(--line);border-radius:10px;padding:14px 16px}.nmbox h3{margin:0}.nmhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.nmrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px}.nmrow label{font-size:13px;color:var(--mut);display:grid;gap:4px}.nmbox details{margin-top:8px}.nmbox summary{cursor:pointer;font-size:14px}.nmtag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin-left:4px;vertical-align:1px}.nmopen{margin:6px 0 0;font-size:13px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;display:none;gap:12px;align-items:center;z-index:9}
 .toast button{min-height:36px;border-color:var(--bg);background:transparent;color:var(--bg)}
@@ -1164,6 +1165,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
     <div class="jmhd"><h3 id="jmTitle">월간 성과</h3><div class="jmctl"><select id="jmSel" aria-label="월 선택"></select><button type="button" id="jmReset">선택 초기화</button></div></div>
     <div class="jmstats num" id="jmStats"></div>
     <p class="sm mut" id="jmNote" style="margin:6px 0 0"></p>
+    <p class="sm nmauto" id="nmAutoSt"><span id="nmAutoTx"></span> <button type="button" id="nmNow">지금 업데이트</button></p>
     <div class="jpair">
       <article><div class="jrhd"><h3 id="jtrTitle">누적 실현손익</h3><div class="jrctl"><button type="button" id="jtrPl" aria-pressed="true">누적손익</button><button type="button" id="jtrDd" aria-pressed="false">낙폭</button></div></div><p class="sm mut" id="jtrHint" style="margin:4px 0 0"></p><svg id="jtrSvg" viewBox="0 0 600 210" role="img" aria-label="일별 누적 실현손익"></svg><p class="sm mut" id="jtrNote" style="margin:0"></p></article>
       <article><div class="jrhd"><h3 id="jcalTitle">손익 캘린더</h3><small class="mut">만원 · 날짜 선택</small></div><div id="jCal"></div><p class="sm mut" id="jcalNote" style="margin:8px 0 0"></p></article>
@@ -1776,7 +1778,7 @@ function journal(){
   $('#byWhy').innerHTML=grp('why').map(([s,ts])=>{const r=ts.filter(t=>jPnl(t,JA)>0).length/ts.length;return`<div class="tagrow" style="grid-template-columns:100px minmax(0,1fr) 110px"><span>${esc(s)}</span><div class="bar"><i style="width:${r*100}%;${s==='충동'?'background:var(--warn)':''}"></i></div><span class="num" style="text-align:right">${Math.round(r*100)}% · ${ts.length}건</span></div>`}).join('')||'';
   $('#jhCnt').textContent=`${rows.length}건${q?' (검색)':''}`;
   $('#jTable').innerHTML=rows.length?rows.map(t=>{const v=jPnl(t,JA),n=x=>(+x).toLocaleString('ko-KR');return`<div class="jhr"><span class="mut">${esc(t.date.slice(2).replace(/-/g,'.'))}</span><b>${esc(t.sym)}${t.nk?'<span class="nmtag">나무</span>':''}</b><span class="jhm mut">${n(t.qty)}주 · ${n(t.in)} → ${n(t.out)}${t.side==='매도'?' · 매도 진입':''} · ${esc(t.why)}${t.memo?' · '+esc(t.memo):''}</span><b class="r ${v>=0?'up':'dn'}">${won(v)}</b><span class="jhb">${t.code?`<button data-c="${t.id}">차트</button>`:''}<button data-e="${t.id}">수정</button><button data-d="${t.id}">삭제</button></span></div>`}).join(''):'<p class="sm mut">기록이 없습니다.</p>';
-  nmRender();jMonth();
+  nmRender();jMonth();nmAutoRender();
 }
 const F=['Date','Sym','Side','Qty','In','Out','Why','Memo'],K=['date','sym','side','qty','in','out','why','memo'];
 const resetForm=()=>{editId=null;$('#jForm').reset();$('#fDate').value=ds(0);$('#fBtn').textContent='기록 추가';$('#fTitle').textContent='거래 기록하기';$('#fCancel').hidden=true};
@@ -1914,14 +1916,23 @@ $('#jmSel').addEventListener('change',e=>{JM=e.target.value;store.set('pulse.jm'
 $('#jmReset').addEventListener('click',()=>{jF=null;jcSel=null;jMonth()});
 $('#jtrPl').addEventListener('click',()=>{jtrDd=false;jMonth()});$('#jtrDd').addEventListener('click',()=>{jtrDd=true;jMonth()});
 /* 매일 자동 업데이트: 서버가 거래일 08:00~20:00 30분마다 체결을 받아 두고, 화면은 매매일지를 열 때와 열어 둔 동안(08~20시) 30분마다, 마지막으로 받은 날의 전날부터 오늘까지 체결을 다시 받습니다. */
-let nmAutoAt=0;
-async function nmAuto(force){if(!LIVE_HOST||nmBusy||!pnKey()||route!=='journal'||document.hidden)return;
-  const ks=Object.keys(NMF).sort(),last=store.get('pulse.namuh.sync','')||ks.at(-1);if(!last&&!store.get('pulse.namuh.at',0))return;/* 처음 한 번은 직접 기간을 골라 불러옵니다 */
-  const kh=new Date(Date.now()+9*3600e3).getUTCHours();if(!force&&(kh<8||kh>=20||Date.now()-nmAutoAt<30*60000))return;if(force&&Date.now()-nmAutoAt<60000)return;nmAutoAt=Date.now();
+let nmAutoAt=0,nmSrv=null,nmAutoErr='';
+const nmHM=v=>v?new Date(v).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}):'';
+function nmAutoRender(){const el=$('#nmAutoTx');if(!el)return;$('#nmAutoSt').hidden=!LIVE_HOST||!pnKey();
+  const at=store.get('pulse.namuh.at',0),today=nmDay(new Date()),tn=(NMF[today]||[]).length,fs=nmSrv&&nmSrv.fillSync,no=nmSrv&&nmSrv.notice;
+  el.innerHTML=[`자동 업데이트(08~20시 30분마다) · 화면 <b>${at?esc(nmHM(at)):'아직 없음'}</b>${at?` · 오늘 체결 ${tn}건`:''}`,
+    fs?`서버 저장 <b>${esc(fs.date===today?nmHM(fs.at):fs.date.slice(5)+' '+nmHM(fs.at))}</b>${fs.date===today?` · ${fs.count}건`:''}`:(nmSrv?'서버 저장 아직 없음':''),
+    no&&no.lastNoticeAt?`실시간 체결통보 마지막 수신 ${esc(nmHM(no.lastNoticeAt))}`:'',no&&no.lastError?`<span class="bad">체결통보 오류: ${esc(String(no.lastError).slice(0,60))}</span>`:'',
+    nmAutoErr?`<span class="bad">${esc(nmAutoErr)}</span>`:''].filter(Boolean).join(' · ')}
+$('#nmNow').addEventListener('click',()=>{nmAutoAt=0;nmAuto(true,true)});
+async function nmAuto(force,now){if(!LIVE_HOST||nmBusy||!pnKey()||route!=='journal'||document.hidden)return;
+  const ks=Object.keys(NMF).sort(),last=store.get('pulse.namuh.sync','')||ks.at(-1);if(!now&&!last&&!store.get('pulse.namuh.at',0))return;/* 처음 한 번은 직접 기간을 골라 불러옵니다 */
+  const kh=new Date(Date.now()+9*3600e3).getUTCHours();if(!force&&(kh<8||kh>=20||Date.now()-nmAutoAt<30*60000))return;if(force&&!now&&Date.now()-nmAutoAt<60000)return;nmAutoAt=Date.now();
   const today=nmDay(new Date()),from=last?(nmAdd(last,-1)<nmAdd(today,-30)?nmAdd(today,-30):nmAdd(last,-1)):nmAdd(today,-7);
-  nmBusy=true;try{const r=await nmReq(`/api/namuh/fills?from=${from}&to=${today}`);for(let d=from;d<=today;d=nmAdd(d,1))delete NMF[d];r.fills.forEach(f=>{(NMF[f.date]??=[]).push(f)});store.set('pulse.namuh.fills',NMF);
+  nmBusy=true;$('#nmNow').disabled=true;$('#nmAutoTx').textContent='체결 받는 중…';nmReq('/api/namuh/status').then(v=>{nmSrv=v;nmAutoRender()}).catch(()=>{});
+  try{const r=await nmReq(`/api/namuh/fills?from=${from}&to=${today}`);nmAutoErr='';for(let d=from;d<=today;d=nmAdd(d,1))delete NMF[d];r.fills.forEach(f=>{(NMF[f.date]??=[]).push(f)});store.set('pulse.namuh.fills',NMF);
     const m=nmMerge();store.set('pulse.namuh.at',Date.now());store.set('pulse.namuh.sync',today);nmMsg=`자동 업데이트: ${from} ~ ${today} 체결 ${r.fills.length}건${m.add?`, 새 거래 ${m.add}건`:''}.`;if(m.add)toast(`새 거래 ${m.add}건을 불러왔습니다`)}
-  catch(e){nmMsg='자동 업데이트 실패: '+nmErr(e)}nmBusy=false;journal()}
+  catch(e){nmMsg='자동 업데이트 실패: '+nmErr(e);nmAutoErr=nmMsg}nmBusy=false;$('#nmNow').disabled=false;journal()}
 setInterval(()=>nmAuto(),60000);document.addEventListener('visibilitychange',()=>nmAuto());
 
 /* 차트: 일봉·주봉은 매수·매도 날짜에 삼각형, 분봉은 그날의 매수·매도 평균가를 점선으로 표시합니다. */
