@@ -696,6 +696,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
 }
 .tfsc{margin:2px 0 6px}
 .thai{color:var(--ink);line-height:1.5}
+.whysrc{display:block;color:var(--mut);font-size:12px;line-height:1.45;margin-top:2px}
 .ipcap{font-size:13px;font-weight:600;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--bg2,#f2f3ef);white-space:nowrap;vertical-align:middle}
 .ivmh{font-size:15px;margin:6px 0 6px}.ivmk>div+div{margin-top:18px}
 .tfch{margin:12px 0}
@@ -1540,7 +1541,7 @@ function tfData(){if(TF&&TF.date===viewDate()&&TF.frames.length)return TF;
 function tfIpo(){const m={};CEV.forEach(e=>{if(e.k==='공모'&&e.ipo&&+e.ipo.finalPrice>0)m[e.n.split(' · ')[0]]={p:+e.ipo.finalPrice,d:e.ipo.listingDate||e.day}});return m}
 function tfModel(D,k){const S=D.stocks,ipo=tfIpo(),day=D.date,trk={},hist=[],lim={},inflowAt={};let prevRank=[];
   const isNew=(s,n,ch)=>ipo[n]&&ipo[n].d===day||/[A-Z]/.test(s)&&ch>30.5,recent=newListed();
-  const agg=f=>{const T={},all=f.r.filter(r=>S[r[0]]&&!TFFUND.test(S[r[0]][0])),full={},fch={};all.forEach(r=>{full[r[0]]=r[3];fch[r[0]]=r[2]/100});const rows=all.sort((p,q)=>q[3]-p[3]).slice(0,TFN).map(r=>{const n=S[r[0]][0],ch=r[2]/100,nw=isNew(r[0],n,ch);return{s:r[0],n,mk:S[r[0]][1],th:nw?'신규상장':(S[r[0]][2]&&S[r[0]][2]!=='기타'?S[r[0]][2]:recent.has(n)?'신규상장':'기타'),px:r[1],ch,amt:r[3],nw}});
+  const agg=f=>{const T={},all=f.r.filter(r=>S[r[0]]&&!TFFUND.test(S[r[0]][0])),full={},fch={};all.forEach(r=>{full[r[0]]=r[3];fch[r[0]]=r[2]/100});const rows=all.sort((p,q)=>q[3]-p[3]).slice(0,TFN).map(r=>{const n=S[r[0]][0],ch=r[2]/100,nw=isNew(r[0],n,ch);return{s:r[0],n,mk:S[r[0]][1],th:nw||recent.has(n)?'신규상장':(S[r[0]][2]&&S[r[0]][2]!=='기타'?S[r[0]][2]:'기타'),px:r[1],ch,amt:r[3],nw}});
     {const TM=THM&&THM.map,O=TM?rows.filter(x=>x.th==='기타'&&Array.isArray(TM[x.s])&&TM[x.s].length):[],w={},c={},SEC=[...new Set(rows.map(x=>x.th))].filter(n=>n!=='기타'&&n!=='신규상장'),key=n=>String(n).replace(/\(.*?\)/g,'').replace(/(관련주|주)$/,'').trim();
      O.forEach(x=>TM[x.s].forEach(n=>{w[n]=(w[n]||0)+x.amt;c[n]=(c[n]||0)+1}));
      O.forEach(x=>{const L=TM[x.s],hit=L.map(key).map(k=>k.length>=2&&SEC.find(q=>q.includes(k)||k.includes(q))).find(Boolean);if(hit){x.th=hit;return}const b=L.filter(n=>c[n]>=2).sort((p,q)=>w[q]-w[p])[0];if(b)x.th=key(b)})}// 섹터맵에 없는 종목: LS 종목별 테마가 오늘 섹터 이름과 겹치면 그 섹터로, 아니면 대금 상위 종목 2개 이상이 같이 걸린 LS 테마로 묶습니다
@@ -1572,7 +1573,7 @@ function tfRng(o,ch){const X=v=>Math.max(0,Math.min(100,(v+10)/40*100)),z=X(0),c
 function tfStock(x,M){const o=M.trk[x.s],ip=x.nw&&M.ipo[x.n];
   return`<li class="tfr${o&&o.star?' st':''}"><div class="l1"><span class="nm${o&&o.early?' ul':''}">${esc(x.n)}</span>${o&&o.star?'<span class="star" title="12시 이전 1,500억 + 15%">★</span>':''}<b class="${x.ch>=0?'up':'dn'}">${limS(x.ch,2,x.s)}</b></div>
    <div class="l2 sm"><span class="num">${x.px?x.px.toLocaleString('ko-KR')+'원':''}${o&&o.star?` <span class="mut">★ ${o.star}</span>`:''}${ip?` <span class="mut">공모가 ${ip.p.toLocaleString('ko-KR')}원 대비 ${pct((x.px/ip.p-1)*100,1)}</span>`:''}</span><span class="num">${amtF(x.amt)}</span></div>${tfRng(o,x.ch)}</li>`}
-function tfWhy(t){if(t.n==='신규상장')return'상장 2주 안 종목 · 테마 순위에는 넣지 않았습니다';const w=whyText({n:t.n,st:t.st},t.st.slice(0,4).map(x=>x.n));return w.t?`${w.old?'최근 뉴스 · ':''}${esc(w.t)}`:w.msg}
+function tfWhy(t){if(t.n==='신규상장')return'상장 2주 안 종목 · 테마 순위에는 넣지 않았습니다';const w=whyText({n:t.n,st:t.st},t.st.slice(0,4).map(x=>x.n));return w.t?`${w.old?'최근 뉴스 · ':''}${esc(w.t)}${whySrc(w.src,w.old)}`:esc(w.msg)}
 function tfHist(){const D=tfData();if(!D||D.frames.length<2)return null;return tfModel(D,D.frames.length-1).hist}
 /* 테마 흐름 차트: 상위 6개 테마의 거래대금 가중 평균 등락률을 5분 기록마다 이은 선 (09:00~15:30 고정 축) */
 function tfChart(M,top,col){const F=M.frames;if(!F||F.length<2||!top.length)return'';
@@ -2286,10 +2287,10 @@ const LD=(()=>{const mk=seed=>{const r=rng(seed),seen=new Set(),out=[];
   STK.forEach(x=>{if(seen.has(x.n))return;seen.add(x.n);out.push({n:x.n,t:x.s,ch:+((r()-.42)*9).toFixed(2),amt:Math.round(x.amt*(.65+r()*.7))})});return out};
   return{today:mk(301),prev:mk(302)}})();
 let ldDay='today',ldAmt=+store.get('pulse.ld.amt',1500),ldCh=+store.get('pulse.ld.ch',4);
-/* 상장 2주(14일) 안 종목: 거래소 공모 일정(KIND)의 상장일로 판단합니다. 섹터가 없으면 '기타' 대신 '신규상장'으로 묶습니다. */
+/* 상장 2주(14일) 안 종목: 거래소 공모 일정(KIND)의 상장일로 판단합니다. 섹터가 있어도 '신규상장'으로 묶고, 2주가 지나면 원래 섹터로 돌아갑니다. */
 let NLc=null,NLk='';function newListed(){const k=CEV.length+'|'+TODAY;if(NLc&&NLk===k)return NLc;const from=new Date(Date.parse(TODAY+'T00:00:00Z')-14*864e5).toISOString().slice(0,10),m=new Map();
   CEV.forEach(e=>{const d=e.k==='공모'&&e.ipo&&e.ipo.listingDate;if(d&&d>=from&&d<=TODAY)m.set(String(e.ipo.name||e.n.split(' · ')[0]),d)});NLk=k;return NLc=m}
-const nlTheme=(n,t)=>(!t||t==='기타')&&newListed().has(n)?'신규상장':t;
+const nlTheme=(n,t)=>newListed().has(n)?'신규상장':t;
 const leadersOf=list=>{const pass=list.filter(x=>x.amt>=ldAmt&&x.ch>=ldCh),g={};pass.forEach(x=>(g[nlTheme(x.n,x.t)]??=[]).push(x));
   const low=t=>t==='기타'?2:t==='신규상장'?1:0;
   return Object.entries(g).map(([t,st])=>({t,st:st.sort((a,b)=>b.amt-a.amt),amt:st.reduce((a,x)=>a+x.amt,0)})).sort((a,b)=>low(a.t)-low(b.t)||b.amt-a.amt)};
@@ -2940,8 +2941,8 @@ let TWHY=null,twAt=0;
 function whyLoad(){if(liveState!=='live'||Date.now()-twAt<10*60000)return;twAt=Date.now();
   getJ('/api/theme-why?date='+viewDate(),30000).then(r=>{if(r&&r.themes){TWHY=r;if(route==='today')modePanel();if(route==='themes-live')themeFlow();if(route==='sector-lead')kr2()}}).catch(()=>{})}
 function whyOf(n){whyLoad();const w=TWHY&&TWHY.date===viewDate()&&TWHY.themes[n];return w||null}
-function whyText(t,names){const w=whyOf(t.n);if(w&&w.why)return{t:w.why,old:w.recent};const{u}=newsFor(new Set(t.sy||(t.st||[]).map(x=>x.s).filter(Boolean)),names,String(t.n||'').split(/[·\/ ]/));
-  return{t:null,msg:!TWHY?'강세 이유를 불러오는 중입니다':w?(w.news?'관련 뉴스를 AI가 해석하는 중입니다 (20분마다 갱신)':'오늘과 최근 3거래일에 관련 종목 뉴스가 없습니다. 뉴스 없이 수급으로 오른 흐름일 수 있습니다'):u.length?'거래대금 상위 테마가 아니어서 아직 해석하지 않았습니다':'오늘 관련 종목 뉴스가 없습니다. 수급으로 오른 흐름일 수 있습니다'}}
+function whyText(t,names){const w=whyOf(t.n);if(w&&w.why)return{t:w.why,old:w.recent,src:Array.isArray(w.sources)?w.sources:[]};const{u}=newsFor(new Set(t.sy||(t.st||[]).map(x=>x.s).filter(Boolean)),names,String(t.n||'').split(/[·\/ ]/));
+  return{t:null,msg:!TWHY?'강세 이유를 불러오는 중입니다':w?(w.noReason?`관련 뉴스 ${w.news}건에 구체적인 강세 이유가 없습니다. 수급으로 오른 흐름일 수 있습니다`:w.news?'관련 뉴스를 AI가 해석하는 중입니다 (20분마다 갱신)':'오늘과 최근 3거래일에 관련 종목 뉴스가 없습니다. 뉴스 없이 수급으로 오른 흐름일 수 있습니다'):u.length?'거래대금 상위 테마가 아니어서 아직 해석하지 않았습니다':'오늘 관련 종목 뉴스가 없습니다. 수급으로 오른 흐름일 수 있습니다'}}
 function newsLoad(){if(liveState!=='live'||Date.now()-snAt<10*60000)return;snAt=Date.now();
   getJ('/api/sector-stock-news?date='+kDay(0),30000).then(r=>{if(r&&Array.isArray(r.items)){SNEWS=r.items;if(route==='today')modePanel();if(route==='themes-live')themeFlow()}}).catch(()=>{})}
 /* 오늘 관련 뉴스가 없을 때만 직전 3거래일(주말 제외) 뉴스를 한 번 받습니다 */
@@ -2955,12 +2956,13 @@ function newsFor(sy,names,kw){const kws=(kw||[]).filter(k=>k&&k.length>=2);
   const pick=L=>{const seen=new Set();return(L||[]).map(x=>[sc(x),x]).filter(a=>a[0]).sort((a,b)=>b[0]-a[0]||String(b[1].published).localeCompare(String(a[1].published))).map(a=>a[1]).filter(x=>{const k=x.headline.slice(0,18);if(seen.has(k))return false;seen.add(k);return true}).slice(0,2)};
   let u=pick(SNEWS),old=false;if(!u.length&&SNEWS){if(SNP){u=pick(SNP);old=u.length>0}else newsPrev()}return{u,old}}
 const nwTime=(x,old)=>{const p=String(x.published||'');return old?`${p.slice(5,7)}/${p.slice(8,10)} ${p.slice(11,16)}`:p.slice(11,16)};
-function newsLis(t){const w=whyText(t,t.st.map(x=>x[0]));return w.t?`<li class="sm thai">${w.old?'<span class="tag">최근 뉴스</span> ':''}${esc(w.t)}</li>`:`<li class="sm mut">${esc(w.msg)}</li>`}
-const PRICE_LIST=/[+-]\d+(\.\d+)?%.*[,·]/;const NOISE=/상위|하위|가격제한폭|순매수,도|순위|특징주 모음|체결|주식선물/;
+const whySrc=(L,old)=>L&&L.length?L.slice(0,3).map(x=>`<span class="whysrc">근거 · ${esc(String(x.headline||'').slice(0,70))} <span class="num">${esc(nwTime(x,old))}</span></span>`).join('')+'':'';
+function newsLis(t){const w=whyText(t,t.st.map(x=>x[0]));return w.t?`<li class="sm thai">${w.old?'<span class="tag">최근 뉴스</span> ':''}${esc(w.t)}${whySrc(w.src,w.old)}</li>`:`<li class="sm mut">${esc(w.msg)}</li>`}
+const PRICE_LIST=/[+-]\d+(\.\d+)?%.*[,·]/;const NOISE=/상위|하위|가격제한폭|순매수,도|순위|특징주 모음|체결(?:강도|량|가)|주식선물/;
 function themeWhy(){const T=THEMES.slice(0,5);if(!T.length)return'<p class="sm mut">아직 특징 테마가 없습니다.</p>';
   return`<ol class="thw">${T.map((t,i)=>{const lead=t.st[0];
     const head=`<b>${esc(t.n)}</b>${Number.isFinite(t.ch)?` <b class="${t.ch>=0?'up':'dn'}">${pct(t.ch,1)}</b>`:''}${lead?` · 대장주 ${esc(lead[0])} <span class="${lead[1]>=0?'up':'dn'}">${limS(lead[1],1)}</span>`:''}`;
-    return`<li><p>${head}</p><ul>${newsLis(t)}</ul></li>`}).join('')}</ol><p class="sm mut" style="margin:6px 0 0">강세 이유는 테마 종목에 걸린 LS증권 종목뉴스 여러 건을 Cloudflare Workers AI가 종합해 한 문장으로 해석한 것입니다. 장중 20분마다, 뉴스가 바뀐 테마만 다시 씁니다. 오늘 뉴스가 없으면 최근 3거래일 뉴스로 해석하고 ‘최근 뉴스’로 표시합니다.</p>`}
+    return`<li><p>${head}</p><ul>${newsLis(t)}</ul></li>`}).join('')}</ol><p class="sm mut" style="margin:6px 0 0">강세 이유는 테마 종목에 걸린 LS증권 종목뉴스 여러 건을 Cloudflare Workers AI가 종합해 한 문장으로 해석한 것이고, 아래 ‘근거’에 해석에 쓴 기사 제목과 시각을 붙였습니다. 수급(외국인·기관 순매수)만 있는 뉴스는 이유로 쓰지 않습니다. 상장 2주 안 종목은 테마에서 빼고 ‘신규상장’으로 따로 봅니다. 장중 20분마다, 뉴스가 바뀐 테마만 다시 씁니다. 오늘 뉴스가 없으면 최근 3거래일 뉴스로 해석하고 ‘최근 뉴스’로 표시합니다.</p>`}
 const thGain=t=>{const m=new Map((t.st||[]).map(([n,c])=>[n,c]));[...(REG.length?REG:LTOP?LTOP.L:[])].filter(x=>x.t===t.n&&Number.isFinite(x.ch)).forEach(x=>{if(!m.has(x.n))m.set(x.n,x.ch)});return[...m].sort((a,b)=>b[1]-a[1]).slice(0,5)};
 const themesHTML=(w,g)=>`<div class="sec">${THEMES.slice(0,6).map((t,i)=>`<div><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><h3>${esc(t.n)}${i===0?' <span class="sm up">주도</span>':''}</h3></div><p class="sm mut" style="margin:4px 0 8px">${esc(t.why)}</p>${w?`<ul class="thn"><li class="sm"><b>강세 이유</b></li>${newsLis(t)}</ul>`:''}${(g?thGain(t):t.st).map(([n,c])=>`<div class="row num"><span>${esc(n)}</span><span class="${c>=0?'up':'dn'}">${limS(c,undefined,'')}</span></div>`).join('')}</div>`).join('')}</div>`;
 const SPN={'반도체와반도체장비':'반도체','전자장비와기기':'전자장비','우주항공과국방':'방산','디스플레이장비및부품':'디스플레이','자동차부품':'차부품','건강관리장비와용품':'의료기기','생물공학':'바이오','석유와가스':'정유','양방향미디어와서비스':'인터넷','소프트웨어':'SW','전기제품':'전기제품','전기장비':'전기장비','핸드셋':'휴대폰','디스플레이패널':'패널','기계':'기계','조선':'조선'};
