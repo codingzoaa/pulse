@@ -107,7 +107,7 @@ form.j .w{grid-column:1/-1}
 .jrname{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:14px}.jrname b{font-size:18px}.jrname small{font-weight:400;color:var(--mut);font-size:13px}
 .jrohlc{display:block;margin:10px 0 4px;min-height:19px;font-size:12px;color:var(--mut)}
 #jcBox{width:100%;height:405px;position:relative;touch-action:pan-y}
-.jrledger{border-top:1px solid var(--line);padding-top:12px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.jrledger .b{color:#076a53}.jrledger .s{color:#6942bd}.jrledger span{color:var(--mut)}
+.jrledger{border-top:1px solid var(--line);padding-top:12px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.jrledger .b{color:#0a8a5f}.jrledger .s{color:#e0193a}.jrledger span{color:var(--mut)}
 #jChart.big{position:fixed;inset:0;z-index:100;overflow:auto;border-radius:0}#jChart.big #jcBox{height:max(350px,calc(100dvh - 260px))}
 .jtr{display:grid;grid-template-columns:.9fr 1.8fr 1fr 1.1fr;align-items:center;gap:4px;width:100%;padding:12px 4px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:13px;min-height:0}.jtr .r{text-align:right}.jth{margin-top:10px}
 #jtList{max-height:470px;overflow:auto}#jtList button.on{box-shadow:inset 3px 0 var(--brand);background:var(--soft)}
@@ -119,6 +119,8 @@ form.j .w{grid-column:1/-1}
 #jCal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:12px}#jCal>small{color:var(--mut);font-size:12px}#jCal button{min-height:44px;padding:3px 0;font-size:12px;border:0;border-radius:6px;background:var(--soft);line-height:1.3}#jCal button b{display:block;font-size:11px}#jCal button:disabled{color:var(--mut);opacity:.55;cursor:default}#jCal .up{background:light-dark(#fff0f2,#3a1820)}#jCal .dn{background:light-dark(#edf3ff,#16233d)}#jCal .z{box-shadow:inset 0 0 0 1px var(--line)}#jCal .sel{box-shadow:inset 0 0 0 2px var(--ink)}#jCal .td{text-decoration:underline}
 .jbars{margin-top:10px}.jbars button,.jbh{display:grid;grid-template-columns:1.4fr .6fr .7fr 1.5fr;align-items:center;text-align:right;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 3px;font-size:13px;background:none;min-height:0}.jbars button>:first-child,.jbh>:first-child{text-align:left}.jbh{color:var(--mut);font-size:12px}.jbars em{font-style:normal;display:block;padding:5px 4px}.jbars button.on{box-shadow:inset 3px 0 var(--brand);background:var(--soft)}.jbars button:disabled{cursor:default}
 @media (max-width:650px){#jtrSvg text{font-size:18px}.jmstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;padding:12px 10px}.jmstats div{padding:0;border:0}.jmstats b{font-size:15px}.jpair>article{padding:13px}.jbars button,.jbh{font-size:12px}}
+.jhist{margin-top:28px}.jhist>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;list-style:none}.jhist>summary::-webkit-details-marker{display:none}.jhist>summary h3{margin:0;display:inline}.jhist>summary::before{content:'▸';color:var(--mut)}.jhist[open]>summary::before{content:'▾'}
+.jhl{border-top:1px solid var(--line);max-height:420px;overflow:auto}.jhr{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;align-items:center;gap:2px 10px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:12.5px}.jhr>b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jhr .r{text-align:right}.jhm{grid-column:2/4;grid-row:2;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jhb{grid-column:4;grid-row:1/3;display:flex;gap:3px}.jhb button{min-height:26px;padding:0 7px;font-size:11.5px}.jhr>span:first-child{grid-row:1/3}
 .nmbox{margin-top:24px;border:1px solid var(--line);border-radius:10px;padding:14px 16px}.nmbox h3{margin:0}.nmhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.nmrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px}.nmrow label{font-size:13px;color:var(--mut);display:grid;gap:4px}.nmbox details{margin-top:8px}.nmbox summary{cursor:pointer;font-size:14px}.nmtag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin-left:4px;vertical-align:1px}.nmopen{margin:6px 0 0;font-size:13px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;display:none;gap:12px;align-items:center;z-index:9}
 .toast button{min-height:36px;border-color:var(--bg);background:transparent;color:var(--bg)}
@@ -1214,10 +1216,11 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
         </form>
       </div>
     </div>
-    <h3 style="margin-top:28px">거래 내역</h3>
+    <details class="jhist" id="jHist"><summary><h3>거래 내역</h3><span class="sm mut" id="jhCnt"></span></summary>
     <input id="jq" type="search" placeholder="종목·메모 검색" aria-label="거래 내역 검색" style="max-width:320px;margin:10px 0">
-    <div class="scroll"><table class="num stack" id="jTable"></table></div>
+    <div class="jhl num" id="jTable"></div>
     <p class="sm mut">직접 기록한 거래와 나무증권에서 불러온 거래(<span class="nmtag">나무</span>)를 함께 보여 줍니다. 기록은 이 브라우저에 저장됩니다. 불러온 거래의 <b>차트</b>를 누르면 그 종목의 실제 차트에 매수·매도 지점을 표시합니다.</p>
+    </details>
   </div>
 </section>
 </main>
@@ -1769,7 +1772,8 @@ function journal(){
   const bs=grp('sym').map(([s,ts])=>[s,ts.reduce((a,t)=>a+pl(t),0)]).sort((a,b)=>b[1]-a[1]),bm=Math.max(...bs.map(x=>Math.abs(x[1])),1);
   $('#bySym').innerHTML=bs.map(([s,v])=>`<div class="tagrow" style="grid-template-columns:100px minmax(0,1fr) 110px"><span>${esc(s)}</span><div class="bar"><i style="left:50%;width:${Math.abs(v)/bm*50}%;${v<0?`left:${50-Math.abs(v)/bm*50}%;`:''}background:${v>=0?'var(--up)':'var(--dn)'}"></i></div><span class="num r ${v>=0?'up':'dn'}" style="text-align:right">${won(v)}</span></div>`).join('')||'<p class="mut">기록이 없습니다.</p>';
   $('#byWhy').innerHTML=grp('why').map(([s,ts])=>{const r=ts.filter(t=>pl(t)>0).length/ts.length;return`<div class="tagrow" style="grid-template-columns:100px minmax(0,1fr) 110px"><span>${esc(s)}</span><div class="bar"><i style="width:${r*100}%;${s==='충동'?'background:var(--warn)':''}"></i></div><span class="num" style="text-align:right">${Math.round(r*100)}% · ${ts.length}건</span></div>`}).join('')||'';
-  $('#jTable').innerHTML='<thead><tr><th>날짜</th><th>종목</th><th>방향</th><th class="r">수량</th><th class="r">진입</th><th class="r">청산</th><th class="r">손익</th><th>근거</th><th>메모</th><th></th></tr></thead><tbody>'+rows.map(t=>{const v=pl(t);return`<tr><td>${esc(t.date)}</td><td>${esc(t.sym)}${t.nk?'<span class="nmtag">나무</span>':''}</td><td>${esc(t.side)}</td><td class="r">${(+t.qty).toLocaleString('ko-KR')}</td><td class="r">${(+t.in).toLocaleString('ko-KR')}</td><td class="r">${(+t.out).toLocaleString('ko-KR')}</td><td class="r ${v>=0?'up':'dn'}">${won(v)}</td><td>${esc(t.why)}</td><td style="white-space:normal;max-width:240px">${esc(t.memo)}</td><td>${t.code?`<button data-c="${t.id}" style="min-height:36px">차트</button> `:''}<button data-e="${t.id}" style="min-height:36px">수정</button> <button data-d="${t.id}" style="min-height:36px">삭제</button></td></tr>`}).join('')+'</tbody>';
+  $('#jhCnt').textContent=`${rows.length}건${q?' (검색)':''}`;
+  $('#jTable').innerHTML=rows.length?rows.map(t=>{const v=pl(t),n=x=>(+x).toLocaleString('ko-KR');return`<div class="jhr"><span class="mut">${esc(t.date.slice(2).replace(/-/g,'.'))}</span><b>${esc(t.sym)}${t.nk?'<span class="nmtag">나무</span>':''}</b><span class="jhm mut">${n(t.qty)}주 · ${n(t.in)} → ${n(t.out)}${t.side==='매도'?' · 매도 진입':''} · ${esc(t.why)}${t.memo?' · '+esc(t.memo):''}</span><b class="r ${v>=0?'up':'dn'}">${won(v)}</b><span class="jhb">${t.code?`<button data-c="${t.id}">차트</button>`:''}<button data-e="${t.id}">수정</button><button data-d="${t.id}">삭제</button></span></div>`}).join(''):'<p class="sm mut">기록이 없습니다.</p>';
   nmRender();jMonth();
 }
 const F=['Date','Sym','Side','Qty','In','Out','Why','Memo'],K=['date','sym','side','qty','in','out','why','memo'];
@@ -1782,7 +1786,7 @@ $('#jTable').addEventListener('click',e=>{const ed=e.target.closest('[data-e]'),
   if(ch){const t=J.find(x=>x.id==ch.dataset.c);if(t)jcOpen(t);return}
   if(ed){const t=J.find(x=>x.id==ed.dataset.e);editId=t.id;F.forEach((f,i)=>$('#f'+f).value=t[K[i]]);$('#fBtn').textContent='수정 저장';$('#fTitle').textContent=`${t.sym} 거래 수정`;$('#fCancel').hidden=false;$('#jForm').scrollIntoView({behavior:'smooth',block:'center'})}
   if(dl){const old=[...J];J=J.filter(x=>x.id!=dl.dataset.d);saveJ();journal();toast('삭제했습니다',()=>{J=old;saveJ();journal()})}});
-$('#jq').addEventListener('input',journal);
+$('#jq').addEventListener('input',journal);$('#jHist').open=!!store.get('pulse.jh.open',false);$('#jHist').addEventListener('toggle',()=>store.set('pulse.jh.open',$('#jHist').open));
 /* ---------- 나무증권(NH) 체결 불러오기 · 차트 ----------
    서버(마켓노트 Worker)가 본인 개인 노트 키를 확인한 뒤 나무 PLUG API로 조회합니다. 앱키는 서버에만 있습니다. */
 let NMF=store.get('pulse.namuh.fills',{}),nmBusy=false,nmMsg='',jcT=null,jcTf='5m';const JCC={};
@@ -1922,7 +1926,7 @@ setInterval(()=>nmAuto(),60000);document.addEventListener('visibilitychange',()=
 /* ---------- 체결 차트 복기 ----------
    실제 나무 체결만 씁니다. 분봉은 실시간 체결통보(체결 한 건마다 시각·가격·수량)가 있을 때만 화살표를 찍고,
    시각이 없는 체결은 가짜 위치를 만들지 않고 일봉·체결 목록으로 보여 줍니다. */
-const JB='#076a53',JS='#6942bd';/* 시안: 매수 초록, 매도 보라 */
+const JB='#0a8a5f',JS='#e0193a';/* 매수 초록(봉 아래), 매도 빨강(봉 위) */
 let jcDayV=null,jcChart=null,LWCP=null,jcSel=store.get('pulse.jc.sel',null),jcFocus=true,jcY=0;
 const lwc=()=>LWCP||(LWCP=new Promise((ok,no)=>{if(window.LightweightCharts)return ok(window.LightweightCharts);const sc=document.createElement('script');sc.src='vendor/lightweight-charts.standalone.production.js';sc.onload=()=>ok(window.LightweightCharts);sc.onerror=()=>{LWCP=null;no(Object.assign(Error('LWC'),{code:'CHART_LIB'}))};document.head.appendChild(sc)}));
 const jcKst=(d,t)=>Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+t.slice(0,2),+t.slice(2,4))/1000;/* KST 시각을 그대로 보이도록 UTC로 둡니다 */
@@ -1998,7 +2002,7 @@ function jcRender(L,box,bars,t,F,tf,day){if(jcChart){jcChart.remove();jcChart=nu
   pts.forEach(x=>{const b=bars[x.i];if(x.p<b.l-.5||x.p>b.h+.5)warn.push(`${x.t} ${x.buy?'매수':'매도'} ${jcN(x.p)}원이 그 봉의 범위(${jcN(b.l)}~${jcN(b.h)}) 밖입니다. 거래소(NXT)·시간외 체결이거나 수정주가 차이일 수 있습니다.`)});
   /* 같은 봉·같은 방향은 대표 라벨 하나에 건수 */
   const g=new Map();pts.forEach(x=>{const k=x.k+'|'+x.buy;const a=g.get(k)||{...x,n:0,qs:0,ps:0};a.n++;a.qs+=x.q;a.ps+=x.p*x.q;g.set(k,a)});
-  const mk=[...g.values()].map(a=>{const p=Math.round(a.ps/a.qs);return{time:a.k,position:a.buy?'atPriceBottom':'atPriceTop',price:p,color:a.buy?JB:JS,shape:a.buy?'arrowUp':'arrowDown',size:1.3,
+  const mk=[...g.values()].map(a=>{const p=Math.round(a.ps/a.qs);return{time:a.k,position:a.buy?'belowBar':'aboveBar',color:a.buy?JB:JS,shape:a.buy?'arrowUp':'arrowDown',size:1.7,
     text:`${a.buy?'매수':'매도'} ${jcN(p)}${a.n>1?` · ${a.n}건 ${a.qs.toLocaleString('ko-KR')}주`:` · ${a.qs.toLocaleString('ko-KR')}주`}`}}).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);
   if(mk.length)L.createSeriesMarkers(cs,mk);
   /* 점선: 연결된 첫 매수 체결 → 매도 체결 */
