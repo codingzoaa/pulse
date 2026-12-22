@@ -1866,7 +1866,8 @@ function jcView(){$('#jcWide').setAttribute('aria-pressed',!jcFocus);$('#jcFocus
 function jcRender(L,box,bars,t,F,tf,day){if(jcChart){jcChart.remove();jcChart=null}box.textContent='';jcRange=null;$('#jcOhlc').textContent='';if(!bars.length){jcView();return''}
   const rc=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;box.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c},fade=(c,a)=>{const n=(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3);return`rgba(${n.join(',')},${a})`};
   const up=rc('--up'),dn=rc('--dn'),mu=rc('--mut'),ln=rc('--line'),ink=rc('--ink'),minute=tf!=='D',step=tf==='5m'?5:1;
-  const time=b=>minute?jcKst(b.d,b.t):`${b.d.slice(0,4)}-${b.d.slice(4,6)}-${b.d.slice(6)}`;
+  /* 나무 분봉 시각은 봉이 끝나는 시각입니다(첫 1분봉 09:01, 첫 5분봉 09:05). 화면과 체결 매칭은 봉이 시작하는 시각으로 맞춥니다. */
+  const time=b=>minute?jcKst(b.d,b.t)-step*60:`${b.d.slice(0,4)}-${b.d.slice(4,6)}-${b.d.slice(6)}`;
   const ch=jcChart=L.createChart(box,{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:mu,fontFamily:getComputedStyle(document.body).fontFamily},
     grid:{vertLines:{color:ln},horzLines:{color:ln}},rightPriceScale:{borderColor:ln},timeScale:{borderColor:ln,timeVisible:minute,secondsVisible:false},
     localization:{locale:'ko-KR',priceFormatter:v=>jcN(v)},crosshair:{mode:L.CrosshairMode.Normal}});
@@ -1876,12 +1877,13 @@ function jcRender(L,box,bars,t,F,tf,day){if(jcChart){jcChart.remove();jcChart=nu
   vs.priceScale().applyOptions({scaleMargins:{top:.82,bottom:0}});cs.priceScale().applyOptions({scaleMargins:{top:.1,bottom:.22}});
   vs.setData(bars.map(b=>({time:time(b),value:b.v,color:fade(b.c>=b.o?up:dn,.3)})));
   /* 십자선 위치의 시고저종 */
-  const byT=new Map(bars.map(b=>[time(b),b])),show=b=>{if(!b)return;$('#jcOhlc').textContent=`${minute?`${b.d.slice(4,6)}/${b.d.slice(6)} ${b.t.slice(0,2)}:${b.t.slice(2,4)}`:`${b.d.slice(0,4)}/${b.d.slice(4,6)}/${b.d.slice(6)}`}　시 ${jcN(b.o)}　고 ${jcN(b.h)}　저 ${jcN(b.l)}　종 ${jcN(b.c)}`};
+  const byT=new Map(bars.map(b=>[time(b),b])),hm=b=>{const m=+b.t.slice(0,2)*60+ +b.t.slice(2,4)-step;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},show=b=>{if(!b)return;$('#jcOhlc').textContent=`${minute?`${b.d.slice(4,6)}/${b.d.slice(6)} ${hm(b)}`:`${b.d.slice(0,4)}/${b.d.slice(4,6)}/${b.d.slice(6)}`}　시 ${jcN(b.o)}　고 ${jcN(b.h)}　저 ${jcN(b.l)}　종 ${jcN(b.c)}`};
   show(bars.at(-1));ch.subscribeCrosshairMove(p=>show(p&&p.time!=null?byT.get(p.time):bars.at(-1)));
   /* 체결 점: [봉, 가격, 수량, 매수?] */
   const pts=[],idx=new Map(bars.map((b,i)=>[time(b),i])),warn=[];
   if(minute){F.filter(f=>f.date===day&&f.times&&f.times.length).forEach(f=>f.times.forEach(x=>{const m=+x.t.slice(0,2)*60+ +x.t.slice(3,5),bm=Math.floor(m/step)*step,tt=String(Math.floor(bm/60)).padStart(2,'0')+String(bm%60).padStart(2,'0'),k=jcKst(day.replace(/-/g,''),tt);
-      if(!idx.has(k)){warn.push(`${x.t.slice(0,5)} 체결은 정규장 봉 밖(시간외·NXT)이라 목록에만 있습니다.`);return}pts.push({k,i:idx.get(k),p:x.p,q:x.q,buy:f.side==='buy',t:x.t.slice(0,5)})}))}
+      let kk=k;if(!idx.has(kk)){const prev=bars.map(time).filter(v=>v<=k).pop();if(prev!=null&&k-prev<=step*60)kk=prev}/* 15:30 종가 단일가 체결은 마지막 봉으로 */
+      if(!idx.has(kk)){warn.push(`${x.t.slice(0,5)} 체결은 정규장 봉 밖(시간외·NXT)이라 목록에만 있습니다.`);return}pts.push({k:kk,i:idx.get(kk),p:x.p,q:x.q,buy:f.side==='buy',t:x.t.slice(0,5)})}))}
   else{const near=ds=>{const s=ds.replace(/-/g,'');let k=null;bars.forEach(b=>{if(b.d<=s)k=b});return k};
     F.forEach(f=>{const b=near(f.date);if(b)pts.push({k:time(b),i:idx.get(time(b)),p:f.price,q:f.use||f.qty,buy:f.side==='buy',t:f.date.slice(5).replace('-','/')})})}
   pts.forEach(x=>{const b=bars[x.i];if(x.p<b.l-.5||x.p>b.h+.5)warn.push(`${x.t} ${x.buy?'매수':'매도'} ${jcN(x.p)}원이 그 봉의 범위(${jcN(b.l)}~${jcN(b.h)}) 밖입니다. 거래소(NXT)·시간외 체결이거나 수정주가 차이일 수 있습니다.`)});
