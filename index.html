@@ -2109,7 +2109,7 @@ function jcRender(keep){const S=jcS,L=S.L,box=$('#jcBox'),bars=S.bars,minute=S.m
   S.pts=pts;
   const g=new Map();pts.forEach(x=>{const k=x.k+'|'+x.buy;const a=g.get(k)||{...x,n:0,qs:0,ps:0};a.n++;a.qs+=x.q;a.ps+=x.p*x.q;g.set(k,a)});
   const mk=[...g.values()].map(a=>{const p=Math.round(a.ps/a.qs);return{time:a.k,position:a.buy?'belowBar':'aboveBar',color:a.buy?JB:JS,shape:a.buy?'arrowUp':'arrowDown',size:1.7,
-    text:[a.buy?'매수':'매도',jcPx?jcN(p):'',jcQty?(a.n>1?`${a.n}건 ${a.qs.toLocaleString('ko-KR')}주`:`${a.qs.toLocaleString('ko-KR')}주`):''].filter(Boolean).join(' · ').replace(' · ',' ')}}).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);
+    text:[a.buy?'B':'S',jcPx?jcN(p):'',jcQty?(a.n>1?`${a.n}건 ${a.qs.toLocaleString('ko-KR')}주`:`${a.qs.toLocaleString('ko-KR')}주`):''].filter(Boolean).join(' · ').replace(' · ',' ')}}).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);
   if(mk.length)L.createSeriesMarkers(cs,mk);
   const fb=pts.filter(x=>x.buy).sort((a,b)=>a.i-b.i)[0],ls=pts.filter(x=>!x.buy).sort((a,b)=>b.i-a.i)[0];
   if(fb&&ls&&ls.i>fb.i){const lk=ch.addSeries(L.LineSeries,{color:fade(ink,.7),lineWidth:1,lineStyle:L.LineStyle.Dashed,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});lk.setData([{time:fb.k,value:fb.p},{time:ls.k,value:ls.p}])}
