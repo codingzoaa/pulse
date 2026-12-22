@@ -108,6 +108,7 @@ form.j .w{grid-column:1/-1}
 .jrohlc{display:block;margin:10px 0 4px;min-height:19px;font-size:12px;color:var(--mut)}
 #jcBox{width:100%;height:405px;position:relative;touch-action:pan-y}
 .jrledger{border-top:1px solid var(--line);padding-top:12px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.jrledger .b{color:#0a8a5f}.jrledger .s{color:#e0193a}.jrledger span{color:var(--mut)}
+#jcOv{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}#jcOv .jcbg{position:absolute;top:0;bottom:26px;background:light-dark(rgba(120,130,125,.10),rgba(200,210,205,.07))}#jcOv .jcvl{position:absolute;top:0;bottom:26px;border-left:1px dashed var(--mut);opacity:.7}#jcOv .jcgl{position:absolute;top:4px;font-size:11px;color:var(--mut);white-space:nowrap;background:var(--bg);padding:0 3px;border-radius:3px}
 #jChart.big{position:fixed;inset:0;z-index:100;overflow:auto;border-radius:0}#jChart.big #jcBox{height:max(350px,calc(100dvh - 260px))}
 .jtr{display:grid;grid-template-columns:.9fr 1.8fr 1fr 1.1fr;align-items:center;gap:4px;width:100%;padding:12px 4px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:13px;min-height:0}.jtr .r{text-align:right}.jth{margin-top:10px}
 #jtList{max-height:470px;overflow:auto}#jtList button.on{box-shadow:inset 3px 0 var(--brand);background:var(--soft)}
@@ -1169,7 +1170,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
     </div>
     <div class="jrp" id="jReplay">
       <article id="jChart">
-        <div class="jrhd"><h3>체결 차트 복기</h3><span class="sm mut" id="jcSrc"></span><div class="jrctl"><button type="button" id="jcWide">하루</button><button type="button" id="jcFocus">체결 구간</button><button type="button" id="jcBig">⛶ 확대</button></div></div>
+        <div class="jrhd"><h3>체결 차트 복기</h3><span class="sm mut" id="jcSrc"></span><div class="jrctl"><span id="jcModes" class="jrctl" role="group" aria-label="보기 범위"><button type="button" data-mode="both">전일+당일</button><button type="button" data-mode="day">당일</button><button type="button" data-mode="focus">체결 구간</button></span><button type="button" id="jcBig">⛶ 확대</button></div></div>
         <div class="jrtool"><div class="tabs" id="jcTf" role="group" aria-label="차트 주기"></div><div id="jcDay" role="group" aria-label="분봉 날짜"></div></div>
         <div class="jrname" id="jcName"></div>
         <small class="jrohlc num" id="jcOhlc"></small>
@@ -1789,7 +1790,7 @@ $('#jTable').addEventListener('click',e=>{const ed=e.target.closest('[data-e]'),
 $('#jq').addEventListener('input',journal);$('#jHist').open=!!store.get('pulse.jh.open',false);$('#jHist').addEventListener('toggle',()=>store.set('pulse.jh.open',$('#jHist').open));
 /* ---------- 나무증권(NH) 체결 불러오기 · 차트 ----------
    서버(마켓노트 Worker)가 본인 개인 노트 키를 확인한 뒤 나무 PLUG API로 조회합니다. 앱키는 서버에만 있습니다. */
-let NMF=store.get('pulse.namuh.fills',{}),nmBusy=false,nmMsg='',jcT=null,jcTf='5m';const JCC={};
+let NMF=store.get('pulse.namuh.fills',{}),nmBusy=false,nmMsg='',jcT=null,jcTf=store.get('pulse.jc.tf','5m');const JCC={};
 const nmDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const nmAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return nmDay(x)};
 async function nmReq(path){const r=await fetch(API+path,{headers:{Authorization:'Bearer '+pnKey()},cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'HTTP'+r.status),{code:j.error,status:r.status,detail:j.detail});return j}
@@ -1911,11 +1912,11 @@ $('#jCal').addEventListener('click',e=>{const b=e.target.closest('[data-jd]');if
 $('#jmSel').addEventListener('change',e=>{JM=e.target.value;store.set('pulse.jm',JM);jF=null;jcSel=null;jMonth()});
 $('#jmReset').addEventListener('click',()=>{jF=null;jcSel=null;jMonth()});
 $('#jtrPl').addEventListener('click',()=>{jtrDd=false;jMonth()});$('#jtrDd').addEventListener('click',()=>{jtrDd=true;jMonth()});
-/* 매일 자동 업데이트: 매매일지를 열 때와 열어 둔 동안 5분마다, 마지막으로 받은 날의 전날부터 오늘까지 체결을 다시 받습니다. */
+/* 매일 자동 업데이트: 서버가 거래일 08:00~20:00 30분마다 체결을 받아 두고, 화면은 매매일지를 열 때와 열어 둔 동안(08~20시) 30분마다, 마지막으로 받은 날의 전날부터 오늘까지 체결을 다시 받습니다. */
 let nmAutoAt=0;
 async function nmAuto(force){if(!LIVE_HOST||nmBusy||!pnKey()||route!=='journal'||document.hidden)return;
   const ks=Object.keys(NMF).sort(),last=store.get('pulse.namuh.sync','')||ks.at(-1);if(!last&&!store.get('pulse.namuh.at',0))return;/* 처음 한 번은 직접 기간을 골라 불러옵니다 */
-  if(Date.now()-nmAutoAt<(force?60000:5*60000))return;nmAutoAt=Date.now();
+  const kh=new Date(Date.now()+9*3600e3).getUTCHours();if(!force&&(kh<8||kh>=20||Date.now()-nmAutoAt<30*60000))return;if(force&&Date.now()-nmAutoAt<60000)return;nmAutoAt=Date.now();
   const today=nmDay(new Date()),from=last?(nmAdd(last,-1)<nmAdd(today,-30)?nmAdd(today,-30):nmAdd(last,-1)):nmAdd(today,-7);
   nmBusy=true;try{const r=await nmReq(`/api/namuh/fills?from=${from}&to=${today}`);for(let d=from;d<=today;d=nmAdd(d,1))delete NMF[d];r.fills.forEach(f=>{(NMF[f.date]??=[]).push(f)});store.set('pulse.namuh.fills',NMF);
     const m=nmMerge();store.set('pulse.namuh.at',Date.now());store.set('pulse.namuh.sync',today);nmMsg=`자동 업데이트: ${from} ~ ${today} 체결 ${r.fills.length}건${m.add?`, 새 거래 ${m.add}건`:''}.`;if(m.add)toast(`새 거래 ${m.add}건을 불러왔습니다`)}
@@ -1927,7 +1928,7 @@ setInterval(()=>nmAuto(),60000);document.addEventListener('visibilitychange',()=
    실제 나무 체결만 씁니다. 분봉은 실시간 체결통보(체결 한 건마다 시각·가격·수량)가 있을 때만 화살표를 찍고,
    시각이 없는 체결은 가짜 위치를 만들지 않고 일봉·체결 목록으로 보여 줍니다. */
 const JB='#0a8a5f',JS='#e0193a';/* 매수 초록(봉 아래), 매도 빨강(봉 위) */
-let jcDayV=null,jcChart=null,LWCP=null,jcSel=store.get('pulse.jc.sel',null),jcFocus=true,jcY=0;
+let jcDayV=null,jcChart=null,LWCP=null,jcSel=store.get('pulse.jc.sel',null),jcMode=store.get('pulse.jc.mode','both'),jcY=0;
 const lwc=()=>LWCP||(LWCP=new Promise((ok,no)=>{if(window.LightweightCharts)return ok(window.LightweightCharts);const sc=document.createElement('script');sc.src='vendor/lightweight-charts.standalone.production.js';sc.onload=()=>ok(window.LightweightCharts);sc.onerror=()=>{LWCP=null;no(Object.assign(Error('LWC'),{code:'CHART_LIB'}))};document.head.appendChild(sc)}));
 const jcKst=(d,t)=>Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+t.slice(0,2),+t.slice(2,4))/1000;/* KST 시각을 그대로 보이도록 UTC로 둡니다 */
 const jcN=v=>Math.round(v).toLocaleString('ko-KR');
@@ -1939,7 +1940,7 @@ function jcFills(t){const [,acct,sd,sno]=t.nk.split('|'),out=[];
     :(t.buys||[]).flatMap(d=>(NMF[d]||[]).filter(f=>f.acct===acct&&f.code===t.code&&f.side==='buy'));
   out.push(...buys);if(sell)out.push(sell);return out}
 function jcOpen(t){jcPick(t.id,true)}
-function jcPick(id,scroll){const t=J.find(x=>x.id==id);if(!t)return;if(!t.date.startsWith(JM)||!jListed().includes(t)){JM=t.date.slice(0,7);jF=null;jMonth()}jcSel=t.id;store.set('pulse.jc.sel',jcSel);jcT=t;jcTf='5m';jcDayV=t.date;jcFocus=true;jcList();jcDraw();if(scroll)$('#jChart').scrollIntoView({behavior:'smooth',block:'start'})}
+function jcPick(id,scroll){const t=J.find(x=>x.id==id);if(!t)return;if(!t.date.startsWith(JM)||!jListed().includes(t)){JM=t.date.slice(0,7);jF=null;jMonth()}jcSel=t.id;store.set('pulse.jc.sel',jcSel);jcT=t;jcDayV=t.date;jcList();jcDraw();if(scroll)$('#jChart').scrollIntoView({behavior:'smooth',block:'start'})}
 function jcList(){const all=jcTrades();$('#jReplay').hidden=!all.length;if(!all.length)return;
   const T=jListed(),A=jMonthA||jAnalyze();
   const prev=jcSel;if(!T.some(t=>t.id==jcSel))jcSel=T.length?T[0].id:null;
@@ -1948,71 +1949,124 @@ function jcList(){const all=jcTrades();$('#jReplay').hidden=!all.length;if(!all.
   $('#jtList').innerHTML=T.length?T.map(t=>{const v=jPnl(t,A),fs=jcFills(t).filter(f=>f.side==='buy'),ft=fs.flatMap(f=>f.times||[]).map(x=>x.t).sort()[0],ent=ft?ft.slice(0,5):((t.buys||[])[0]||'').slice(5).replace('-','/');
     return`<button type="button" class="jtr${t.id==jcSel?' on':''}" data-jt="${t.id}"><span>${esc(t.date.slice(5).replace('-','/'))}</span><b>${esc(t.sym)}</b><span class="mut">${esc(ent||'–')}</span><b class="r ${jCol(v)}">${esc(jWon(v).replace('원',''))}</b></button>`}).join(''):`<p class="sm mut" style="padding:12px 4px">이 범위에는 차트로 볼 수 있는 나무 거래가 없습니다.</p>`;
   $('#jtList').scrollTop=top;
-  if(jcSel!=prev||!jcT||!J.includes(jcT)){jcT=J.find(x=>x.id==jcSel)||null;if(jcT){jcTf='5m';jcDayV=jcT.date;jcFocus=true;jcDraw()}}}
+  if(jcSel!=prev||!jcT||!J.includes(jcT)){jcT=J.find(x=>x.id==jcSel)||null;if(jcT){jcDayV=jcT.date;jcDraw()}}}
 $('#jtList').addEventListener('click',e=>{const b=e.target.closest('[data-jt]');if(!b)return;jcPick(b.dataset.jt,innerWidth<1000)});
-$('#jcTf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;jcTf=b.dataset.tf;jcDraw()});
-$('#jcDay').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;jcDayV=b.dataset.day;jcDraw()});
-$('#jcWide').addEventListener('click',()=>{jcFocus=false;jcView()});$('#jcFocus').addEventListener('click',()=>{jcFocus=true;jcView()});
+$('#jcTf').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;jcTf=b.dataset.tf;store.set('pulse.jc.tf',jcTf);jcDraw()});
+$('#jcDay').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;jcDayV=b.dataset.day;jcMode='day';store.set('pulse.jc.mode',jcMode);if(jcS)jcRender()});
+$('#jcModes').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;jcMode=b.dataset.mode;store.set('pulse.jc.mode',jcMode);jcView()});
 function jcBig(on){const el=$('#jChart');if(on){jcY=scrollY;el.classList.add('big');document.body.style.overflow='hidden'}else{el.classList.remove('big');document.body.style.overflow='';scrollTo(0,jcY)}$('#jcBig').textContent=on?'닫기':'⛶ 확대'}
 $('#jcBig').addEventListener('click',()=>jcBig(!$('#jChart').classList.contains('big')));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#jChart').classList.contains('big'))jcBig(false)});
+/* 분봉은 직전 거래일부터 이어 붙입니다. 거래일 목록은 실제 일봉에서 가져오므로 주말·공휴일은 자연히 건너뜁니다.
+   시세 기준은 한 차트 안에서 하나로 맞춥니다: 2026-09-14 이후는 KRX+NXT 통합 전체장(08:00~20:00), 그 전이거나 통합 자료가 없으면 KRX 정규장. */
+const JC_CAP={'1m':4,'5m':12},JC_MORE={'1m':1,'5m':3},JC_UNT='2026-09-14';
+const jcD=d=>d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);
+const jcFetchC=(key,path)=>JCC[key]||(JCC[key]=nmReq(path).catch(e=>{delete JCC[key];throw e}));
+const jcDaily=(code,end)=>jcFetchC(`${code}|D|${end||''}`,`/api/namuh/chart?code=${encodeURIComponent(code)}&tf=D${end?'&end='+end:''}`);
+const jcDayBars=(code,tf,day,mkt)=>jcFetchC(`${code}|${tf}|${day}|${mkt}`,`/api/namuh/chart?code=${encodeURIComponent(code)}&tf=${tf}&end=${day}&mkt=${mkt}`);
+let jcS=null;/* 지금 그린 차트의 상태 */
 async function jcDraw(){const t=jcT=jcT&&J.includes(jcT)?jcT:J.find(x=>x.id==jcSel);if(!t)return;
-  const F=jcFills(t),days=[...new Set([...(t.buys||[]),t.date])].sort(),minute=jcTf!=='D';if(!days.includes(jcDayV))jcDayV=t.date;
+  const F=jcFills(t),fd=[...new Set([...(t.buys||[]),...F.map(f=>f.date),t.date])].sort(),minute=jcTf!=='D';if(!fd.includes(jcDayV))jcDayV=t.date;
   $('#jcTf').innerHTML=[['1m','1분봉'],['5m','5분봉'],['D','일봉']].map(([v,l])=>`<button type="button" data-tf="${v}" aria-pressed="${v===jcTf}">${l}</button>`).join('');
-  $('#jcDay').innerHTML=minute&&days.length>1?days.map(d=>`<button type="button" data-day="${esc(d)}" aria-pressed="${d===jcDayV}">${esc(d.slice(5).replace('-','/'))} ${d===t.date?'매도':'매수'}</button>`).join(''):'';
   const v=jPnl(t,jMonthA||jAnalyze()),r=t.src?v/t.src.reduce((a,x)=>a+x.qty*x.price,0)*100:(t.out/t.in-1)*100;
   $('#jcName').innerHTML=`<b>${esc(t.sym)} <small>${esc(t.date.slice(5).replace('-','/'))} 청산 · ${(+t.qty).toLocaleString('ko-KR')}주</small></b><b class="${v>=0?'up':'dn'}">${esc((v>=0?'+':'-')+jcN(Math.abs(v)))}원 <small class="${v>=0?'up':'dn'}">${r>=0?'+':''}${r.toFixed(2)}%</small></b>`;
   $('#jcLedger').innerHTML=F.length?F.flatMap(f=>{const b=f.side==='buy',c=b?'b':'s',w=b?'▲ 매수':'▼ 매도';
     return f.times&&f.times.length?f.times.map(x=>`<b class="${c}">${w} ${esc(f.date.slice(5).replace('-','/'))} ${esc(x.t.slice(0,5))} · ${jcN(x.p)}원</b><span>${x.q.toLocaleString('ko-KR')}주</span>`)
       :[`<b class="${c}">${w} ${esc(f.date.slice(5).replace('-','/'))} · 평균 ${jcN(f.price)}원</b><span>${(f.use||f.qty).toLocaleString('ko-KR')}주 · 시각 기록 없음</span>`]}).join(''):'<span>이 거래의 체결 원본이 이 브라우저에 없습니다. 위에서 해당 기간을 다시 불러오세요.</span>';
   const box=$('#jcBox');if(!LIVE_HOST){box.textContent='';$('#jcNote').textContent='차트는 codingzoaa.github.io/pulse 에서만 불러옵니다.';return}
-  const day=minute?jcDayV:null,key=`${t.code}|${jcTf}|${day||''}`,want=t.id+'|'+jcTf+'|'+(day||'');$('#jcNote').textContent='차트 불러오는 중…';
-  try{const [L,d]=await Promise.all([lwc(),JCC[key]||(JCC[key]=nmReq(`/api/namuh/chart?code=${encodeURIComponent(t.code)}&tf=${jcTf}${day?'&end='+day:''}`).catch(e=>{delete JCC[key];throw e}))]);
-    if(jcT!==t||t.id+'|'+jcTf+'|'+(jcTf==='D'?'':jcDayV)!==want)return;
-    $('#jcSrc').textContent={'1m':'1분봉','5m':'5분봉',D:'일봉'}[jcTf]+' · 실제 시세';
-    const warn=jcRender(L,box,d.bars,t,F,jcTf,day);
-    const dayF=F.filter(f=>f.date===day),hasT=dayF.some(f=>f.times&&f.times.length);
-    $('#jcNote').textContent=`${d.source} · `+(!d.bars.length?'이 날짜의 봉 자료가 없습니다. 일봉과 아래 체결 목록으로 확인하세요.':minute?(hasT?'화살표는 실시간 체결통보로 받은 체결 한 건마다 실제 시각의 봉, 실제 체결가에 찍었습니다. 분할 체결은 각각 표시하고 같은 봉에 겹치면 건수로 묶습니다.':dayF.length?'이 날 체결은 시각 기록이 없어 분봉에 화살표를 찍지 않았습니다(실시간 체결 기록은 2026-12-22 장부터). 일봉과 아래 체결 목록으로 확인하세요.':'이 날은 이 거래의 체결이 없습니다.'):'화살표는 주문(분할 체결)별 평균 체결가를 그날 봉에 찍었습니다.')+(warn?' '+warn:'')}
+  const want=t.id+'|'+jcTf;$('#jcNote').textContent='차트 불러오는 중…';
+  try{const [L,dd]=await Promise.all([lwc(),jcDaily(t.code)]);if(jcT!==t||t.id+'|'+jcTf!==want)return;
+    const TD=dd.bars.map(b=>jcD(b.d)),daily=new Map(dd.bars.map(b=>[jcD(b.d),b]));
+    const S={t,F,tf:jcTf,minute,TD,daily,fd,L,dd,want,days:[],bars:[],mkt:'KRX',more:true,loading:false,note:''};
+    if(minute){const f0=fd[0],last=fd.at(-1),i0=TD.findIndex(d=>d>=f0),prev=i0>0?TD[i0-1]:null;
+      let days=TD.filter(d=>d>=(prev||f0)&&d<=last);if(!days.length)days=fd;/* 일봉에 없는 날(오늘 장 시작 전 등)은 체결일 그대로 */
+      let cut=0;if(days.length>JC_CAP[jcTf]){const keep=new Set([...days.slice(-JC_CAP[jcTf]),prev,...fd].filter(Boolean)),n0=days.length;days=days.filter(d=>keep.has(d));cut=n0-days.length}
+      S.prevDay=prev;S.mkt=days[0]>=JC_UNT?'UNT':'KRX';
+      let got=await Promise.all(days.map(d=>jcDayBars(t.code,jcTf,d,S.mkt).catch(()=>null)));
+      if(S.mkt==='UNT'&&got.some(g=>g&&g.basis==='KRX')){S.mkt='KRX';got=await Promise.all(days.map(d=>jcDayBars(t.code,jcTf,d,'KRX').catch(()=>null)))}
+      if(jcT!==t||t.id+'|'+jcTf!==want)return;
+      S.days=days.filter((d,i)=>got[i]&&got[i].bars.length);S.bars=got.flatMap(g=>g?g.bars:[]);S.source=(got.find(Boolean)||dd).source;
+      const miss=days.filter((d,i)=>!got[i]||!got[i].bars.length);S.note=[cut?`보유 기간이 길어 체결이 없는 중간 ${cut}거래일은 건너뛰고 이었습니다(점선 옆 날짜 참고).`:'',miss.length?`${miss.map(d=>d.slice(5).replace('-','/')).join(', ')} 분봉은 나무에서 받지 못해 비워 두었습니다.`:''].filter(Boolean).join(' ')}
+    else{S.bars=dd.bars;S.source=dd.source}
+    jcS=S;jcRender();}
   catch(e){$('#jcNote').textContent=e.code==='CHART_LIB'?'차트 라이브러리를 불러오지 못했습니다.':nmErr(e)}}
-let jcRange=null;
-function jcView(){$('#jcWide').setAttribute('aria-pressed',!jcFocus);$('#jcFocus').setAttribute('aria-pressed',jcFocus);if(!jcChart)return;const ts=jcChart.timeScale();if(jcFocus&&jcRange)ts.setVisibleLogicalRange(jcRange);else ts.fitContent()}
-function jcRender(L,box,bars,t,F,tf,day){if(jcChart){jcChart.remove();jcChart=null}box.textContent='';jcRange=null;$('#jcOhlc').textContent='';if(!bars.length){jcView();return''}
+/* 과거 구간으로 끌면 이전 거래일(분봉) 또는 더 오래된 일봉을 더 받아 앞에 붙입니다. */
+async function jcMore(){const S=jcS;if(!S||S.loading||!S.more)return;S.loading=true;
+  try{let add=[];
+    if(S.minute){const first=S.days[0]||S.fd[0],i=S.TD.indexOf(first),ds=S.TD.slice(Math.max(0,i-JC_MORE[S.tf]),Math.max(0,i));if(!ds.length){S.more=false;return}
+      const got=await Promise.all(ds.map(d=>jcDayBars(S.t.code,S.tf,d,S.mkt).catch(()=>null)));if(jcS!==S)return;
+      add=got.flatMap(g=>g?g.bars:[]);S.days=[...ds.filter((d,k)=>got[k]&&got[k].bars.length),...S.days];if(!add.length&&ds[0]===S.TD[0])S.more=false}
+    else{const e=S.bars[0];if(!e){S.more=false;return}const d=new Date(Date.UTC(+e.d.slice(0,4),+e.d.slice(4,6)-1,+e.d.slice(6,8)-1)).toISOString().slice(0,10);
+      const g=await jcDaily(S.t.code,d).catch(()=>null);if(jcS!==S)return;add=(g?g.bars:[]).filter(b=>b.d<e.d);if(!add.length)S.more=false}
+    if(add.length){const r=jcChart&&jcChart.timeScale().getVisibleLogicalRange();S.bars=[...add,...S.bars];jcRender(r?{from:r.from+add.length,to:r.to+add.length}:null)}}
+  finally{S.loading=false}}
+function jcView(){const S=jcS;$$('#jcModes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===jcMode));
+  if(!S)return;const minute=S.minute;
+  $('#jcDay').innerHTML=minute&&S.fd.length>1?S.fd.map(d=>`<button type="button" data-day="${esc(d)}" aria-pressed="${jcMode==='day'&&d===jcDayV}">${esc(d.slice(5).replace('-','/'))} ${d===S.t.date?'매도':'매수'}</button>`).join(''):'';
+  $$('#jcModes button').forEach(b=>{b.hidden=!minute&&b.dataset.mode==='day'});
+  if(!jcChart||!S.bars.length)return;const ts=jcChart.timeScale(),idx=S.idx,n=S.bars.length;
+  const span=days=>{const a=S.bars.findIndex(b=>days.includes(jcD(b.d))),z=S.bars.map(b=>days.includes(jcD(b.d))).lastIndexOf(true);return a<0?null:{from:a-1,to:z+2}};
+  let r=null;
+  if(jcMode==='focus'&&S.pts.length){const lo=Math.min(...S.pts.map(x=>x.i)),hi=Math.max(...S.pts.map(x=>x.i)),pad=minute?(innerWidth<500?6:11):(innerWidth<500?10:25);r={from:Math.max(0,lo-pad),to:Math.min(n-1,hi+pad)}}
+  else if(minute&&jcMode==='day')r=span([jcDayV]);
+  else if(minute)r=span(S.days.filter(d=>d>=(S.prevDay||S.fd[0])));
+  else{const s=S.fd[0].replace(/-/g,''),fi=S.bars.findIndex(b=>b.d>=s),li=S.bars.findIndex(b=>b.d>=S.t.date.replace(/-/g,''));if(fi>=0)r={from:Math.max(0,fi-25),to:Math.min(n-1,(li<0?n-1:li)+25)}}
+  if(r)ts.setVisibleLogicalRange(r);else ts.fitContent();jcOv()}
+/* 거래일 경계(세로 점선·갭)와 체결 전 구간(회색 배경)은 차트 위에 얇은 층으로 그립니다. */
+function jcOv(){const S=jcS,ov=$('#jcOv');if(!ov)return;if(!S||!jcChart||!S.minute||!S.bars.length){ov.innerHTML='';return}
+  const ts=jcChart.timeScale(),bs=ts.options().barSpacing,W=$('#jcBox').clientWidth-(S.cs.priceScale().width()||0),x=i=>ts.logicalToCoordinate(i),cl=v=>Math.max(0,Math.min(W,v));
+  const first=S.fd[0],h=[];S.starts.forEach(({i,d},k)=>{const xl=x(i)-bs/2;
+    if(d<first){const nx=k+1<S.starts.length?x(S.starts[k+1].i)-bs/2:x(S.bars.length-1)+bs/2,l=cl(xl),r=cl(nx);if(r>l)h.push(`<i class="jcbg" style="left:${l}px;width:${r-l}px"></i>`)}
+    if(k>0&&xl>=0&&xl<=W){const g=S.gap[d];h.push(`<i class="jcvl" style="left:${xl}px"></i><span class="jcgl" style="left:${xl+4}px">${esc(d.slice(5).replace('-','/'))}${g!=null?` · 갭 <b class="${g>0?'up':g<0?'dn':''}">${g>0?'+':''}${g.toFixed(2)}%</b>`:''}</span>`)}});
+  ov.innerHTML=h.join('')}
+function jcRender(keep){const S=jcS,L=S.L,box=$('#jcBox'),bars=S.bars,minute=S.minute,tf=S.tf,t=S.t,F=S.F;
+  if(jcChart){jcChart.remove();jcChart=null}box.textContent='';$('#jcOhlc').textContent='';
+  $('#jcSrc').textContent={'1m':'1분봉','5m':'5분봉',D:'일봉'}[tf]+(minute?` · ${S.mkt==='UNT'?'KRX+NXT 통합':'KRX 정규장'}`:' · KRX');
+  if(!bars.length){$('#jcNote').textContent=`${S.source||''} · 받을 수 있는 봉 자료가 없습니다. 아래 체결 목록으로 확인하세요.`;jcView();return}
   const rc=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;box.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c},fade=(c,a)=>{const n=(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3);return`rgba(${n.join(',')},${a})`};
-  const up=rc('--up'),dn=rc('--dn'),mu=rc('--mut'),ln=rc('--line'),ink=rc('--ink'),minute=tf!=='D',step=tf==='5m'?5:1;
-  /* 나무 분봉 시각은 봉이 끝나는 시각입니다(첫 1분봉 09:01, 첫 5분봉 09:05). 화면과 체결 매칭은 봉이 시작하는 시각으로 맞춥니다. */
+  const up=rc('--up'),dn=rc('--dn'),mu=rc('--mut'),ln=rc('--line'),ink=rc('--ink'),step=tf==='5m'?5:1;
+  /* 나무 분봉 시각은 봉이 끝나는 시각입니다(첫 1분봉 09:01). 봉 시작 시각으로 맞춥니다. */
   const time=b=>minute?jcKst(b.d,b.t)-step*60:`${b.d.slice(0,4)}-${b.d.slice(4,6)}-${b.d.slice(6)}`;
   const ch=jcChart=L.createChart(box,{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:mu,fontFamily:getComputedStyle(document.body).fontFamily},
     grid:{vertLines:{color:ln},horzLines:{color:ln}},rightPriceScale:{borderColor:ln},timeScale:{borderColor:ln,timeVisible:minute,secondsVisible:false},
+    handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true},
     localization:{locale:'ko-KR',priceFormatter:v=>jcN(v)},crosshair:{mode:L.CrosshairMode.Normal}});
-  const cs=ch.addSeries(L.CandlestickSeries,{upColor:up,downColor:dn,borderUpColor:up,borderDownColor:dn,wickUpColor:up,wickDownColor:dn,priceLineVisible:false});
+  const ov=document.createElement('div');ov.id='jcOv';box.appendChild(ov);
+  const cs=S.cs=ch.addSeries(L.CandlestickSeries,{upColor:up,downColor:dn,borderUpColor:up,borderDownColor:dn,wickUpColor:up,wickDownColor:dn,priceLineVisible:false});
   cs.setData(bars.map(b=>({time:time(b),open:b.o,high:b.h,low:b.l,close:b.c})));
   const vs=ch.addSeries(L.HistogramSeries,{priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
   vs.priceScale().applyOptions({scaleMargins:{top:.82,bottom:0}});cs.priceScale().applyOptions({scaleMargins:{top:.1,bottom:.22}});
   vs.setData(bars.map(b=>({time:time(b),value:b.v,color:fade(b.c>=b.o?up:dn,.3)})));
-  /* 십자선 위치의 시고저종 */
   const byT=new Map(bars.map(b=>[time(b),b])),hm=b=>{const m=+b.t.slice(0,2)*60+ +b.t.slice(2,4)-step;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},show=b=>{if(!b)return;$('#jcOhlc').textContent=`${minute?`${b.d.slice(4,6)}/${b.d.slice(6)} ${hm(b)}`:`${b.d.slice(0,4)}/${b.d.slice(4,6)}/${b.d.slice(6)}`}　시 ${jcN(b.o)}　고 ${jcN(b.h)}　저 ${jcN(b.l)}　종 ${jcN(b.c)}`};
   show(bars.at(-1));ch.subscribeCrosshairMove(p=>show(p&&p.time!=null?byT.get(p.time):bars.at(-1)));
-  /* 체결 점: [봉, 가격, 수량, 매수?] */
-  const pts=[],idx=new Map(bars.map((b,i)=>[time(b),i])),warn=[];
-  if(minute){F.filter(f=>f.date===day&&f.times&&f.times.length).forEach(f=>f.times.forEach(x=>{const m=+x.t.slice(0,2)*60+ +x.t.slice(3,5),bm=Math.floor(m/step)*step,tt=String(Math.floor(bm/60)).padStart(2,'0')+String(bm%60).padStart(2,'0'),k=jcKst(day.replace(/-/g,''),tt);
-      let kk=k;if(!idx.has(kk)){const prev=bars.map(time).filter(v=>v<=k).pop();if(prev!=null&&k-prev<=step*60)kk=prev}/* 15:30 종가 단일가 체결은 마지막 봉으로 */
-      if(!idx.has(kk)){warn.push(`${x.t.slice(0,5)} 체결은 정규장 봉 밖(시간외·NXT)이라 목록에만 있습니다.`);return}pts.push({k:kk,i:idx.get(kk),p:x.p,q:x.q,buy:f.side==='buy',t:x.t.slice(0,5)})}))}
+  /* 거래일 시작 위치, 전일 종가 대비 시가 갭(일봉 KRX 시가·종가 기준) */
+  S.starts=[];S.gap={};if(minute){bars.forEach((b,i)=>{const d=jcD(b.d);if(!i||bars[i-1].d!==b.d)S.starts.push({i,d})});
+    S.starts.forEach(({d})=>{const k=S.TD.indexOf(d),o=S.daily.get(d),p=k>0?S.daily.get(S.TD[k-1]):null;if(o&&p&&p.c)S.gap[d]=(o.o/p.c-1)*100})}
+  /* 체결 점 */
+  const pts=[],idx=new Map(bars.map((b,i)=>[time(b),i])),keys=bars.map(time),warn=[];
+  if(minute){F.filter(f=>f.times&&f.times.length&&S.days.includes(f.date)).forEach(f=>f.times.forEach(x=>{const m=+x.t.slice(0,2)*60+ +x.t.slice(3,5),bm=Math.floor(m/step)*step,tt=String(Math.floor(bm/60)).padStart(2,'0')+String(bm%60).padStart(2,'0'),k=jcKst(f.date.replace(/-/g,''),tt);
+      let kk=k;if(!idx.has(kk)){const prev=keys.filter(v=>v<=k).pop();if(prev!=null&&k-prev<=step*60)kk=prev}
+      if(!idx.has(kk)){warn.push(`${x.t.slice(0,5)} 체결은 ${S.mkt==='UNT'?'받은 봉 범위':'KRX 정규장'} 밖이라 목록에만 있습니다.`);return}pts.push({k:kk,i:idx.get(kk),p:x.p,q:x.q,buy:f.side==='buy',t:x.t.slice(0,5)})}))}
   else{const near=ds=>{const s=ds.replace(/-/g,'');let k=null;bars.forEach(b=>{if(b.d<=s)k=b});return k};
     F.forEach(f=>{const b=near(f.date);if(b)pts.push({k:time(b),i:idx.get(time(b)),p:f.price,q:f.use||f.qty,buy:f.side==='buy',t:f.date.slice(5).replace('-','/')})})}
-  pts.forEach(x=>{const b=bars[x.i];if(x.p<b.l-.5||x.p>b.h+.5)warn.push(`${x.t} ${x.buy?'매수':'매도'} ${jcN(x.p)}원이 그 봉의 범위(${jcN(b.l)}~${jcN(b.h)}) 밖입니다. 거래소(NXT)·시간외 체결이거나 수정주가 차이일 수 있습니다.`)});
-  /* 같은 봉·같은 방향은 대표 라벨 하나에 건수 */
+  pts.forEach(x=>{const b=bars[x.i];if(x.p<b.l-.5||x.p>b.h+.5)warn.push(`${x.t} ${x.buy?'매수':'매도'} ${jcN(x.p)}원이 그 봉의 범위(${jcN(b.l)}~${jcN(b.h)}) 밖입니다.`)});
+  S.pts=pts;
   const g=new Map();pts.forEach(x=>{const k=x.k+'|'+x.buy;const a=g.get(k)||{...x,n:0,qs:0,ps:0};a.n++;a.qs+=x.q;a.ps+=x.p*x.q;g.set(k,a)});
   const mk=[...g.values()].map(a=>{const p=Math.round(a.ps/a.qs);return{time:a.k,position:a.buy?'belowBar':'aboveBar',color:a.buy?JB:JS,shape:a.buy?'arrowUp':'arrowDown',size:1.7,
     text:`${a.buy?'매수':'매도'} ${jcN(p)}${a.n>1?` · ${a.n}건 ${a.qs.toLocaleString('ko-KR')}주`:` · ${a.qs.toLocaleString('ko-KR')}주`}`}}).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);
   if(mk.length)L.createSeriesMarkers(cs,mk);
-  /* 점선: 연결된 첫 매수 체결 → 매도 체결 */
   const fb=pts.filter(x=>x.buy).sort((a,b)=>a.i-b.i)[0],ls=pts.filter(x=>!x.buy).sort((a,b)=>b.i-a.i)[0];
   if(fb&&ls&&ls.i>fb.i){const lk=ch.addSeries(L.LineSeries,{color:fade(ink,.7),lineWidth:1,lineStyle:L.LineStyle.Dashed,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});lk.setData([{time:fb.k,value:fb.p},{time:ls.k,value:ls.p}])}
   else if(!minute||pts.length)[[+t.in,JB,'평균 매수'],[+t.out,JS,'평균 매도']].forEach(([p,c,l])=>cs.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:L.LineStyle.Dashed,axisLabelVisible:true,title:l}));
-  /* 체결 구간: 첫 체결~마지막 체결 앞뒤로 여유 */
-  if(pts.length){const lo=Math.min(...pts.map(x=>x.i)),hi=Math.max(...pts.map(x=>x.i)),pad=minute?(innerWidth<500?6:11):(innerWidth<500?10:25);jcRange={from:Math.max(0,lo-pad),to:Math.min(bars.length-1,hi+pad)}}
-  else if(!minute){const s=((t.buys||[])[0]||t.date).replace(/-/g,''),fi=bars.findIndex(b=>b.d>=s),li=bars.findIndex(b=>b.d>=t.date.replace(/-/g,''));if(fi>=0)jcRange={from:Math.max(0,fi-25),to:Math.min(bars.length-1,(li<0?bars.length-1:li)+25)}}
-  jcView();return [...new Set(warn)].slice(0,3).join(' ')}
+  /* 전일 종가: 선택한 날(당일)의 직전 거래일 KRX 종가 */
+  let pc=null;if(minute){const k=S.TD.indexOf(jcDayV),p=k>0?S.daily.get(S.TD[k-1]):null;if(p){pc=p.c;cs.createPriceLine({price:p.c,color:mu,lineWidth:1,lineStyle:L.LineStyle.Dotted,axisLabelVisible:true,title:'전일 종가'})}}
+  const gd=S.gap[jcDayV];
+  $('#jcNote').textContent=[S.source,minute?(S.prevDay&&S.days.includes(S.prevDay)?`직전 거래일 ${S.prevDay.slice(5).replace('-','/')}부터 이어 붙였습니다(회색은 진입 전 구간).`:'직전 거래일 분봉은 받지 못해 체결일부터 보여 줍니다.'):'',
+    minute&&gd!=null?`${jcDayV.slice(5).replace('-','/')} 시가 갭 ${gd>0?'+':''}${gd.toFixed(2)}%(전일 종가 ${jcN(pc)} 기준, KRX 일봉).`:'',
+    minute&&!pts.length?'이 구간 체결은 시각 기록이 없어 분봉에 화살표를 찍지 않았습니다(실시간 기록은 2026-12-22 장부터). 아래 체결 목록과 일봉으로 확인하세요.':'',
+    '휠로 확대·축소, 끌어서 이동합니다. 왼쪽 끝으로 가면 이전 구간을 더 불러옵니다.',S.note,[...new Set(warn)].slice(0,3).join(' ')].filter(Boolean).join(' ');
+  const tsc=ch.timeScale();tsc.subscribeVisibleLogicalRangeChange(r=>{jcOv();if(r&&r.from<8)jcMore()});ch.subscribeSizeChange&&ch.subscribeSizeChange(()=>jcOv());
+  if(keep){tsc.setVisibleLogicalRange(keep);jcOv();$$('#jcModes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===jcMode))}else jcView()}
 
 /* ---------- 수급 ---------- */
 const INV=[{k:'p',n:'개인',c:'var(--c1)'},{k:'f',n:'외국인',c:'var(--c2)'},{k:'i',n:'기관',c:'var(--c3)'}];
