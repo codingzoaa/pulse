@@ -651,6 +651,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
 .tfc{border-top:3px solid var(--k);padding:12px 14px}.tfh{display:flex;justify-content:space-between;align-items:center;gap:8px}.tfh h3{margin:0;font-size:17px}
 .tfrk{font-size:12px;color:#fff;background:var(--up);padding:1px 6px;margin-left:4px;vertical-align:2px}.tfamt{border:1px solid var(--line);padding:2px 8px;font-size:15px}
 .tfwhy{background:var(--soft);padding:8px 10px;margin:8px 0 4px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tfwhy:has(details){display:block;-webkit-line-clamp:unset}
 .tfc ul{list-style:none;margin:0;padding:0}.tfr{padding:8px 4px;border-top:1px solid var(--line)}.tfr:first-child{border-top:0}.tfr.st{background:light-dark(#fbf3d9,#2a2512)}
 .tfr .l1,.tfr .l2{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.tfr .l1 .nm{font-weight:700;color:var(--ink);text-decoration:none}.tfr .l1 b{margin-left:auto}.tfr .l2{margin-top:2px}
 .ul{text-decoration:underline;text-decoration-color:var(--up);text-decoration-thickness:2px;text-underline-offset:3px}.tfr .nm.ul{text-decoration:underline;text-decoration-color:var(--up);text-decoration-thickness:2px;text-underline-offset:3px}
@@ -696,7 +697,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
 }
 .tfsc{margin:2px 0 6px}
 .thai{color:var(--ink);line-height:1.5}
-.whysrc{display:block;color:var(--mut);font-size:12px;line-height:1.45;margin-top:2px}
+.whysrc{color:var(--mut);font-size:12px;line-height:1.45;margin-top:2px}.whysrc summary{cursor:pointer;width:max-content}.whysrc>span{display:block;padding-left:12px}
 .ipcap{font-size:13px;font-weight:600;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--bg2,#f2f3ef);white-space:nowrap;vertical-align:middle}
 .ivmh{font-size:15px;margin:6px 0 6px}.ivmk>div+div{margin-top:18px}
 .tfch{margin:12px 0}
@@ -1598,7 +1599,7 @@ function themeFlow(){tfLoad();newsLoad();thmLoad();const el=$('#tfBody'),D=tfDat
   const top=R.slice(0,6),t6=top.reduce((a,t)=>a+t.amt,0),sh=v=>t6?v/t6*100:0;
   const bar=`<div class="card tfshare"><div class="tfbar">${top.map(t=>`<i style="width:${sh(t.amt)}%;background:${col[t.n]}" title="${esc(t.n)} ${amtF(t.amt)} · ${sh(t.amt).toFixed(0)}%"></i>`).join('')}</div>
    <div class="tfleg sm">${top.map(t=>`<span><i style="background:${col[t.n]}"></i>${esc(t.n)} <b class="num">${sh(t.amt).toFixed(0)}%</b> <span class="mut num">${amtF(t.amt)}</span></span>`).join('')}<span class="mut">6개 테마 대금 ${amtF(t6)} · 상위 50종목(${amtF(C.tot)})의 ${C.tot?Math.round(t6/C.tot*100):0}%</span></div></div>`;
-  const card=(t,i)=>{const sh3=t.st.slice(0,3);return`<article class="card tfc" style="--k:${col[t.n]||'var(--mut)'}"><div class="tfh"><h3>${esc(t.n)}${i!=null?` <span class="tfrk">${i+1}위</span>`:''}</h3><b class="num tfamt">${amtF(t.amt)}</b></div>${t.sc!=null?`<p class="sm tfsc"><span class="num">${C.back?`30분 새 대금 <b>${amtF(t.f30)}</b>`:`시가부터 대금 <b>${amtF(t.f30)}</b>`}</span> · <span class="num ${t.wch>=0?'up':'dn'}">평균 ${pct(t.wch,1)}</span> · <span class="num">상승 ${t.up}/${t.st.length}</span></p>`:''}<p class="sm mut tfwhy">${tfWhy(t)}</p><ul>${sh3.map(x=>tfStock(x,M)).join('')}</ul>${t.st.length>3?`<p class="sm mut">외 ${t.st.length-3}종목 · ${t.st.slice(3,6).map(x=>esc(x.n)).join(', ')}${t.st.length>6?' …':''}</p>`:''}</article>`};
+  const card=(t,i)=>{const sh3=t.st.slice(0,3);return`<article class="card tfc" style="--k:${col[t.n]||'var(--mut)'}"><div class="tfh"><h3>${esc(t.n)}${i!=null?` <span class="tfrk">${i+1}위</span>`:''}</h3><b class="num tfamt">${amtF(t.amt)}</b></div>${t.sc!=null?`<p class="sm tfsc"><span class="num">${C.back?`30분 새 대금 <b>${amtF(t.f30)}</b>`:`시가부터 대금 <b>${amtF(t.f30)}</b>`}</span> · <span class="num ${t.wch>=0?'up':'dn'}">평균 ${pct(t.wch,1)}</span> · <span class="num">상승 ${t.up}/${t.st.length}</span></p>`:''}<div class="sm mut tfwhy">${tfWhy(t)}</div><ul>${sh3.map(x=>tfStock(x,M)).join('')}</ul>${t.st.length>3?`<p class="sm mut">외 ${t.st.length-3}종목 · ${t.st.slice(3,6).map(x=>esc(x.n)).join(', ')}${t.st.length>6?' …':''}</p>`:''}</article>`};
   const cards=R.slice(0,8).map((t,i)=>card(t,i)).concat(NW?[card(NW,null)]:[]).join('');
   el.innerHTML=sl+bar+tfChart(M,R.slice(0,6),col)+`<div class="tfgrid">${cards||'<p class="mut">테마를 계산할 종목이 없습니다.</p>'}</div><p class="sm mut tflg"><span class="star">★</span> 12시 이전 거래대금 1,500억 이상 + 15% 이상 · <span class="ul">밑줄</span> 9:15 이전 800억 이상 + 15% 이상 · 막대: 회색은 기록된 장중 저가~고가 등락률, 색은 전일 종가 대비 현재(−10%~+30% 범위) · 테마 히스토리는 <a href="#today">오늘의 시장</a> 시장 코멘트에 있습니다</p>`}
 $('#tfBody').addEventListener('input',e=>{if(e.target.id!=='tfRange')return;tfIdx=+e.target.value;themeFlow()});
@@ -2956,7 +2957,7 @@ function newsFor(sy,names,kw){const kws=(kw||[]).filter(k=>k&&k.length>=2);
   const pick=L=>{const seen=new Set();return(L||[]).map(x=>[sc(x),x]).filter(a=>a[0]).sort((a,b)=>b[0]-a[0]||String(b[1].published).localeCompare(String(a[1].published))).map(a=>a[1]).filter(x=>{const k=x.headline.slice(0,18);if(seen.has(k))return false;seen.add(k);return true}).slice(0,2)};
   let u=pick(SNEWS),old=false;if(!u.length&&SNEWS){if(SNP){u=pick(SNP);old=u.length>0}else newsPrev()}return{u,old}}
 const nwTime=(x,old)=>{const p=String(x.published||'');return old?`${p.slice(5,7)}/${p.slice(8,10)} ${p.slice(11,16)}`:p.slice(11,16)};
-const whySrc=(L,old)=>L&&L.length?L.slice(0,3).map(x=>`<span class="whysrc">근거 · ${esc(String(x.headline||'').slice(0,70))} <span class="num">${esc(nwTime(x,old))}</span></span>`).join('')+'':'';
+const whySrc=(L,old)=>L&&L.length?`<details class="whysrc"><summary>근거 기사 ${Math.min(L.length,3)}건</summary>${L.slice(0,3).map(x=>`<span>${esc(String(x.headline||'').slice(0,70))} <span class="num">${esc(nwTime(x,old))}</span></span>`).join('')}</details>`:'';
 function newsLis(t){const w=whyText(t,t.st.map(x=>x[0]));return w.t?`<li class="sm thai">${w.old?'<span class="tag">최근 뉴스</span> ':''}${esc(w.t)}${whySrc(w.src,w.old)}</li>`:`<li class="sm mut">${esc(w.msg)}</li>`}
 const PRICE_LIST=/[+-]\d+(\.\d+)?%.*[,·]/;const NOISE=/상위|하위|가격제한폭|순매수,도|순위|특징주 모음|체결(?:강도|량|가)|주식선물/;
 function themeWhy(){const T=THEMES.slice(0,5);if(!T.length)return'<p class="sm mut">아직 특징 테마가 없습니다.</p>';
