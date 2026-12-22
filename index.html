@@ -1762,10 +1762,12 @@ $('#nForm').addEventListener('submit',e=>{e.preventDefault();const b=$('#nB').va
 /* ---------- 매매일지 ---------- */
 const td=new Date(),ds=k=>{const d=new Date(td);d.setDate(d.getDate()-k);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const JSEED=new Set(['1|삼성전자|50|53200','2|SK하이닉스|10|178000','3|KODEX 200|100|33150','4|삼성전자|30|55400','5|SK하이닉스|8|169000']);
-let J=(store.get('pulse.journal',null)||[]).filter(t=>!JSEED.has(`${t.id}|${t.sym}|${t.qty}|${t.in}`));store.set('pulse.journal',J);
+/* 체결 계산은 일단 J_FROM 이후 체결만. 그 전 체결·거래는 지우지 않고 저장소에 남긴 채 계산·화면에서만 뺍니다(JHID). J_FROM 을 비우면 되돌아갑니다. */
+const J_FROM='2026-12-01',jOff=t=>!!t.nk&&(t.off||(J_FROM&&t.date<J_FROM));
+let J=(store.get('pulse.journal',null)||[]).filter(t=>!JSEED.has(`${t.id}|${t.sym}|${t.qty}|${t.in}`)),JHID=J.filter(jOff);J=J.filter(t=>!jOff(t));
 let editId=null;
 const pl=t=>(t.out-t.in)*t.qty*(t.side==='매수'?1:-1);
-const saveJ=()=>store.set('pulse.journal',J);
+const saveJ=()=>store.set('pulse.journal',[...JHID,...J]);saveJ();
 function journal(){
   const q=$('#jq').value.trim().toLowerCase(),rows=[...J].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).filter(t=>!q||(t.sym+t.memo+t.why).toLowerCase().includes(q));
   const JA=jAnalyze(),p=J.map(t=>jPnl(t,JA)),w=p.filter(x=>x>0),l=p.filter(x=>x<=0),tot=p.reduce((a,b)=>a+b,0);
@@ -1803,7 +1805,7 @@ async function nmReq1(path){const r=await fetch(API+path,{headers:{Authorization
 const NMERR={NAMUH_NOT_CONFIGURED:'서버에 나무 앱키가 아직 등록되지 않았습니다.',NOTE_KEY_MISMATCH:'이 기기의 개인 노트 키가 서버의 키와 다릅니다. 개인 노트에서 처음 쓴 기기의 키를 넣어 주세요.',OWNER_NOT_SET:'개인 노트 키가 아직 서버에 등록되지 않았습니다.',NAMUH_TOKEN_FAILED:'나무 접근 토큰을 받지 못했습니다. 앱키·시크릿을 확인해 주세요.',NAMUH_NO_ACCOUNT:'조회할 실계좌를 찾지 못했습니다.',NAMUH_RATE_LIMITED:'나무 API 호출 한도에 걸렸습니다. 잠시 뒤 다시 눌러 주세요.',DATE_TOO_OLD:'체결 조회는 최근 1년까지만 됩니다.',NAMUH_TIMEOUT:'나무 서버 응답이 늦습니다. 다시 시도해 주세요.'};
 const nmErr=e=>NMERR[e.code]||(e.code?`불러오지 못했습니다 (${e.code}${e.detail?' · '+e.detail:''})`:'서버에 연결하지 못했습니다.');
 async function nmEnsureKey(){if(pnKey())return true;store.set('pulse.pn.key',pnNewKey());pnAt=0;await pnSync(true);return pnSt==='ok'}
-function nmFills(){return Object.keys(NMF).sort().flatMap(d=>NMF[d]||[])}
+function nmFills(){return Object.keys(NMF).filter(d=>!J_FROM||d>=J_FROM).sort().flatMap(d=>NMF[d]||[])}
 /* 매도 체결을 같은 종목·같은 계좌의 앞선 매수와 선입선출로 짝짓습니다. */
 function nmTrades(fills){const lots={},out=[],orphan=[];
   [...fills].sort((a,b)=>a.date.localeCompare(b.date)||String(a.no).localeCompare(String(b.no),undefined,{numeric:true})).forEach(f=>{const k=f.acct+'|'+f.code;
@@ -1814,8 +1816,9 @@ function nmTrades(fills){const lots={},out=[],orphan=[];
     if(q>0)orphan.push({...f,qty:q})});
   const open=Object.entries(lots).flatMap(([k,L])=>L.filter(l=>l.qty>0).map(l=>({...l,code:k.split('|')[1]})));
   return{out,orphan,open}}
-function nmMerge(){const{out}=nmTrades(nmFills());let add=0,upd=0;
-  out.forEach((t,i)=>{const x=J.find(j=>j.nk===t.nk);if(x){if(x.qty!==t.qty||x.in!==t.in||x.out!==t.out)upd++;Object.assign(x,{date:t.date,sym:t.sym,code:t.code,side:t.side,qty:t.qty,in:t.in,out:t.out,buys:t.buys,src:t.src})}else{J.push({id:Date.now()+i,...t,why:'미분류',memo:''});add++}});
+function nmMerge(){const{out}=nmTrades(nmFills());let add=0,upd=0;const keep=new Set(out.map(t=>t.nk));
+  J=J.filter(t=>{if(t.nk&&!keep.has(t.nk)){t.off=1;JHID.push(t);return false}return true});/* 지금 기간에서 짝이 사라진 거래는 숨김(메모는 보존) */
+  out.forEach((t,i)=>{let x=J.find(j=>j.nk===t.nk);if(!x){const h=JHID.findIndex(j=>j.nk===t.nk);if(h>=0){x=JHID.splice(h,1)[0];delete x.off;J.push(x)}}if(x){if(x.qty!==t.qty||x.in!==t.in||x.out!==t.out)upd++;Object.assign(x,{date:t.date,sym:t.sym,code:t.code,side:t.side,qty:t.qty,in:t.in,out:t.out,buys:t.buys,src:t.src})}else{J.push({id:Date.now()+i,...t,why:'미분류',memo:''});add++}});
   saveJ();return{add,upd}}
 async function nmLoad(){if(nmBusy)return;
   if(!LIVE_HOST){nmMsg='나무 연동은 codingzoaa.github.io/pulse 에서만 동작합니다.';nmRender();return}
@@ -1939,16 +1942,16 @@ async function nmAuto(force,now){if(!LIVE_HOST||nmBusy||!pnKey()||route!=='journ
   catch(e){if(e.code==='NAMUH_RATE_LIMITED'&&!nmRetry){nmRetry=setTimeout(()=>{nmRetry=0;nmAutoAt=0;nmAuto(true,true)},20000);nmMsg='나무 호출 한도에 걸려 20초 뒤 한 번 더 받습니다. 이미 받은 체결은 그대로 둡니다.'}else nmMsg='자동 업데이트 실패: '+nmErr(e)+' · 이미 받은 체결은 그대로 둡니다.';nmAutoErr=nmMsg}nmBusy=false;$('#nmNow').disabled=false;journal();if(!nmAutoErr)nmBack();nmReq('/api/namuh/status').then(v=>{nmSrv=v;nmAutoRender()}).catch(()=>{})}
 /* 짝 없는 매도가 있으면 그보다 앞선 체결을 31일씩(한 번에 최대 2구간, 최대 1년 전까지) 자동으로 더 받습니다. 불러오기 상자를 없앤 대신입니다. */
 let nmBackBusy=false;
-async function nmBack(){if(nmBackBusy||!LIVE_HOST||!pnKey())return;const today=nmDay(new Date()),floor=nmAdd(today,-364);
+async function nmBack(){if(nmBackBusy||!LIVE_HOST||!pnKey())return;const today=nmDay(new Date()),floor=J_FROM||nmAdd(today,-364);
   nmBackBusy=true;try{for(let k=0;k<2;k++){const{orphan}=nmTrades(nmFills());if(!orphan.length)break;
-    const first=Object.keys(NMF).sort()[0]||today;if(first<=floor)break;
+    const first=Object.keys(NMF).filter(d=>d>=floor).sort()[0]||today;if(first<=floor)break;
     const to=nmAdd(first,-1),from=nmAdd(to,-30)<floor?floor:nmAdd(to,-30);if(from>to)break;
     nmBackMsg=`짝 없는 매도 ${orphan.length}건 · 이전 체결(${from.slice(5)}~${to.slice(5)}) 받는 중…`;nmAutoRender();
     const r=await nmReq(`/api/namuh/fills?from=${from}&to=${to}`);for(let d=from;d<=to;d=nmAdd(d,1))delete NMF[d];r.fills.forEach(f=>{(NMF[f.date]??=[]).push(f)});
     if(!r.fills.length)for(let d=from;d<=to;d=nmAdd(d,1))if(!NMF[d])NMF[d]=[];/* 빈 날도 받은 것으로 남겨 다시 묻지 않음 */
     store.set('pulse.namuh.fills',NMF);nmMerge()}}
   catch(e){nmBackMsg='이전 체결 받기 실패: '+nmErr(e)}finally{nmBackBusy=false}
-  const{orphan}=nmTrades(nmFills());nmBackMsg=orphan.length?`짝 없는 매도 ${orphan.length}건(그 매수가 ${Object.keys(NMF).sort()[0]||''} 이전이거나 받은 기간 밖)`:nmBackMsg.startsWith('이전 체결 받기 실패')?nmBackMsg:'';journal()}
+  const{orphan}=nmTrades(nmFills());nmBackMsg=orphan.length?(J_FROM?`짝 없는 매도 ${orphan.length}건(${J_FROM.slice(5).replace('-','/')} 이전 매수분은 계산에서 뺌)`:`짝 없는 매도 ${orphan.length}건(그 매수가 ${Object.keys(NMF).sort()[0]||''} 이전이거나 받은 기간 밖)`):nmBackMsg.startsWith('이전 체결 받기 실패')?nmBackMsg:'';journal()}
 let nmBackMsg='';
 setInterval(()=>nmAuto(),60000);document.addEventListener('visibilitychange',()=>nmAuto());
 
@@ -1965,7 +1968,7 @@ const jcN=v=>Math.round(v).toLocaleString('ko-KR');
    손익은 그날 매도 체결의 실현손익(선입선출 원가, 비용 차감 전)을 종목별로 더한 값입니다. */
 let JDR=null;
 function jDayRows(){const A=jMonthA||jAnalyze(),g=new Map();
-  Object.keys(NMF).sort().forEach(d=>(NMF[d]||[]).forEach(f=>{if(!f.code)return;const k=d+'|'+f.code;const r=g.get(k)||{id:'D|'+k,date:d,code:f.code,sym:f.name,fl:[],own:[],nks:[]};r.own.push(f);g.set(k,r)}));
+  Object.keys(NMF).filter(d=>!J_FROM||d>=J_FROM).sort().forEach(d=>(NMF[d]||[]).forEach(f=>{if(!f.code)return;const k=d+'|'+f.code;const r=g.get(k)||{id:'D|'+k,date:d,code:f.code,sym:f.name,fl:[],own:[],nks:[]};r.own.push(f);g.set(k,r)}));
   const T=J.filter(t=>t.nk&&t.code);
   for(const r of g.values()){const sells=T.filter(t=>t.date===r.date&&t.code===r.code);r.nks=sells.map(t=>t.nk);
     const src=new Map();sells.forEach(t=>(t.src||[]).forEach(x=>{if(x.date===r.date)return;const k=x.date+'|'+x.no;const o=src.get(k)||{...x,qty:0};o.qty+=x.qty;src.set(k,o)}));
