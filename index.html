@@ -67,6 +67,7 @@ section.view{display:none}section.view.on{display:block}
 .figs b{display:block;font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:clamp(20px,calc(2.2*var(--vw)),26px);line-height:1.1;white-space:nowrap}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .tabs button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.usss{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.usss button .sm{opacity:.75}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
 th{font-size:13px;color:var(--mut);font-weight:600}
@@ -3211,6 +3212,14 @@ function usLiveLoad(force){if(liveState!=='live'||uslBusy||document.visibilitySt
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('[data-uslive]')&&Date.now()-uslAt>=USL_TTL)usLiveLoad(true)});
 setInterval(()=>{if(route==='today'&&$('[data-uslive]'))usLiveLoad()},60000);
 const kHM=iso=>{const d=new Date(iso);return Number.isFinite(+d)?hm(d):''};
+/* 미국 장 구분(뉴욕 시각, 서머타임 자동): 개장 전 04:00~09:30(전날 20:00 뒤와 주말 포함), 장중 09:30~16:00, 장 마감 후 16:00~20:00 */
+const NYF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const usSess=d=>{const f=Object.fromEntries(NYF.formatToParts(d).map(x=>[x.type,x.value])),m=+f.hour*60+ +f.minute;return/Sat|Sun/.test(f.weekday)?'pre':m>=570&&m<960?'reg':m>=960&&m<1200?'post':'pre'};
+// 그 기사가 속한 미국 거래일(뉴욕 날짜): 20시 뒤와 주말 기사는 다음 거래일의 '개장 전'
+const usSessDay=d=>{const f=Object.fromEntries(NYF.formatToParts(d).map(x=>[x.type,x.value])),m=+f.hour*60+ +f.minute;let t=Date.UTC(+f.year,+f.month-1,+f.day);if(m>=1200)t+=864e5;let w=new Date(t).getUTCDay();while(w===0||w===6){t+=864e5;w=new Date(t).getUTCDay()}return new Date(t).toISOString().slice(0,10)};
+const USSN=[['pre','개장 전',[[20,0],[9,30]]],['reg','장중',[[9,30],[16,0]]],['post','장 마감 후',[[16,0],[20,0]]]];
+const etKst=(h,m)=>{const now=new Date(),f=Object.fromEntries(NYF.formatToParts(now).map(x=>[x.type,x.value])),off=Math.round(((now.getUTCHours()+9)%24*60+now.getUTCMinutes()-(+f.hour*60+ +f.minute)+1440)%1440/60);return pad2((h+off)%24)+':'+pad2(m)};
+let USS=null;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-uss]');if(b){USS=b.dataset.uss;if(route==='today')modePanel()}});
 function usLiveHTML(k){const d=USL;if(!d)return`<p class="sm mut" data-uslive>외신 기사를 불러오는 중입니다.</p>`;
   const G=d.groups.filter(g=>g.items&&g.items.length);
   if(!G.length)return`<p class="sm mut" data-uslive>최근 24시간 안에 들어온 외신 기사가 없습니다.</p>`;
@@ -3219,7 +3228,10 @@ function usLiveHTML(k){const d=USL;if(!d)return`<p class="sm mut" data-uslive>�
   const em=c=>{const l=c.line,e=c.em,i=e?l.indexOf(e):-1;return i<0?esc(l):esc(l.slice(0,i))+'<b>'+esc(e)+'</b>'+esc(l.slice(i+e.length))};
   const txt=x=>x.card&&x.card.line?`<a href="${lk(x)}" ${A}>${em(x.card)}</a>`:x.headlineKo?`<a href="${lk(x)}" ${A}>${esc(x.headlineKo)}</a>`:`<a href="${lk(x)}" ${A} lang="en">${esc(x.headline)}</a> ${tagS(x.status)}`;
   const en=(x,g)=>{const rest=g.items.slice(1);return`<details class="usx"><summary>${rest.length?`원문 · 관련 기사 ${rest.length}건`:'원문'}</summary>${x.card&&x.card.line&&x.headlineKo?`<p class="sm">${esc(x.headlineKo)}</p>`:''}<p lang="en" class="sm"><a href="${lk(x)}" ${A}>${esc(x.headline)}</a> <span class="mut">${esc(x.source)} · ${kHM(x.published)}</span></p>${rest.map(y=>`<p class="sm"><a href="${lk(y)}" ${A} lang="en">${esc(y.headline)}</a> <span class="mut">${esc(y.source)} · ${kHM(y.published)}</span></p>`).join('')}</details>`};
-  const R=G.map(g=>({g,x:g.items[0],c:g.items[0].card}));
+  const R1=G.map(g=>({g,x:g.items[0],c:g.items[0].card,ss:usSess(new Date(g.items[0].published)),sd:usSessDay(new Date(g.items[0].published))})),last={};R1.forEach(r=>{if(!last[r.ss]||r.sd>last[r.ss])last[r.ss]=r.sd});const R0=R1.filter(r=>r.sd===last[r.ss]),cur=usSess(new Date()),cnt=k=>R0.filter(r=>r.ss===k).length;
+  // 기본은 지금 장 구분, 그 구분에 기사가 없으면 가장 최근 기사의 구분
+  const pick=USS&&cnt(USS)?USS:cnt(cur)?cur:(R0[0]||{}).ss||cur,R=R0.filter(r=>r.ss===pick);
+  const seg=`<div class="tabs usss" role="group" aria-label="미국 장 구분">${USSN.map(([k,n,[[h1,m1],[h2,m2]]])=>`<button type="button" data-uss="${k}" aria-pressed="${k===pick}">${n}${k===cur?' · 지금':''} <span class="sm num">${etKst(h1,m1)}~${etKst(h2,m2)} · ${cnt(k)}</span></button>`).join('')}</div>`;
   const nM=isPC?6:4,nC=isPC?6:4;
   const co=R.filter(r=>r.c&&r.c.kind==='company').slice(0,nC),ma=R.filter(r=>!(r.c&&r.c.kind==='company')).slice(0,nM);
   const tags=[];ma.forEach(r=>{const t=(r.c&&r.c.tag)||r.g.sector||'기타';let o=tags.find(q=>q.t===t);if(!o)tags.push(o={t,L:[]});o.L.push(r)});
@@ -3227,7 +3239,7 @@ function usLiveHTML(k){const d=USL;if(!d)return`<p class="sm mut" data-uslive>�
   const row=r=>`<li><p class="usln">${txt(r.x)}</p>${meta(r)}</li>`;
   const macro=ma.length?`<div class="usb"><h3 class="ush">국제 뉴스</h3>${tags.map(o=>`<div class="usq"><span class="uchip">${esc(o.t)}</span><ul class="usl2">${o.L.map(row).join('')}</ul></div>`).join('')}</div>`:'';
   const comp=co.length?`<div class="usb"><h3 class="ush">개별 기업</h3><ul class="usl2 usco">${co.map(r=>`<li><div class="usch">${r.c.tk?`<span class="ustk">$${esc(r.c.tk)}</span>`:''}${r.c.co?`<b>${esc(r.c.co)}</b>`:''}${r.c.tag?`<span class="uchip">${esc(r.c.tag)}</span>`:''}</div><p class="usln">${txt(r.x)}</p>${meta(r)}</li>`).join('')}</ul></div>`:'';
-  return`<div class="usl usgrid" data-uslive>${macro}${comp}</div>`}
+  return`${seg}<div class="usl usgrid" data-uslive>${macro||comp?macro+comp:'<p class="sm mut">이 시간대에 들어온 기사가 없습니다.</p>'}</div>`}
 function usLiveSub(){const d=USL;if(!d)return'외신 원문 제목을 한국어로 옮겼습니다';const ck=d.checkedAt?Date.parse(d.checkedAt):NaN,kh=(new Date().getUTCHours()+9)%24,late=!Number.isFinite(ck)||Date.now()-ck>(kh>=20||kh<6?20:40)*60000;
   return`최근 24시간 · 마지막 확인 ${Number.isFinite(ck)?kHM(d.checkedAt):'기록 없음'}${late?' · <span class="dn">갱신 지연</span>':''}${d.pending?` · 번역 대기 ${d.pending}건`:''} · 제목을 누르면 원문으로 이동합니다`}
 /* ---------- v94: 미국 뉴스는 외신 원문 (Google News · Yahoo Finance RSS) ---------- */
@@ -3310,7 +3322,7 @@ function modePanel(){
     h=sect('지수 마감','뉴욕 종가 기준 · 전일 대비',usIdx())
      +(USSEC.length?sect('S&P 500 섹터 11개',`상승 ${up} · 하락 ${11-up} · 가장 강한 섹터 ${esc(USSEC[0].n)}, 가장 약한 섹터 ${esc(USSEC.at(-1).n)}`,secB()):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
      +(LXQ?usMaHTML()+usMoversHTML():'')
-     +usNewsSect('간밤 미국 주요 뉴스',6)
+     +usNewsSect('간밤 미국 주요 뉴스',6,{liveUs:true})
      +(!MOV.length?'':sect('특징주','빅테크 ±3%, 시총 100억 달러 이상 ±5%',`<div class="movers num">${MOV.map(x=>{const a=A.find(y=>y.id===x.tk),c=a?chg(a):x.ch;return`<div><span class="sm mut">${esc(x.ss)} · ${esc(x.tk)}</span><h3>${esc(x.n)}</h3><b class="big num ${c>=0?'up':'dn'}">${pct(c,1)}</b><p class="sm mut" style="margin:2px 0 0">${esc(x.why)}</p></div>`}).join('')}</div>`))}
   else if(m==='kpre'){const L=[...PRE].sort((a,b)=>tdTop==='amt'?b.amt-a.amt:b.ch-a.ch).slice(0,10);t=PRE.length?`프리장: 대금 1위 ${[...PRE].sort((a,b)=>b.amt-a.amt)[0].n}, 상승률 1위 ${[...PRE].sort((a,b)=>b.ch-a.ch)[0].n}`:`프리장: 간밤 미장 나스닥 ${pct(chg(q))}, 아침 뉴스 ${MNEWS.length}건`;
     h=''
@@ -3337,7 +3349,7 @@ function modePanel(){
   else if(m==='uspre'){const evs=E.filter(e=>e.c==='미국'&&e.at>Date.now()-3600e3&&e.at<Date.now()+20*3600e3).slice(0,5);t=`미장 개장 전: ${USX[0].n} ${pct(usCh(USX[0]))}, ${USX[1].n} ${pct(usCh(USX[1]))}`;
     h=sect('핵심 지표','',`<div class="figs num f4">${USX.map(x=>idxFig(x.n,x.a?fmt(x.a):x.p.toLocaleString(),x.a||x.c,x.a&&x.a.url)).join('')}</div>`)
      +sect('오늘 밤 일정',`정규장 ${ot} 개장 (한국 시간)`,evs.length?dayGroups(evs,e=>`<li class="ev2"><span class="num">${hm(new Date(e.at))}</span><span>${'★'.repeat(e.i)}<span class="mut">${'★'.repeat(3-e.i)}</span></span><b>${esc(evName(e.n))}</b><span class="sm mut">${e.f?'예상 '+esc(e.f):(String(e.n).match(/EPS 예상 [^ ]+/)||[''])[0]}</span></li>`):'<p class="sm mut">예정된 미국 지표가 없습니다.</p>')
-     +usNewsSect('미국 주요 뉴스',6)}
+     +usNewsSect('미국 주요 뉴스',6,{liveUs:true})}
   else{t=`미장 장중: 나스닥 ${pct(chg(q))}, S&P 500 ${pct(chg(sp))}`;
     h=sect('시장 등락',`${usState()[0]} · 전일 대비`,isPC?usIdxPC():usIdx())
      +(USSEC.length?sect('S&P 500 섹터 등락','',secB()):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
