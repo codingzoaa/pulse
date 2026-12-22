@@ -1173,7 +1173,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
     </div>
     <div class="jrp" id="jReplay">
       <article id="jChart">
-        <div class="jrhd"><h3>체결 차트 복기</h3><span class="sm mut" id="jcSrc"></span><div class="jrctl"><span id="jcModes" class="jrctl" role="group" aria-label="보기 범위"><button type="button" data-mode="both">전일+당일</button><button type="button" data-mode="day">당일</button><button type="button" data-mode="focus">체결 구간</button></span><button type="button" id="jcPx" aria-pressed="false">단가</button><button type="button" id="jcQty" aria-pressed="false">수량</button><button type="button" id="jcBig">⛶ 확대</button></div></div>
+        <div class="jrhd"><h3>체결 차트 복기</h3><span class="sm mut" id="jcSrc"></span><div class="jrctl"><span id="jcModes" class="jrctl" role="group" aria-label="보기 범위"><button type="button" data-mode="both">전일+당일</button><button type="button" data-mode="day">당일</button></span><button type="button" id="jcAvB" aria-pressed="true">평균 매수</button><button type="button" id="jcAvS" aria-pressed="true">평균 매도</button><button type="button" id="jcPx" aria-pressed="false">단가</button><button type="button" id="jcQty" aria-pressed="false">수량</button><button type="button" id="jcBig">⛶ 확대</button></div></div>
         <div class="jrtool"><div class="tabs" id="jcTf" role="group" aria-label="차트 주기"></div><div id="jcDay" role="group" aria-label="분봉 날짜"></div></div>
         <div class="jrname" id="jcName"></div>
         <small class="jrohlc num" id="jcOhlc"></small>
@@ -1961,7 +1961,7 @@ setInterval(()=>nmAuto(),60000);document.addEventListener('visibilitychange',()=
    실제 나무 체결만 씁니다. 분봉은 실시간 체결통보(체결 한 건마다 시각·가격·수량)가 있을 때만 화살표를 찍고,
    시각이 없는 체결은 가짜 위치를 만들지 않고 일봉·체결 목록으로 보여 줍니다. */
 const JB='#0a8a5f',JS='#e0193a';/* 매수 초록(봉 아래), 매도 빨강(봉 위) */
-let jcDayV=null,jcChart=null,LWCP=null,jcSel=store.get('pulse.jc.sel',null),jcMode=store.get('pulse.jc.mode','both'),jcY=0;
+let jcDayV=null,jcChart=null,LWCP=null,jcSel=store.get('pulse.jc.sel',null),jcMode=(m=>m==='both'||m==='day'?m:'both')(store.get('pulse.jc.mode','both')),jcY=0;
 const lwc=()=>LWCP||(LWCP=new Promise((ok,no)=>{if(window.LightweightCharts)return ok(window.LightweightCharts);const sc=document.createElement('script');sc.src='vendor/lightweight-charts.standalone.production.js';sc.onload=()=>ok(window.LightweightCharts);sc.onerror=()=>{LWCP=null;no(Object.assign(Error('LWC'),{code:'CHART_LIB'}))};document.head.appendChild(sc)}));
 const jcKst=(d,t)=>Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+t.slice(0,2),+t.slice(2,4))/1000;/* KST 시각을 그대로 보이도록 UTC로 둡니다 */
 const jcN=v=>Math.round(v).toLocaleString('ko-KR');
@@ -2017,7 +2017,8 @@ const jcFetchC=(key,path)=>JCC[key]||(JCC[key]=nmReq(path).catch(e=>{delete JCC[
 const jcDaily=(code,end)=>jcFetchC(`${code}|D|${end||''}`,`/api/namuh/chart?code=${encodeURIComponent(code)}&tf=D${end?'&end='+end:''}`);
 const jcDayBars=(code,tf,day,mkt)=>jcFetchC(`${code}|${tf}|${day}|${mkt}`,`/api/namuh/chart?code=${encodeURIComponent(code)}&tf=${tf}&end=${day}&mkt=${mkt}`);
 let jcS=null,jcQty=store.get('pulse.jc.qty2',false),jcPx=store.get('pulse.jc.px',false);/* 화살표 라벨: 기본은 '매수'·'매도'만, 단가·수량은 버튼으로 켬 */
-[['#jcQty','jcQty','pulse.jc.qty2'],['#jcPx','jcPx','pulse.jc.px']].forEach(([id,v,k])=>{const on=()=>v==='jcQty'?jcQty:jcPx;$(id).setAttribute('aria-pressed',on());$(id).addEventListener('click',()=>{if(v==='jcQty')jcQty=!jcQty;else jcPx=!jcPx;store.set(k,on());$(id).setAttribute('aria-pressed',on());if(jcS&&jcChart){const r=jcChart.timeScale().getVisibleLogicalRange();jcRender(r)}})});
+const JCT={qty:store.get('pulse.jc.qty2',false),px:store.get('pulse.jc.px',false),avb:store.get('pulse.jc.avb',true),avs:store.get('pulse.jc.avs',true)};
+[['#jcQty','qty','pulse.jc.qty2'],['#jcPx','px','pulse.jc.px'],['#jcAvB','avb','pulse.jc.avb'],['#jcAvS','avs','pulse.jc.avs']].forEach(([id,v,k])=>{$(id).setAttribute('aria-pressed',JCT[v]);$(id).addEventListener('click',()=>{JCT[v]=!JCT[v];if(v==='qty')jcQty=JCT.qty;if(v==='px')jcPx=JCT.px;store.set(k,JCT[v]);$(id).setAttribute('aria-pressed',JCT[v]);if(jcS&&jcChart){const r=jcChart.timeScale().getVisibleLogicalRange();jcRender(r)}})});
 /* 나무 API는 초당 호출 수가 정해져 있어, 날짜별 분봉은 한 번에 하나씩 받고 한도에 걸리면 잠시 쉬었다 다시 받습니다. */
 async function jcSeq(days,f){const out=[];for(const d of days){let r=null;for(let k=0;k<3;k++){try{r=await f(d);break}catch(e){if(e.code!=='NAMUH_RATE_LIMITED'&&e.code!=='NAMUH_TIMEOUT'&&e.status!==503)break;await new Promise(z=>setTimeout(z,1200*(k+1)))}}out.push(r)}return out}
 async function jcDraw(){const t=jcT=jcT||jcTrades().find(x=>x.id==jcSel);if(!t)return;
@@ -2115,7 +2116,7 @@ function jcRender(keep){const S=jcS,L=S.L,box=$('#jcBox'),bars=S.bars,minute=S.m
   if(mk.length)L.createSeriesMarkers(cs,mk);
   const fb=pts.filter(x=>x.buy).sort((a,b)=>a.i-b.i)[0],ls=pts.filter(x=>!x.buy).sort((a,b)=>b.i-a.i)[0];
   if(fb&&ls&&ls.i>fb.i){const lk=ch.addSeries(L.LineSeries,{color:fade(ink,.7),lineWidth:1,lineStyle:L.LineStyle.Dashed,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});lk.setData([{time:fb.k,value:fb.p},{time:ls.k,value:ls.p}])}
-  else if(!minute||pts.length)[[+t.in,JB,'평균 매수'],[+t.out,JS,'평균 매도']].filter(x=>x[0]>0).forEach(([p,c,l])=>cs.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:L.LineStyle.Dashed,axisLabelVisible:true,title:l}));
+  if(!minute||pts.length)[[+t.in,JB,'평균 매수',JCT.avb],[+t.out,JS,'평균 매도',JCT.avs]].filter(x=>x[0]>0&&x[3]).forEach(([p,c,l])=>cs.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:L.LineStyle.Dashed,axisLabelVisible:true,title:l}));
   /* 전일 종가: 선택한 날(당일)의 직전 거래일 KRX 종가 */
   let pc=null;if(minute){const k=S.TD.indexOf(jcDayV),p=k>0?S.daily.get(S.TD[k-1]):null;if(p){pc=p.c;cs.createPriceLine({price:p.c,color:mu,lineWidth:1,lineStyle:L.LineStyle.Dotted,axisLabelVisible:true,title:'전일 종가'})}}
   const gd=S.gap[jcDayV];
