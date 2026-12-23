@@ -1966,7 +1966,7 @@ setInterval(()=>nmAuto(),60000);document.addEventListener('visibilitychange',()=
    실제 나무 체결만 씁니다. 분봉은 실시간 체결통보(체결 한 건마다 시각·가격·수량)가 있을 때만 화살표를 찍고,
    시각이 없는 체결은 가짜 위치를 만들지 않고 일봉·체결 목록으로 보여 줍니다. */
 const JB='#0a8a5f',JS='#e0193a';/* 매수 초록(봉 아래), 매도 빨강(봉 위) */
-let jcDayV=null,jcChart=null,LWCP=null,jcSel=store.get('pulse.jc.sel',null),jcMode=(m=>m==='both'||m==='day'?m:'both')(store.get('pulse.jc.mode','both')),jcY=0;
+const JC_CTX=2;let jcDayV=null,jcChart=null,LWCP=null,jcSel=store.get('pulse.jc.sel',null),jcMode=(m=>m==='both'||m==='day'?m:'both')(store.get('pulse.jc.mode','both')),jcY=0;
 const lwc=()=>LWCP||(LWCP=new Promise((ok,no)=>{if(window.LightweightCharts)return ok(window.LightweightCharts);const sc=document.createElement('script');sc.src='vendor/lightweight-charts.standalone.production.js';sc.onload=()=>ok(window.LightweightCharts);sc.onerror=()=>{LWCP=null;no(Object.assign(Error('LWC'),{code:'CHART_LIB'}))};document.head.appendChild(sc)}));
 const jcKst=(d,t)=>Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+t.slice(0,2),+t.slice(2,4))/1000;/* KST 시각을 그대로 보이도록 UTC로 둡니다 */
 const jcN=v=>Math.round(v).toLocaleString('ko-KR');
@@ -2027,7 +2027,7 @@ const JCT={qty:store.get('pulse.jc.qty2',false),px:store.get('pulse.jc.px',false
 /* 나무 API는 초당 호출 수가 정해져 있어, 날짜별 분봉은 한 번에 하나씩 받고 한도에 걸리면 잠시 쉬었다 다시 받습니다. */
 async function jcSeq(days,f){const out=[];for(const d of days){let r=null;for(let k=0;k<3;k++){try{r=await f(d);break}catch(e){if(e.code!=='NAMUH_RATE_LIMITED'&&e.code!=='NAMUH_TIMEOUT'&&e.status!==503)break;await new Promise(z=>setTimeout(z,1200*(k+1)))}}out.push(r)}return out}
 async function jcDraw(){const t=jcT=jcT||jcTrades().find(x=>x.id==jcSel);if(!t)return;
-  const F=jcFills(t),fd=[...new Set([...(t.buys||[]),...F.map(f=>f.date),t.date])].sort(),minute=jcTf!=='D';if(!fd.includes(jcDayV))jcDayV=t.date;
+  let F=jcFills(t),fd=[...new Set([...(t.buys||[]),...F.map(f=>f.date),t.date])].sort(),minute=jcTf!=='D';if(!fd.includes(jcDayV))jcDayV=t.date;
   $('#jcTf').innerHTML=[['1m','1분봉'],['5m','5분봉'],['D','일봉']].map(([v,l])=>`<button type="button" data-tf="${v}" aria-pressed="${v===jcTf}">${l}</button>`).join('');
   const v=t.pnl,r=v!=null&&t.cost?v/t.cost*100:null,q=x=>(+x).toLocaleString('ko-KR');
   $('#jcName').innerHTML=`<b>${esc(t.sym)} <small>${esc(t.date.slice(5).replace('-','/'))}${t.bq?` · 매수 ${q(t.bq)}주`:''}${t.sq?` · 매도 ${q(t.sq)}주`:''}</small></b>${v!=null?`<b class="${v>=0?'up':'dn'}">${esc((v>=0?'+':'-')+jcN(Math.abs(v)))}원 <small class="${v>=0?'up':'dn'}">${r!=null?`${r>=0?'+':''}${r.toFixed(2)}%`:''}</small><small> · 그날 실현${t.orphan?` (짝 없는 매도 ${t.orphan.toLocaleString('ko-KR')}주 제외)`:''}</small></b>`:`<b class="mut" style="font-size:14px">${t.orphan?`짝 없는 매도 ${t.orphan.toLocaleString('ko-KR')}주 · 손익 계산 전`:'그날 매도 없음 · 보유'}</b>`}`;
@@ -2041,7 +2041,11 @@ async function jcDraw(){const t=jcT=jcT||jcTrades().find(x=>x.id==jcSel);if(!t)r
   try{const [L,dd]=await Promise.all([lwc(),jcDaily(t.code)]);if(jcT!==t||t.id+'|'+jcTf!==want)return;
     const TD=dd.bars.map(b=>jcD(b.d)),daily=new Map(dd.bars.map(b=>[jcD(b.d),b]));
     const S={t,F,tf:jcTf,minute,TD,daily,fd,L,dd,want,days:[],bars:[],mkt:'KRX',more:true,loading:false,note:''};
-    if(minute){const f0=fd[0],last=fd.at(-1),i0=TD.findIndex(d=>d>=f0),prev=i0>0?TD[i0-1]:null;
+    /* 직전 2거래일: 차트에 이어 붙이고 그 날의 같은 종목 체결도 B/S로 함께 표시 */
+    {const it=TD.indexOf(t.date),ctxD=(it>0?TD.slice(Math.max(0,it-JC_CTX),it):[]),seen=new Set(F.map(f=>f.date+'|'+f.no+'|'+f.side));
+      const ctx=ctxD.flatMap(d=>(NMF[d]||[]).filter(f=>f.code===t.code&&!seen.has(f.date+'|'+f.no+'|'+f.side)).map(f=>({...f,ctx:1})));
+      if(ctx.length){F=[...ctx,...F];S.F=F}S.ctxStart=ctxD[0]||null}
+    if(minute){const f0=fd[0],last=fd.at(-1),i0=TD.findIndex(d=>d>=f0),prev0=i0>0?TD[i0-1]:null,prev=S.ctxStart&&(!prev0||S.ctxStart<prev0)?S.ctxStart:prev0;
       let days=TD.filter(d=>d>=(prev||f0)&&d<=last);if(!days.length)days=fd;/* 일봉에 없는 날(오늘 장 시작 전 등)은 체결일 그대로 */
       let cut=0;if(days.length>JC_CAP[jcTf]){const keep=new Set([...days.slice(-JC_CAP[jcTf]),prev,...fd].filter(Boolean)),n0=days.length;days=days.filter(d=>keep.has(d));cut=n0-days.length}
       S.prevDay=prev;S.mkt=days[0]>=JC_UNT?'UNT':'KRX';
@@ -2125,7 +2129,7 @@ function jcRender(keep){const S=jcS,L=S.L,box=$('#jcBox'),bars=S.bars,minute=S.m
   /* 전일 종가: 선택한 날(당일)의 직전 거래일 KRX 종가 */
   let pc=null;if(minute){const k=S.TD.indexOf(jcDayV),p=k>0?S.daily.get(S.TD[k-1]):null;if(p){pc=p.c;cs.createPriceLine({price:p.c,color:mu,lineWidth:1,lineStyle:L.LineStyle.Dotted,axisLabelVisible:true,title:'전일 종가'})}}
   const gd=S.gap[jcDayV];
-  $('#jcNote').textContent=[S.source,minute?(S.prevDay&&S.days.includes(S.prevDay)?`직전 거래일 ${S.prevDay.slice(5).replace('-','/')}부터 이어 붙였습니다(회색은 진입 전 구간).`:'직전 거래일 분봉은 받지 못해 체결일부터 보여 줍니다.'):'',
+  $('#jcNote').textContent=[S.source,minute?(S.prevDay&&S.days.includes(S.prevDay)?`앞선 거래일 ${S.prevDay.slice(5).replace('-','/')}부터 이어 붙였습니다(회색은 진입 전 구간).`:'직전 거래일 분봉은 받지 못해 체결일부터 보여 줍니다.'):'',
     minute&&gd!=null?`${jcDayV.slice(5).replace('-','/')} 시가 갭 ${gd>0?'+':''}${gd.toFixed(2)}%(전일 종가 ${jcN(pc)} 기준, KRX 일봉).`:'',
     minute&&!pts.length?'이 구간 체결은 시각 기록이 없어 분봉에 화살표를 찍지 않았습니다(실시간 기록은 2026-12-22 장부터). 아래 체결 목록과 일봉으로 확인하세요.':'',
     '휠로 확대·축소, 끌어서 이동합니다. 왼쪽 끝으로 가면 이전 구간을 더 불러옵니다.',S.note,[...new Set(warn)].slice(0,3).join(' ')].filter(Boolean).join(' ');
