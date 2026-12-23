@@ -3093,12 +3093,12 @@ const fgHM=t=>{const m=540+t;return`${String(Math.floor(m/60)).padStart(2,'0')}:
 function fgState(){const D=LXD&&LXD.details,kf=D&&D.kospi200Futures&&!D.kospi200Futures.error?D.kospi200Futures:null;
   return fgCalc(D&&Array.isArray(D.foreignFlowHistory)?D.foreignFlowHistory:[],kf,{n:fgWin,formula:fgFormula})}
 function fgDrawPlot(svg,C){
-  const W=svg.clientWidth||600,H=svg.clientHeight||300,RX=isPC,L=58,R=RX?112:78,T=14,B=26,mu=css('--mut'),ln=css('--line');
-  const rows=C.rows.filter(r=>r.a!=null),d5=fgView==='d5',bars=C.bars;
+  const W=svg.clientWidth||600,H=svg.clientHeight||300,RX=isPC,L=58,R=RX?112:84,T=14,B=26,mu=css('--mut'),ln=css('--line');
+  const rows=C.rows.filter(r=>r.a!=null),d5=fgView==='d5';
   if(!rows.length){svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="${mu}">외국인 통합 수급 수집 대기</text>`;svg._tip=null;return}
   // 시간축: 실제 시각에 비례(5분 격자). 첫 관측~마지막 관측(또는 선물 봉) 구간.
-  const t0=Math.min(rows[0].t,...bars.filter(b=>b.final).map(b=>b.t).filter(t=>t>=rows[0].t-5)),t1=Math.max(rows.at(-1).om,...bars.map(b=>b.t).filter(t=>t<=rows.at(-1).t+10)),span=Math.max(5,t1-t0);
-  const pw=W-L-R,X=t=>L+(t-t0)/span*pw;
+  const t0=Math.min(rows[0].t,...C.bars.filter(b=>b.final).map(b=>b.t).filter(t=>t>=rows[0].t-5)),t1=Math.max(rows.at(-1).om,...C.bars.map(b=>b.t).filter(t=>t<=rows.at(-1).t+10)),span=Math.max(5,t1-t0);
+  const pw=W-L-R,X=t=>L+(t-t0)/span*pw,bars=C.bars.filter(b=>b.t>=t0&&b.t<=t1);
   const ys=d5?rows.map(r=>r.d5).filter(v=>v!=null):[...rows.map(r=>r.a),...FGK.filter(([k])=>!fgHide.has(k)).flatMap(([k])=>rows.map(r=>r.c[k]))].filter(v=>v!=null);
   const pv=C.prev?bars.map(b=>(b.close/C.prev-1)*100):[];
   // 두 축의 0을 같은 높이에: 위·아래 비율 중 큰 쪽에 맞추고 10% 여유.
@@ -3126,7 +3126,7 @@ function fgDrawPlot(svg,C){
     bars.filter(b=>!b.final).forEach(b=>{g+=`<circle cx="${X(b.t)}" cy="${YP((b.close/C.prev-1)*100)}" r="3.2" fill="none" style="stroke:var(--ink)" stroke-width="1.4"/>`})}
   const labs=[];const la=rows.at(-1);labs.push({t:d5?'5분 변화':'합산',y:d5?T+10:Y(la.a),c:`var(--${(d5?1:la.a)>=0?'up':'dn'})`});
   if(!d5)FGK.forEach(([k,n,c])=>{if(!fgHide.has(k)&&la.c[k]!=null)labs.push({t:n.replace('외국인 ',''),y:Y(la.c[k]),c,m:1})});
-  if(pv.length){const lb=bars.filter(b=>b.final).at(-1);if(lb)labs.push({t:'K200 선물',y:YP((lb.close/C.prev-1)*100),c:'var(--ink)',m:1})}
+  if(pv.length){const lb=bars.filter(b=>b.final).at(-1);if(lb)labs.push({t:RX?'K200 선물':'K200',y:YP((lb.close/C.prev-1)*100),c:'var(--ink)',m:1})}
   labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<15)labs[i].y=labs[i-1].y+15;
   labs.forEach(l=>{g+=`<text x="${W-R+(pv.length?(RX?54:46):8)}" y="${l.y+4}" font-size="12.5" font-weight="${l.m?400:700}" style="fill:${l.c}">${esc(l.t)}</text>`});
   const tk=[t0,t0+span/2,t0+span];tk.forEach((t,k)=>{const r=Math.round(t/5)*5;g+=`<text x="${X(t)}" y="${H-6}" font-size="12" fill="${mu}" text-anchor="${['start','middle','end'][k]}">${fgHM(Math.min(390,r))}</text>`});
