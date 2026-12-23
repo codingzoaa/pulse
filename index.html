@@ -1918,7 +1918,7 @@ function jMonth(){const A0=jAnalyze(),A={...A0,ev:A0.ev.filter(e=>jStat(e.date))
   jMonthA=A;jSecLoad(P);jcList()}
 let jMonthA=null;
 /* 거래 목록에 들어갈 거래: 선택한 달(청산일) + 날짜·시간대·섹터 선택 */
-function jListed(){const A=jMonthA||jAnalyze(),T=jcTrades().filter(t=>t.date.startsWith(JM)&&jStat(t.date));if(!jF)return T;
+function jListed(){const A=jMonthA||jAnalyze(),HO=new Set((A.open||[]).map(e=>e.code)),T=jcTrades().filter(t=>t.date.startsWith(JM)&&(jStat(t.date)||(t.nb&&HO.has(t.code))));/* 집계 시작 전 매수라도 아직 보유 중이면 목록에 남김 */if(!jF)return T;
   if(jF.f==='d')return T.filter(t=>t.date===jF.k);
   const f=jF.f==='#jHours'?jHourOf:ep=>jSecOf(ep).s,keep=new Set(A.eps.filter(ep=>ep.end.startsWith(JM)&&f(ep)===jF.k).flatMap(ep=>ep.nks));return T.filter(t=>t.nks.some(k=>keep.has(k)))}
 function jSelect(f,k,l){jF=jF&&jF.f===f&&jF.k===k?null:{f,k,l};jcSel=null;jMonth();if(jF&&innerWidth<1000)$('#jTrades').scrollIntoView({behavior:'smooth',block:'start'})}
