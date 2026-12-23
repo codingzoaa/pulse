@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&family=Noto+Sans+KR:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--vw:min(calc(1*var(--vw)),4.8px);--app:480px;--bg:light-dark(#fff,#0f1412);--out:light-dark(#eef1ea,#070a08);--ink:light-dark(#172a24,#eaf1ec);--mut:light-dark(#738076,#9aa89f);--line:light-dark(#e4e9e1,#26302b);--soft:light-dark(#f5f6f2,#17201b);--brand:light-dark(#173c32,#2f7a5c);--lime:light-dark(#d6e98e,#a9c763);--warn:light-dark(#e4002b,#ff4d5e);--up:light-dark(#e4002b,#ff4d5e);--dn:light-dark(#1d5bd8,#5b8cff);--acc:light-dark(#2b6f4f,#6cc495);--c1:light-dark(#6b6b6b,#c4c4c4);--c2:light-dark(#00838f,#35c6cf);--nq:light-dark(#7b3fe4,#b49bff);--c3:light-dark(#d96c00,#ffa43c)}
+:root{color-scheme:light dark;--vw:min(calc(1*var(--vw)),4.8px);--app:480px;--bg:light-dark(#fff,#0f1412);--out:light-dark(#eef1ea,#070a08);--ink:light-dark(#172a24,#eaf1ec);--mut:light-dark(#738076,#9aa89f);--line:light-dark(#e4e9e1,#26302b);--soft:light-dark(#f5f6f2,#17201b);--brand:light-dark(#173c32,#2f7a5c);--lime:light-dark(#d6e98e,#a9c763);--warn:light-dark(#e4002b,#ff4d5e);--up:light-dark(#e4002b,#ff4d5e);--dn:light-dark(#1d5bd8,#5b8cff);--acc:light-dark(#2b6f4f,#6cc495);--c1:light-dark(#6b6b6b,#c4c4c4);--c2:light-dark(#00838f,#35c6cf);--nq:light-dark(#7b3fe4,#b49bff);--fgC:light-dark(#a86f00,#e0b040);--fgP:light-dark(#7d4f3a,#c9a08a);--c3:light-dark(#d96c00,#ffa43c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -457,7 +457,7 @@ button{min-height:40px;padding:0 14px}
 .tape .tin a{color:inherit;text-decoration:none;white-space:nowrap;flex:none}.tape .tin a b{font-weight:600;margin-right:6px}.tape .tin a:hover b{text-decoration:underline}.tape .tin{display:flex;gap:18px;flex:none;animation:tapeRun var(--tdur,40s) linear infinite;padding-right:18px}.tape:hover .tin,.tape:active .tin{animation-play-state:paused}@keyframes tapeRun{to{transform:translateX(-100%)}}
 .dnav{display:flex;align-items:center;gap:8px;margin:0 0 6px}.dnav button{min-width:36px;height:32px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;border-radius:8px}.dnav button:disabled{opacity:.3;cursor:default}.dnav #dToday{font-size:13px;padding:0 10px;margin-left:auto;background:var(--brand);color:#fff;border-color:var(--brand)}.dnav b{font-size:15px;min-width:110px;text-align:center}
 .xpb{display:inline-flex;align-items:center;gap:4px;margin:6px 0 4px;padding:3px 9px;font-size:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;cursor:pointer}
-.cbr{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}.cbr .tdinv{margin:6px auto 4px 0}.tdinv button{display:inline-flex;align-items:center}.tdinv button[aria-pressed=false]{opacity:.4;text-decoration:line-through}.tdtg{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;min-height:0;min-width:0;height:auto;line-height:inherit;display:inline;cursor:pointer;border-radius:0;box-shadow:none}.tdtg:hover{text-decoration:underline dotted}.tdtg[aria-pressed=false]{opacity:.4;text-decoration:line-through}
+.cbr{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}.cbr .tdinv{margin:6px auto 4px 0}.tdinv button{display:inline-flex;align-items:center}.tdinv button[aria-pressed=false]{opacity:.4;text-decoration:line-through}.fgtg[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}.fgtg,.fxf button{min-height:32px}.cbr .fxf{margin:6px auto 4px 0}.fxnote{color:var(--mut);margin-right:auto}.fxsc{display:inline-flex;align-items:center;font-size:13px;font-weight:700;padding:0 10px;border:1px solid var(--line);border-radius:6px;min-height:32px}.fxw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0 2px}.fxw .tabs{margin:0}.fxd{margin:2px 0 0}.fxd summary{cursor:pointer}#tdFlow:focus-visible{outline:2px solid var(--brand);outline-offset:2px}.tdtg{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;min-height:0;min-width:0;height:auto;line-height:inherit;display:inline;cursor:pointer;border-radius:0;box-shadow:none}.tdtg:hover{text-decoration:underline dotted}.tdtg[aria-pressed=false]{opacity:.4;text-decoration:line-through}
 .cbig{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:50;background:var(--bg);overflow:auto;padding:14px 16px 20px!important;margin:0!important;max-width:none!important;width:min(1000px,calc(100vw - 16px))!important;max-height:calc(100dvh - 32px);border:1px solid var(--line)!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.42),0 20px 60px rgba(0,0,0,.25)}
 .cbig .cbr{position:sticky;top:-12px;z-index:3;background:var(--bg);padding:4px 0}
 .cbig svg.chart,.cbig svg.sgc{height:min(56vh,520px)!important}.cbig #sgc-p,.cbig #sgc-c{height:min(64vh,600px)!important}.cbig #sgCorrPx{height:min(38vh,360px)!important}
@@ -2744,7 +2744,8 @@ function tipAt(svg,cx){const o=svg._tip;if(!o)return tipHide();const r=svg.getBo
   const ln=t.querySelector('i');ln.style.left=x+'px';ln.style.top=(r.top+(o.t||0)/sc)+'px';ln.style.height=(r.height-((o.t||0)+(o.bm||0))/sc)+'px';
   const bx=t.querySelector('div'),w=bx.offsetWidth,hh=bx.offsetHeight;let lx=x+12;if(lx+w>innerWidth-6)lx=x-12-w;bx.style.left=Math.max(6,lx)+'px';bx.style.top=Math.max(6,Math.min(innerHeight-hh-6,r.top+8))+'px'}
 ['pointermove','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{const sv=e.target.closest&&e.target.closest('svg');if(sv&&sv._tip)tipAt(sv,e.clientX);else tipHide()},{passive:true}));
-document.addEventListener('scroll',tipHide,{passive:true,capture:true});document.addEventListener('pointerleave',tipHide);
+document.addEventListener('scroll',tipHide,{passive:true,capture:true});
+document.addEventListener('keydown',e=>{const sv=e.target;if(!(sv instanceof SVGElement)||sv.id!=='tdFlow'||!sv._tip||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const o=sv._tip;sv._ki=Math.max(o.a,Math.min(o.b,(sv._ki??o.b)+(e.key==='ArrowLeft'?-1:1)));const r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,sc=vb&&vb.width?vb.width/r.width:1;tipAt(sv,r.left+(o.x0+(sv._ki-o.a)*(o.x1-o.x0)/((o.b-o.a)||1))/sc)});document.addEventListener('pointerleave',tipHide);
 const tipR=(k,v,c)=>`<p><span>${k}</span><b${c?` class="${c}"`:''}>${v}</b></p>`;
 function sgDraw(only){const S=sigLong(),N=S.NL;if(only)SGWs[only]=SGW;
   (only?[only]:SGIDS).forEach(id=>{const el=$(`#sgCards .sg[data-id="${id}"]`);if(!el||el.classList.contains('off'))return;
@@ -3060,12 +3061,111 @@ function flowBlock(){const m=MK[tdFm],s=sessionPts(),pts=m.intra.slice(0,s.n),Lp
 function nqAlign(pts){const r=LXM&&Array.isArray(LXM.rows)&&LXM.rows.find(x=>x.id==='nasdaqFutures'),S=r&&Array.isArray(r.series)?r.series:[];
   if(!pts.length||!(r&&r.previousClose>0)||!S.length)return null;const k=new Date(Date.now()+324e5),base=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate());
   let j=-1;return pts.map(p=>{const at=base+p.t*6e4;while(j+1<S.length&&S[j+1].at<=at)j++;const q=S[j];return q&&at-q.at<=6e5?(q.value/r.previousClose-1)*100:null})}
+// ---------- 외국인 통합 수급 (코스피 현물 × KOSPI200 선물) ----------
+// 원시 장 누적값(foreignFlowHistory)과 선물 5분봉(kospi200Futures)만 쓴다. 결측은 null로 두고 0이나 임의 값으로 채우지 않는다.
+let fgOn=false,fgView='cum',fgHide=new Set(),fgFormula='sf',fgWin=30,fgPrevFm=null,fgKey=null;
+const FGK=[['spot','외국인 현물','var(--c2)',''],['futures','선물','var(--nq)','6 3'],['call','콜','var(--fgC)','2 3'],['put','풋','var(--fgP)','8 3 2 3']];
+const fgOm=p=>{const m=/T(\d\d):(\d\d):(\d\d)/.exec(p&&p.observedAt||'');return m?(+m[1])*60+(+m[2])+(+m[3])/60-540:null};
+function fgCalc(ff,kf,o={}){
+  const fin=Number.isFinite,n=o.n||30,formula=o.formula||'sf';
+  const pts=(ff||[]).filter(p=>p&&/^\d{4}$/.test(p.time)&&fgOm(p)!=null).map(p=>({...p,t:tmin(p.time),om:fgOm(p)})).filter(p=>p.t>=0&&p.t<=390&&p.om>=p.t&&p.om<p.t+5).sort((a,b)=>a.t-b.t);
+  const base=pts.find(p=>p.t===0&&p.om<=1&&['spot','futures','call','put'].every(k=>fin(p[k])))||null;
+  const comp=(p,k)=>fin(p[k])&&(!base||fin(base[k]))?p[k]-(base?base[k]:0):null;
+  const optOk=pts.length>0&&pts.every(p=>fin(p.call)&&fin(p.put));
+  const amt=(p,f)=>{const s=comp(p,'spot'),fu=comp(p,'futures');if(s==null||fu==null)return null;if(f!=='opt')return s+fu;const c=comp(p,'call'),q=comp(p,'put');return c==null||q==null?null:s+fu+10*(c-q)};
+  const F=formula==='opt'&&optOk?'opt':'sf',byT=new Map(pts.map(p=>[p.t,p]));
+  const prev=kf&&fin(kf.previous)&&kf.previous>0?kf.previous:null;
+  const bars=((kf&&Array.isArray(kf.bars))?kf.bars:[]).filter(b=>b&&/^\d{4}$/.test(b.time)&&fin(b.close)&&b.close>0).map(b=>({...b,t:tmin(b.time)})).filter(b=>b.t>=-15&&b.t<=405);
+  const barT=new Map(bars.filter(b=>b.final).map(b=>[b.t,b]));
+  const rows=pts.map(p=>{const a=amt(p,F),pr=byT.get(p.t-5),d5=pr&&a!=null&&amt(pr,F)!=null?a-amt(pr,F):null,b=barT.get(p.t),m=b&&p.om-p.t<=1?b:null;
+    return{t:p.t,time:p.time,om:p.om,observedAt:p.observedAt,a,d5,c:Object.fromEntries(FGK.map(([k])=>[k,comp(p,k)])),raw:p,bar:m,pct:m&&prev?(m.close/prev-1)*100:null}});
+  const common=rows.filter(r=>r.a!=null&&r.bar);const tc=common.at(-1)||null;
+  let win=null;if(tc){const r0=rows.find(r=>r.t===tc.t-n),b0=barT.get(tc.t-n);
+    const fc=r0&&r0.a!=null?tc.a-r0.a:null,pr=b0?(tc.bar.close/b0.close-1)*100:null;
+    let dir=null;if(fc!=null&&pr!=null){const sp=Math.abs(pr)<1e-9?0:Math.sign(pr),sf=Math.sign(fc);dir=!sf||!sp?'보합':sf===sp?(sp>0?'동반 상승':'동반 하락'):'방향 엇갈림'}
+    win={n,from:tc.t-n,to:tc.t,flow:fc,ret:pr,dir,wait:tc.t-n<0}}
+  return{rows,bars,base,optOk,formula:F,prev,prevType:kf&&kf.previousType||null,tc,last:rows.filter(r=>r.a!=null).at(-1)||null,win,
+    code:kf&&kf.code||null,name:kf&&kf.name||null,unavail:!!(kf&&(kf.unavailable||/IGW00215|CHART_UNAVAILABLE/.test(JSON.stringify(kf.errors||{})))),expiry:kf&&kf.expiry||null,meta:pts.at(-1)||null}}
+const fgE=v=>v==null||!Number.isFinite(v)?'-':`${v>0?'+':v<0?'−':''}${Math.abs(Math.round(v)).toLocaleString('ko-KR')}억`;
+const fgP=v=>v==null||!Number.isFinite(v)?'-':`${v>0?'+':v<0?'−':''}${Math.abs(v).toFixed(2)}%`;
+const fgCls=v=>v==null?'mut':v>0?'up':v<0?'dn':'';
+const fgHM=t=>{const m=540+t;return`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`};
+function fgState(){const D=LXD&&LXD.details,kf=D&&D.kospi200Futures&&!D.kospi200Futures.error?D.kospi200Futures:null;
+  return fgCalc(D&&Array.isArray(D.foreignFlowHistory)?D.foreignFlowHistory:[],kf,{n:fgWin,formula:fgFormula})}
+function fgDrawPlot(svg,C){
+  const W=svg.clientWidth||600,H=svg.clientHeight||300,RX=isPC,L=58,R=RX?112:78,T=14,B=26,mu=css('--mut'),ln=css('--line');
+  const rows=C.rows.filter(r=>r.a!=null),d5=fgView==='d5',bars=C.bars;
+  if(!rows.length){svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="${mu}">외국인 통합 수급 수집 대기</text>`;svg._tip=null;return}
+  // 시간축: 실제 시각에 비례(5분 격자). 첫 관측~마지막 관측(또는 선물 봉) 구간.
+  const t0=Math.min(rows[0].t,...bars.filter(b=>b.final).map(b=>b.t).filter(t=>t>=rows[0].t-5)),t1=Math.max(rows.at(-1).om,...bars.map(b=>b.t).filter(t=>t<=rows.at(-1).t+10)),span=Math.max(5,t1-t0);
+  const pw=W-L-R,X=t=>L+(t-t0)/span*pw;
+  const ys=d5?rows.map(r=>r.d5).filter(v=>v!=null):[...rows.map(r=>r.a),...FGK.filter(([k])=>!fgHide.has(k)).flatMap(([k])=>rows.map(r=>r.c[k]))].filter(v=>v!=null);
+  const pv=C.prev?bars.map(b=>(b.close/C.prev-1)*100):[];
+  // 두 축의 0을 같은 높이에: 위·아래 비율 중 큰 쪽에 맞추고 10% 여유.
+  const up=a=>Math.max(0,...a),dn=a=>Math.max(0,...a.map(v=>-v)),fu=up(ys),fd=dn(ys),pu=up(pv),pd=dn(pv);
+  const rf=fu+fd?fu/(fu+fd):.5,rp=pu+pd?pu/(pu+pd):rf,zz=Math.min(.85,Math.max(.15,pv.length?(rf+rp)/2:rf)),h=H-T-B;
+  const kf=(Math.max(fu/zz,fd/(1-zz))||1)*1.1,kp=(Math.max(pu/zz,pd/(1-zz))||.1)*1.1,Y=v=>T+h*zz-v/kf*h,YP=v=>T+h*zz-v/kp*h;
+  let g='';const id=svg.id;
+  [kf*zz*.9,0,...(1-zz>.12?[-kf*(1-zz)*.9]:[])].forEach(v=>{const y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${ln}"/><text x="${L-6}" y="${y+4}" font-size="12" text-anchor="end" fill="${mu}">${esc(fgE(v))}</text>`;
+    if(pv.length){const p=(T+h*zz-y)/h*kp;g+=`<text x="${W-R+6}" y="${y+4}" font-size="12" fill="${mu}">${esc(fgP(p))}</text>`}});
+  if(C.win&&C.win.from>=t0){g+=`<rect x="${X(C.win.from)}" y="${T}" width="${Math.max(0,X(C.win.to)-X(C.win.from))}" height="${h}" fill="${mu}" opacity=".09"/>`}
+  const path=(pts,f)=>{let d='',on=0;pts.forEach(([t,v])=>{if(v==null){on=0;return}d+=(on?'L':'M')+X(t).toFixed(1)+' '+f(v).toFixed(1);on=1});return d};
+  if(d5){const bw=Math.max(2,pw/(span/5)*.55);rows.forEach(r=>{if(r.d5==null)return;const y=Math.min(Y(r.d5),Y(0)),hh=Math.max(1,Math.abs(Y(r.d5)-Y(0)));g+=`<rect x="${(X(r.om)-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" style="fill:var(--${r.d5>=0?'up':'dn'})"/>`})}
+  else{
+    // 보조선(구성별)
+    FGK.forEach(([k,n,c,da])=>{if(fgHide.has(k))return;g+=`<path d="${path(rows.map(r=>[r.om,r.c[k]]),Y)}" fill="none" style="stroke:${c}" stroke-width="1.3" ${da?`stroke-dasharray="${da}"`:''} opacity=".8"/>`});
+    // 합산: 0 위는 빨강, 아래는 파랑 면. 결측 시 끊김.
+    const segs=[];let cur=[];C.rows.forEach(r=>{if(r.a==null){if(cur.length)segs.push(cur);cur=[]}else cur.push(r)});if(cur.length)segs.push(cur);
+    g+=`<defs><clipPath id="${id}U"><rect x="0" y="0" width="${W}" height="${Y(0)}"/></clipPath><clipPath id="${id}D"><rect x="0" y="${Y(0)}" width="${W}" height="${H}"/></clipPath></defs>`;
+    segs.forEach(s=>{const d=s.map((r,i)=>(i?'L':'M')+X(r.om).toFixed(1)+' '+Y(r.a).toFixed(1)).join(''),area=d+`L${X(s.at(-1).om).toFixed(1)} ${Y(0).toFixed(1)}L${X(s[0].om).toFixed(1)} ${Y(0).toFixed(1)}Z`;
+      g+=`<path d="${area}" style="fill:var(--up)" opacity=".13" clip-path="url(#${id}U)"/><path d="${area}" style="fill:var(--dn)" opacity=".13" clip-path="url(#${id}D)"/>`+
+        `<path d="${d}" fill="none" style="stroke:var(--up)" stroke-width="2.4" clip-path="url(#${id}U)"/><path d="${d}" fill="none" style="stroke:var(--dn)" stroke-width="2.4" clip-path="url(#${id}D)"/>`;
+      if(s.length===1)g+=`<circle cx="${X(s[0].om)}" cy="${Y(s[0].a)}" r="3" style="fill:var(--${s[0].a>=0?'up':'dn'})"/>`})}
+  // 선물 가격: 확정 봉은 짙은 점선, 진행 중 봉은 빈 원.
+  if(pv.length){const fb=bars.filter(b=>b.final);const pp=[];fb.forEach((b,i)=>{if(i&&b.t-fb[i-1].t>5)pp.push([b.t,null]);pp.push([b.t,(b.close/C.prev-1)*100])});g+=`<path d="${path(pp,YP)}" fill="none" style="stroke:var(--ink)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    bars.filter(b=>!b.final).forEach(b=>{g+=`<circle cx="${X(b.t)}" cy="${YP((b.close/C.prev-1)*100)}" r="3.2" fill="none" style="stroke:var(--ink)" stroke-width="1.4"/>`})}
+  const labs=[];const la=rows.at(-1);labs.push({t:d5?'5분 변화':'합산',y:d5?T+10:Y(la.a),c:`var(--${(d5?1:la.a)>=0?'up':'dn'})`});
+  if(!d5)FGK.forEach(([k,n,c])=>{if(!fgHide.has(k)&&la.c[k]!=null)labs.push({t:n.replace('외국인 ',''),y:Y(la.c[k]),c,m:1})});
+  if(pv.length){const lb=bars.filter(b=>b.final).at(-1);if(lb)labs.push({t:'K200 선물',y:YP((lb.close/C.prev-1)*100),c:'var(--ink)',m:1})}
+  labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<15)labs[i].y=labs[i-1].y+15;
+  labs.forEach(l=>{g+=`<text x="${W-R+(pv.length?(RX?54:46):8)}" y="${l.y+4}" font-size="12.5" font-weight="${l.m?400:700}" style="fill:${l.c}">${esc(l.t)}</text>`});
+  const tk=[t0,t0+span/2,t0+span];tk.forEach((t,k)=>{const r=Math.round(t/5)*5;g+=`<text x="${X(t)}" y="${H-6}" font-size="12" fill="${mu}" text-anchor="${['start','middle','end'][k]}">${fgHM(Math.min(390,r))}</text>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+  const slots=[];for(let t=Math.ceil(t0/5)*5;t<=t1;t+=5)slots.push(t);const rowT=new Map(C.rows.map(r=>[r.t,r])),barAll=new Map(bars.map(b=>[b.t,b]));
+  svg._tip={a:0,b:slots.length-1,x0:X(slots[0]),x1:X(slots.at(-1)),t:T,bm:B,row:i=>{const t=slots[i],r=rowT.get(t),b=barAll.get(t);if(!r&&!b)return`<p>${fgHM(t)}</p><p class="sm mut">관측 없음</p>`;
+    return`<p>${fgHM(t)} 슬롯</p>`+(r?tipR(C.formula==='opt'?'합산(옵션 반영·추정)':'합산(현물+선물)',fgE(r.a),fgCls(r.a))+(r.d5!=null?tipR('5분 변화',fgE(r.d5),fgCls(r.d5)):'')+FGK.map(([k,n])=>tipR(n,fgE(r.c[k]),fgCls(r.c[k]))).join('')+tipR('수급 관측',esc(r.observedAt.slice(11,19))):'')
+      +(b?tipR(`K200 선물 ${esc(C.code||'')}`,`${b.close.toFixed(2)}pt`)+(C.prev?tipR('전일 종가 대비',fgP((b.close/C.prev-1)*100),fgCls(b.close-C.prev)):'')+tipR('봉',b.final?'확정':'진행 중'):'')
+      +(r?tipR('범위',`현물 ${esc(r.raw.spotScope)} · 파생 ${r.raw.derivativesVenue==='U'?'KRX+NXT 응답':'KRX'}`):'')+tipR('보정',C.base?'09:00 기준 차감':'없음(장 누적 원값)')}};
+}
+function fgSect(){const C=fgState(),r=C.tc||C.last,ttl='<button type="button" class="ivbt" title="투자자별 매매동향 보기">수급과 지수 흐름<i>매매동향 ›</i></button>';
+  const basis=C.base?'09:00 대비':'장 누적 · 개장 기준 미확보',kfLab=C.code?`K200 선물`:'K200 선물';
+  let sub;
+  if(!r)sub=`외국인 통합 수급 <b>수집 대기</b> · 실제 관측값이 쌓이면 표시됩니다`;
+  else{const b=C.tc&&C.tc.bar;
+    sub=`${fgHM(r.t)} 기준 · 합산 <b class="${fgCls(r.a)}">${fgE(r.a)}</b> <span class="mut">(${basis})</span> · `+(b?`${kfLab} <b>${b.close.toFixed(2)}</b>pt `+(C.prev?`<b class="${fgCls(b.close-C.prev)}">${fgP((b.close/C.prev-1)*100)}</b>`:'<span class="mut">(전일 기준가 미확인)</span>'):`${kfLab} <span class="mut">${C.bars.length?'같은 시각 확정 봉 없음':C.unavail?'시세 미연결':'수집 대기'}</span>`)
+      +'<br>'+FGK.map(([k,n,c])=>`<button type="button" class="tdtg" data-act="gl" data-v="${k}" aria-pressed="${!fgHide.has(k)}" title="눌러서 보조선 켜기/끄기"><span style="color:${c}">${n}</span> <b class="${fgCls(r.c[k])}">${fgE(r.c[k])}</b></button>`).join(' · ')}
+  const w=C.win,n=fgWin;let sm;
+  if(!C.tc)sm=C.unavail&&!C.bars.length?'비교 불가 · KOSPI200 선물 분봉 시세가 아직 연결되지 않아 수급만 표시합니다':'비교 대기 · 같은 시각의 수급과 선물 확정 봉이 아직 없습니다';
+  else if(w.wait)sm=`최근 ${n}분 비교 대기 · 개장 후 구간 부족`;
+  else if(w.flow==null||w.ret==null)sm=`최근 ${n}분 비교 불가 · ${fgHM(w.from)} ${w.flow==null?'수급 관측':'선물 확정 봉'} 없음`;
+  else sm=`최근 ${n}분 수급 <b class="${fgCls(w.flow)}">${fgE(w.flow)}</b> · 선물 <b class="${fgCls(w.ret)}">${fgP(w.ret)}</b> · <b>${w.dir}</b>`;
+  const fx=`<div class="tabs sm2 fxf" data-act="gf">${[['sf','현물+선물'],['opt','옵션 반영']].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${C.formula===v}"${v==='opt'&&!C.optOk?' disabled title="옵션 수급 결측으로 계산할 수 없습니다"':''}>${t}</button>`).join('')}</div>${C.formula==='opt'?'<span class="sm fxnote">(콜−풋)×10 · 추정</span>':''}`;
+  const kfNote=C.unavail&&!C.bars.length?`KOSPI200 선물 ${esc(C.name||'')}${C.code?' ('+esc(C.code)+')':''} 분봉은 LS 선물·옵션 시세 TR 권한이 없어 아직 받지 못합니다.`:C.code?`가격은 LS t8415 KOSPI200 선물 ${esc(C.name||'')} (${esc(C.code)}${C.expiry?' · 만기 '+esc(C.expiry):''}) 5분봉 종가, ${C.prev?'같은 월물 전일 종가 대비':'전일 기준가 미확인으로 % 선 숨김'}입니다.`:C.unavail?`KOSPI200 선물 ${esc(C.name||'')}${C.code?' ('+esc(C.code)+')':''} 분봉은 LS 선물·옵션 시세 TR 권한이 없어 아직 받지 못합니다.`:'KOSPI200 선물 5분봉은 수집 대기입니다.';
+  return sect(ttl,sub,
+    `<div class="cbr">${fx}${fgBtn()}${cbBtn('tdFlow')}</div><svg class="chart" id="tdFlow" role="img" tabindex="0" aria-label="외국인 통합 수급과 KOSPI200 선물 비교. 좌우 화살표로 시각 이동"></svg>`
+    +`<div class="fxw">${tgl('gw',fgWin,[[5,'5분'],[15,'15분'],[30,'30분'],[60,'60분']])}<span class="sm">${sm}</span></div>`
+    +`<p class="sm mut">${fgView==='cum'?'면은 외국인 현물+선물'+(C.formula==='opt'?'+옵션 추정':'')+' 합산, 가는 선은 구성별 값':'막대는 5분마다의 합산 변화량'}, 짙은 점선은 KOSPI200 선물 전일비(오른쪽 축)입니다. 매수·매도 신호가 아닙니다.</p>`
+    +`<details class="sm mut fxd"><summary>산식·출처</summary>현물은 외국인 코스피 KRX+NXT 통합, 선물·콜·풋은 LS t1601 파생 블록의 외국인 순매수 금액(억원, 콜·풋은 프리미엄 원값)입니다. 합산 = 현물 + 선물이며, 선물 금액은 거래대금 단순 합산으로 투자원금이나 델타 노출이 아닙니다. 옵션 반영 = 합산 + (콜−풋)×10으로 비교용 추정이며, (콜+풋)×10 방식과 다릅니다. ${C.base?'09:00 첫 관측값을 차감한 개장 기준 값입니다.':'09:00 기준 관측이 없어 장 누적 원값을 그대로 씁니다.'} ${kfNote} 빈 원은 진행 중인 봉이며, 수급과 봉 종료 시각이 60초 넘게 어긋나면 비교에서 뺍니다.</details>`,
+    `<div class="tgs"><span class="fxsc" aria-label="코스피 현물 × KOSPI200 선물">${isPC?'코스피 현물 × KOSPI200 선물':'코스피 × K200선물'}</span>${tgl('gv',fgView,[['cum','누적'],['d5','5분 변화']])}</div>`)}
+const fgBtn=()=>`<button type="button" class="xpb fgtg" data-act="fg" aria-pressed="${fgOn}">${fgOn?'✓ ':''}외국인 통합</button>`;
 const tdTg=(k,h)=>`<button type="button" class="tdtg" data-act="inv" data-v="${k}" aria-pressed="${!tdHide.has(k)}" title="눌러서 차트에서 켜기/끄기">${h}</button>`;
 function flowHead(Lp,when,xk,nk){const q=(nqAlign(flowBlock().pts)||[]).filter(v=>v!=null).at(-1);
   return`${MK[tdFm].n} · ${when} · ${tdTg(xk,`지수 <b class="${Lp.x>=0?'up':'dn'}">${Lp.x>=0?'+':''}${Lp.x.toFixed(2)}%</b>`)}${q==null?'':' · '+tdTg(nk,`<span style="color:var(--nq)">나스닥 선물</span> <b class="${q>=0?'up':'dn'}">${q>=0?'+':''}${q.toFixed(2)}%</b>`)}`}
-function drawTd(){const svg=$('#tdFlow'),svg2=$('#tdProg');if(!svg)return;const{lab,pts}=flowBlock(),idx=pts.map(p=>p.x),IV=INV.filter(v=>!tdHide.has(v.k)),d5=tdFv!=='cum',nq=tdHide.has('nq')?null:nqAlign(pts),ix=tdHide.has('x')&&!nq?null:idx,nX=tdHide.has('x');
+function drawTd(){const svg=$('#tdFlow'),svg2=$('#tdProg');if(!svg)return;if(fgOn){fgDrawPlot(svg,fgState());drawTdProg(svg2);return}const{lab,pts}=flowBlock(),idx=pts.map(p=>p.x),IV=INV.filter(v=>!tdHide.has(v.k)),d5=tdFv!=='cum',nq=tdHide.has('nq')?null:nqAlign(pts),ix=tdHide.has('x')&&!nq?null:idx,nX=tdHide.has('x');
   if(!d5)drawFlow(svg,lab,IV.map(v=>({n:v.n,c:v.c,ys:pts.map(p=>p[v.k])})),ix,false,nq,true,nX);
   else drawFlow(svg,lab,IV.map(v=>({n:v.n,c:v.c,ys:pts.map((p,i)=>p[v.k]-(i?pts[i-1][v.k]:0))})),ix,true,nq,true,nX);
+  drawTdProg(svg2)}
+function drawTdProg(svg2){const{lab,pts}=flowBlock(),idx=pts.map(p=>p.x),d5=tdFv!=='cum';
   if(svg2){const gnq=tdHide.has('gnq')?null:nqAlign(pts),gx=tdHide.has('gx')&&!gnq?null:idx;
     drawFlow(svg2,lab,tdHide.has('pg')?[]:[{n:'비차익',c:'var(--ink)',ys:d5?pts.map((p,i)=>p.pg-(i?pts[i-1].pg:0)):pts.map(p=>p.pg)}],gx,d5,gnq,true,tdHide.has('gx'))}}
 let usMv='value';
@@ -3421,9 +3521,9 @@ function modePanel(){
   else if(m==='live'){const{Lp,live,lab}=flowBlock(),U2=U.filter(x=>x.amt>=100),L=[...U2].sort((a,b)=>tdTop==='amt'?b.amt-a.amt:b.ch-a.ch).slice(0,10);
     t=`코스피 ${pct(chg(k))}, 외국인 ${Math.abs(Lp.f).toLocaleString()}억 ${Lp.f<0?'순매도':'순매수'}`;
     h=sect('지수 등락 · 공탐지수',`${live?esc(lab.at(-1))+' 기준':'장 마감 기준'} · 상승·보합·하락 종목 수와 장중 추이`,topRow())
-     +sect('<button type="button" class="ivbt" title="투자자별 매매동향 보기">수급과 지수 흐름<i>매매동향 ›</i></button>',flowHead(Lp,live?esc(lab.at(-1))+' 기준':'장 마감 기준','x','nq')+'<br>'+INV.map(v=>tdTg(v.k,`<b style="color:${v.c}">${v.n} ${esc(eok(Lp[v.k]))}</b>`)).join(' · '),
-       `<div class="cbr">${cbBtn('tdFlow')}</div><svg class="chart" id="tdFlow" role="img" aria-label="투자자별 순매수와 지수 흐름"></svg><p class="sm mut">${tdFv==='cum'?'선은 장 시작부터 누적 순매수, 점선은 지수 등락률입니다.':'막대는 5분마다의 순매수 변화량, 점선은 지수 등락률입니다.'} 보라색 선은 나스닥100 선물의 전일 대비 등락률로, 야후 파이낸스 지연 시세라 15~25분쯤 늦게 따라옵니다. 위 줄의 이름을 누르면 그 선을 켜고 끌 수 있습니다. 수급은 ${fScope()} 기준입니다${fScope()==='KRX+NXT 통합'?'':'(NXT 포함 확정값은 투자자 수급의 일별표)'}.</p>`,
-       '<div class="tgs">'+tgl('fm',tdFm,[['kospi','코스피'],['kosdaq','코스닥']])+tgl('fv',tdFv,[['cum','누적'],['d5','5분 변화']])+'</div>').replace('<section class="ph"','<section class="ph" data-cbk="tdFlow"')
+     +(fgOn?fgSect():sect('<button type="button" class="ivbt" title="투자자별 매매동향 보기">수급과 지수 흐름<i>매매동향 ›</i></button>',flowHead(Lp,live?esc(lab.at(-1))+' 기준':'장 마감 기준','x','nq')+'<br>'+INV.map(v=>tdTg(v.k,`<b style="color:${v.c}">${v.n} ${esc(eok(Lp[v.k]))}</b>`)).join(' · '),
+       `<div class="cbr">${fgBtn()}${cbBtn('tdFlow')}</div><svg class="chart" id="tdFlow" role="img" aria-label="투자자별 순매수와 지수 흐름"></svg><p class="sm mut">${tdFv==='cum'?'선은 장 시작부터 누적 순매수, 점선은 지수 등락률입니다.':'막대는 5분마다의 순매수 변화량, 점선은 지수 등락률입니다.'} 보라색 선은 나스닥100 선물의 전일 대비 등락률로, 야후 파이낸스 지연 시세라 15~25분쯤 늦게 따라옵니다. 위 줄의 이름을 누르면 그 선을 켜고 끌 수 있습니다. 수급은 ${fScope()} 기준입니다${fScope()==='KRX+NXT 통합'?'':'(NXT 포함 확정값은 투자자 수급의 일별표)'}.</p>`,
+       '<div class="tgs">'+tgl('fm',tdFm,[['kospi','코스피'],['kosdaq','코스닥']])+tgl('fv',tdFv,[['cum','누적'],['d5','5분 변화']])+'</div>')).replace('<section class="ph"','<section class="ph" data-cbk="tdFlow"')
      +sect('비차익 프로그램 흐름',flowHead(Lp,live?esc(lab.at(-1))+' 기준':'장 마감 기준','gx','gnq')+'<br>'+tdTg('pg',`<b>비차익 누적</b> <b class="${Lp.pg>=0?'up':'dn'}">${esc(eok(Lp.pg))}</b>`)+` · 외국인 현물과 ${Math.sign(Lp.pg)===Math.sign(Lp.f)?'같은':'반대'} 방향`,`<div class="cbr">${cbBtn('tdProg')}</div><svg class="chart sh" id="tdProg" role="img" aria-label="비차익 프로그램 순매수"></svg><p class="sm mut">${tdFv==='cum'?'선은 장 시작부터 누적 비차익 순매수, 점선은 지수 등락률입니다.':'막대는 5분마다의 비차익 순매수 변화량, 점선은 지수 등락률입니다.'} 보라색 선은 나스닥100 선물(지연 시세)입니다. 위 줄의 이름을 누르면 그 선을 켜고 끌 수 있습니다.</p>`,
        '<div class="tgs">'+tgl('fm',tdFm,[['kospi','코스피'],['kosdaq','코스닥']])+tgl('fv',tdFv,[['cum','누적'],['d5','5분 변화']])+'</div>').replace('<section class="ph"','<section class="ph" data-cbk="tdProg"')
      +sect(`주도주 · ${tdLd==='today'?'당일':'전일'}`,`거래대금 ${ldAmt.toLocaleString()}억 이상 & 등락률 ${ldCh}% 이상, 섹터별 대금 합계 순 · <a href="#leaders">기준 바꾸기</a>`,ldGroups(tdLd),tgl('ld',tdLd,[['today','당일'],['prev','전일']]))
@@ -3453,7 +3553,7 @@ function modePanel(){
 }
 $('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;modeSel=b.dataset.v;store.set('pulse.mode2',modeSel);modePanel()});
 $('#modePanel').addEventListener('toggle',e=>{if(e.target.id==='shd')spOpen=e.target.open},true);
-$('#modePanel').addEventListener('click',e=>{const yq=e.target.closest('tr[data-yq]');if(yq){window.open('https://finance.yahoo.com/quote/'+encodeURIComponent(yq.dataset.yq)+'/','_blank','noopener');return}const tr=e.target.closest('[data-sp]');if(tr){spHi=spHi===tr.dataset.sp?null:tr.dataset.sp;$$('.sht tr[data-sp]').forEach(x=>x.classList.toggle('hi',x.dataset.sp===spHi));drawSec();return}const b=e.target.closest('button');if(!b)return;const a=b.dataset.act||b.parentElement.dataset.act,v=b.dataset.v;if(!a)return;if(a==='fgo')fgOpen=!fgOpen;if(a==='top')tdTop=v;if(a==='fm')tdFm=v;if(a==='fv')tdFv=v;if(a==='inv'){tdHide.has(v)?tdHide.delete(v):tdHide.add(v);store.set('pulse.td.hide',[...tdHide])}if(a==='ld')tdLd=v;if(a==='umv')usMv=v;modePanel()});
+$('#modePanel').addEventListener('click',e=>{const yq=e.target.closest('tr[data-yq]');if(yq){window.open('https://finance.yahoo.com/quote/'+encodeURIComponent(yq.dataset.yq)+'/','_blank','noopener');return}const tr=e.target.closest('[data-sp]');if(tr){spHi=spHi===tr.dataset.sp?null:tr.dataset.sp;$$('.sht tr[data-sp]').forEach(x=>x.classList.toggle('hi',x.dataset.sp===spHi));drawSec();return}const b=e.target.closest('button');if(!b)return;const a=b.dataset.act||b.parentElement.dataset.act,v=b.dataset.v;if(!a)return;if(a==='fgo')fgOpen=!fgOpen;if(a==='top')tdTop=v;if(a==='fm')tdFm=v;if(a==='fv')tdFv=v;if(a==='inv'){tdHide.has(v)?tdHide.delete(v):tdHide.add(v);store.set('pulse.td.hide',[...tdHide])}if(a==='ld')tdLd=v;if(a==='umv')usMv=v;if(a==='fg')fgOn=!fgOn;if(a==='gv')fgView=v;if(a==='gf'&&!b.disabled)fgFormula=v;if(a==='gw')fgWin=+v;if(a==='gl'){fgHide.has(v)?fgHide.delete(v):fgHide.add(v)}modePanel();if(a==='fg')requestAnimationFrame(()=>{const x=document.querySelector('[data-cbk="tdFlow"] .fgtg');x&&x.focus()})});
 
 /* ---------- 순위 띠: 거래대금·상승률 TOP10 ---------- */
 let rkCat='amt',rkI=0,rkOpen=false;
