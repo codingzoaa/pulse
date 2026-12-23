@@ -1938,12 +1938,17 @@ function nmAutoRender(){const el=$('#nmAutoTx');if(!el)return;$('#nmAutoSt').hid
     no&&no.lastNoticeAt?`실시간 체결통보 마지막 수신 ${esc(nmHM(no.lastNoticeAt))}`:'',no&&no.lastError?`<span class="bad">체결통보 오류: ${esc(String(no.lastError).slice(0,60))}</span>`:'',
     nmAutoErr?`<span class="bad">${esc(nmAutoErr)}</span>`:'',nmBackMsg?esc(nmBackMsg):''].filter(Boolean).join(' · ')+(()=>{const g=nmSrv&&nmSrv.fillsDiag;if(!g||g.date!==today)return'';const by={};(g.pages||[]).forEach(p=>{const k={'00':'전체','01':'거래소','02':'코스닥'}[p.mkt]||'?';by[k]=(by[k]||0)+p.rows});const dr=Object.entries(g.dropped||{}).map(([k,v])=>`${k} ${v}`).join(', ');return`<br><small>진단 ${esc(nmHM(g.at))}: 나무 응답 ${Object.entries(by).map(([k,v])=>`${k} ${v}행`).join(' · ')} · ${(g.pages||[]).length}쪽 · 합친 주문 ${g.orders??'–'}건${dr?` · 뺀 행 ${esc(dr)}`:''}${g.notices!=null?` · 체결통보 ${g.notices}건(보충 ${g.supplemented||0}건)`:''}${(g.pages||[]).some(p=>p.msg)?` · 메시지: ${esc([...new Set(g.pages.map(p=>p.msg).filter(Boolean))].join(' / ').slice(0,80))}`:''}</small>`})()+(tn?`<br>오늘 종목별: ${Object.entries(per).map(([n,x])=>`${esc(n)} 주문 ${x.o}건·체결 ${x.c}회(${x.b?`매수 ${x.b.toLocaleString('ko-KR')}주`:''}${x.b&&x.s?' ':''}${x.s?`매도 ${x.s.toLocaleString('ko-KR')}주`:''})`).join(' · ')}`:'')}
 $('#nmNow').addEventListener('click',()=>{nmAutoAt=0;nmAuto(true,true)});
+/* 받아 온 체결로 그 기간을 바꿉니다. 지난날은 이 브라우저에만 있던 주문(같은 계좌·주문번호가 서버 응답에 없는 것)을 지우지 않고 남깁니다. */
+function nmPut(from,to,fills,today){const by={};fills.forEach(f=>{(by[f.date]??=[]).push(f)});
+  for(let d=from;d<=to;d=nmAdd(d,1)){const nw=by[d]||[],old=NMF[d]||[];
+    if(d<today&&old.length){const have=new Set(nw.map(f=>f.acct+'|'+f.no));nw.push(...old.filter(f=>!have.has(f.acct+'|'+f.no)))}
+    if(nw.length)NMF[d]=nw;else delete NMF[d]}}
 async function nmAuto(force,now){if(!LIVE_HOST||nmBusy||!pnKey()||route!=='journal'||document.hidden)return;
   const ks=Object.keys(NMF).sort(),last=store.get('pulse.namuh.sync','')||ks.at(-1);if(!now&&!last&&!store.get('pulse.namuh.at',0))return;/* 처음 한 번은 직접 기간을 골라 불러옵니다 */
   const kh=new Date(Date.now()+9*3600e3).getUTCHours();if(!force&&(kh<8||kh>=20||Date.now()-nmAutoAt<30*60000))return;if(force&&!now&&Date.now()-nmAutoAt<60000)return;nmAutoAt=Date.now();
   const today=nmDay(new Date()),from=last?(nmAdd(last,-1)<nmAdd(today,-30)?nmAdd(today,-30):nmAdd(last,-1)):nmAdd(today,-7);
   nmBusy=true;$('#nmNow').disabled=true;$('#nmAutoTx').textContent='체결 받는 중…';
-  try{const r=await nmReq(`/api/namuh/fills?from=${from}&to=${today}`);nmAutoErr='';for(let d=from;d<=today;d=nmAdd(d,1))delete NMF[d];r.fills.forEach(f=>{(NMF[f.date]??=[]).push(f)});store.set('pulse.namuh.fills',NMF);
+  try{const r=await nmReq(`/api/namuh/fills?from=${from}&to=${today}`);nmAutoErr='';nmPut(from,today,r.fills,today);store.set('pulse.namuh.fills',NMF);
     const m=nmMerge();store.set('pulse.namuh.at',Date.now());store.set('pulse.namuh.sync',today);nmMsg=`자동 업데이트: ${from} ~ ${today} 체결 ${r.fills.length}건${m.add?`, 새 거래 ${m.add}건`:''}.`;if(m.add)toast(`새 거래 ${m.add}건을 불러왔습니다`)}
   catch(e){if(e.code==='NAMUH_RATE_LIMITED'&&!nmRetry){nmRetry=setTimeout(()=>{nmRetry=0;nmAutoAt=0;nmAuto(true,true)},20000);nmMsg='나무 호출 한도에 걸려 20초 뒤 한 번 더 받습니다. 이미 받은 체결은 그대로 둡니다.'}else nmMsg='자동 업데이트 실패: '+nmErr(e)+' · 이미 받은 체결은 그대로 둡니다.';nmAutoErr=nmMsg}nmBusy=false;$('#nmNow').disabled=false;journal();if(!nmAutoErr)nmBack();nmReq('/api/namuh/status').then(v=>{nmSrv=v;nmAutoRender()}).catch(()=>{})}
 /* 짝 없는 매도가 있으면 그보다 앞선 체결을 31일씩(한 번에 최대 2구간, 최대 1년 전까지) 자동으로 더 받습니다. 불러오기 상자를 없앤 대신입니다. */
