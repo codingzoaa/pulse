@@ -1200,9 +1200,9 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
       <div class="nmhd"><h3>나무증권 체결 불러오기</h3><span class="sm mut" id="nmSt"></span></div>
       <div class="nmrow"><label>시작일<input type="date" id="nmFrom"></label><label>종료일<input type="date" id="nmTo"></label><button class="pri" type="button" id="nmGo">체결내역 불러오기</button></div>
       <p class="sm mut" id="nmNote" style="margin:8px 0 0">매도 체결을 같은 종목의 앞선 매수 체결과 먼저 산 순서(선입선출)로 짝지어 거래 내역에 넣습니다. 수수료·세금은 빼지 않은 금액입니다. 매매 근거와 메모는 직접 적으면 다시 불러와도 그대로 남습니다.</p>
-      <div id="nmOpen"></div>
-      <details id="nmRaw"><summary>불러온 체결 <span id="nmCnt" class="mut"></span></summary><div class="scroll"><table class="num" id="nmTable"></table></div></details>
     </div>
+    <div id="nmOpen"></div>
+    <details id="nmRaw"><summary>받아 온 체결 원본 <span id="nmCnt" class="mut"></span></summary><div class="scroll"><table class="num" id="nmTable"></table></div></details>
     <div class="two" style="margin-top:28px">
       <div>
         <h3>종목별 손익</h3>
@@ -1844,7 +1844,7 @@ function nmRender(){const at=store.get('pulse.namuh.at',0),F=nmFills();
   $('#nmNote').innerHTML=nmMsg?`<b>${esc(nmMsg)}</b>`:'매도 체결을 같은 종목의 앞선 매수 체결과 먼저 산 순서(선입선출)로 짝지어 거래 내역에 넣습니다. 수수료·세금은 빼지 않은 금액입니다. 매매 근거와 메모는 직접 적으면 다시 불러와도 그대로 남습니다.';
   const{orphan,open}=nmTrades(F),g={};open.forEach(l=>{const x=g[l.code]??={name:l.name,q:0,c:0};x.q+=l.qty;x.c+=l.qty*l.price});
   const op=Object.values(g);
-  $('#nmOpen').innerHTML=(op.length?`<p class="nmopen">아직 팔지 않은 매수: ${op.map(x=>`${esc(x.name)} ${x.q.toLocaleString('ko-KR')}주(평균 ${Math.round(x.c/x.q).toLocaleString('ko-KR')})`).join(' · ')}</p>`:'')+(orphan.length?`<p class="nmopen mut">짝이 될 매수가 기간 안에 없는 매도 ${orphan.length}건은 손익 계산에서 뺐습니다. 시작일을 더 앞으로 당겨 불러오면 맞춰집니다.</p>`:'');
+  $('#nmOpen').innerHTML=(op.length?`<p class="nmopen">아직 팔지 않은 매수: ${op.map(x=>`${esc(x.name)} ${x.q.toLocaleString('ko-KR')}주(평균 ${Math.round(x.c/x.q).toLocaleString('ko-KR')})`).join(' · ')}</p>`:'')+(orphan.length?`<p class="nmopen mut">짝이 될 매수가 기간 안에 없는 매도 ${orphan.length}건은 손익 계산에서 뺐습니다. 12/1 이전에 산 물량이라 지금 기준에서는 손익에 넣지 않습니다.</p>`:'');
   $('#nmCnt').textContent=F.length?`${F.length}건`:'';
   $('#nmTable').innerHTML=F.length?'<thead><tr><th>날짜</th><th>체결 시각</th><th>종목</th><th>구분</th><th class="r">수량</th><th class="r">평균 체결가</th><th class="r">체결 금액</th><th>계좌</th></tr></thead><tbody>'+[...F].reverse().map(f=>`<tr><td>${esc(f.date)}</td><td class="mut">${f.times&&f.times.length?esc(f.times[0].t.slice(0,5)+(f.times.length>1?' 외 '+(f.times.length-1)+'건':'')):'–'}</td><td>${esc(f.name)}</td><td class="${f.side==='buy'?'up':'dn'}">${esc(f.kind||(f.side==='buy'?'매수':'매도'))}${f.count>1?` <span class="mut">· ${f.count}회</span>`:''}${f.market?` <span class="mut">${esc(f.market)}</span>`:''}</td><td class="r">${f.qty.toLocaleString('ko-KR')}</td><td class="r">${f.price.toLocaleString('ko-KR')}</td><td class="r">${f.amount.toLocaleString('ko-KR')}</td><td class="mut">${esc(f.acct||'')}</td></tr>`).join('')+'</tbody>':''}
 $('#nmGo').addEventListener('click',nmLoad);
