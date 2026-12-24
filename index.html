@@ -2078,7 +2078,7 @@ async function jcDraw(){const t=jcT=jcT||jcTrades().find(x=>x.id==jcSel);if(!t)r
       if(S.mkt==='UNT'&&got.some(g=>g&&g.basis==='KRX')){S.mkt='KRX';got=await jcSeq(days,d=>jcDayBars(t.code,jcTf,d,'KRX'))}
       if(jcT!==t||t.id+'|'+jcTf!==want)return;
       S.days=days.filter((d,i)=>got[i]&&got[i].bars.length);S.bars=got.flatMap(g=>g?g.bars:[]);S.source=(got.find(Boolean)||dd).source;
-      const miss=days.filter((d,i)=>!got[i]||!got[i].bars.length);S.note=[cut?`보유 기간이 길어 체결이 없는 중간 ${cut}거래일은 건너뛰고 이었습니다(점선 옆 날짜 참고).`:'',miss.length?`${miss.map(d=>d.slice(5).replace('-','/')).join(', ')} 분봉은 나무에서 받지 못해 비워 두었습니다.`:''].filter(Boolean).join(' ')}
+      const miss=days.filter((d,i)=>!got[i]||!got[i].bars.length),part=days.map((d,i)=>got[i]&&got[i].full===false&&got[i].bars.length?`${d.slice(5).replace('-','/')} ${String(got[i].bars[0].t).slice(0,2)}:${String(got[i].bars[0].t).slice(2,4)}`:null).filter(Boolean);S.note=[part.length?`나무가 앞부분을 다 주지 않아 ${part.join(', ')} 이후만 보이는 날이 있습니다.`:'',cut?`보유 기간이 길어 체결이 없는 중간 ${cut}거래일은 건너뛰고 이었습니다(점선 옆 날짜 참고).`:'',miss.length?`${miss.map(d=>d.slice(5).replace('-','/')).join(', ')} 분봉은 나무에서 받지 못해 비워 두었습니다.`:''].filter(Boolean).join(' ')}
     else{S.bars=dd.bars;S.source=dd.source}
     jcS=S;jcRender();}
   catch(e){$('#jcNote').textContent=e.code==='CHART_LIB'?'차트 라이브러리를 불러오지 못했습니다.':nmErr(e)}}
