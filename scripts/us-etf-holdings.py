@@ -163,6 +163,7 @@ def main():
     old = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
     zpath, period = os.environ.get('NPORT_ZIP'), os.environ.get('NPORT_PERIOD', '')
     if not zpath:
+        print('tickers', len(get(SEC + '/files/company_tickers_mf.json')), flush=True)
         found = sorted(set(re.findall(r'/([^"\s]*?(\d{4}q[1-4])_nport\.zip)', get(PAGE))), key=lambda x: x[1])
         if not found:
             raise SystemExit('N-PORT 파일 목록을 찾지 못했습니다.')
