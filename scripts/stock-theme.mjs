@@ -18,7 +18,8 @@ const name={},hit={},add=(s,t,d,w,h,b)=>{const m=((hit[s]??={})[t]??={}),o=m[d];
 const byName=new Map();
 const items=days.flatMap(d=>[...(H.days[d]?.i||[]).map(x=>({d,s:x[0],n:x[1],h:x[2]})),...(N?.days?.[d]||[]).map(x=>({d,s:x[0],n:N.names[x[0]],h:x[1]}))]);
 for(const x of items){name[x.s]=x.n;byName.set(x.n,x.s)}
-const rules=themes.map(t=>({t,re:new RegExp((t.kw||[]).map(word).join('|')||'(?!)'),br:(t.dyn||[]).map(([n,r])=>[n,new RegExp(r)])}));
+// 신규 상장(ipo)은 제목이 아니라 거래소 상장일로 화면에서 고르므로 뺍니다.
+const rules=themes.filter(t=>!t.ipo).map(t=>({t,re:new RegExp((t.kw||[]).map(word).join('|')||'(?!)'),br:(t.dyn||[]).map(([n,r])=>[n,new RegExp(r)])}));
 for(const x of items){
  const h=x.h.split(x.n).join(' ').replace(/유가증권|최대주주 변경.{0,3}수반/g,' '),w=decay(x.d)*(HOT.test(h)?2:1);
  for(const{t,re,br}of rules){if(!re.test(h))continue;add(x.s,t.n,x.d,w,x.h,br.find(([,r])=>r.test(h))?.[0])}
