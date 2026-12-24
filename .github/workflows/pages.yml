@@ -25,6 +25,9 @@ jobs:
       - name: KIND 투자주의환기·거래정지 목록
         continue-on-error: true
         run: node scripts/kind-flags.mjs > /tmp/flags.json && cp /tmp/flags.json _site/data/stock-flags.json
+      - name: KIND 상장사 주요제품
+        continue-on-error: true
+        run: node scripts/kind-products.mjs > /tmp/products.json && cp /tmp/products.json _site/data/kind-products.json
       - uses: actions/configure-pages@v5
         with:
           enablement: true
