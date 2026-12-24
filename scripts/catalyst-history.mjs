@@ -1,11 +1,15 @@
 // 날짜별 재료(/api/catalysts)와 테마 강세 이유(/api/theme-why)를 한 파일로 모아 data/catalyst-history.json 형태로 출력합니다.
 // FROM 앞의 날짜는 scripts/dart-backfill.mjs로 한 번 받아 저장해 둔 전자공시 요약이고, 다섯 번째 값은 접수번호입니다.
-// 배포할 때마다 사이트에 올라가 있는 파일에 새 날짜를 더하고, 최근 120거래일만 남깁니다.
-import {readFile} from 'node:fs/promises';
+// 배포할 때마다 사이트에 올라가 있는 파일에 새 날짜를 더합니다. 화면용 파일에는 최근 120거래일만 두고, 그보다 오래된 날짜는 지우지 않고 보관 파일로 옮깁니다.
+//   node scripts/catalyst-history.mjs <보관 파일을 쓸 경로>
+import {readFile,writeFile} from 'node:fs/promises';
 const API='https://market-note-ls-api.kby0991.workers.dev/api/',SITE='https://codingzoaa.github.io',FROM='2026-11-27',KEEP=120,REFRESH=3;
 const get=async(u,h={})=>{const r=await fetch(u,{headers:h,signal:AbortSignal.timeout(40000)});if(!r.ok)throw new Error(r.status+' '+u);return r.json()};
 const api=p=>get(API+p,{Origin:SITE}).catch(async()=>{await new Promise(r=>setTimeout(r,3000));return get(API+p,{Origin:SITE})});
-const old=await Promise.all([readFile(new URL('../data/catalyst-history.json',import.meta.url),'utf8').then(JSON.parse).catch(()=>null),get(SITE+'/pulse/data/catalyst-history.json?t='+Date.now()).catch(()=>null)]);
+// 사이트에 올라가 있는 파일이 쌓아 온 원본입니다. 못 받으면 날짜가 빠진 채 덮어쓰게 되므로 멈춥니다(404는 아직 없는 파일).
+const live_=async f=>{for(let i=0;;i++){try{const r=await fetch(`${SITE}/pulse/data/${f}.json?t=${Date.now()}`,{signal:AbortSignal.timeout(40000)});if(r.status===404)return null;if(!r.ok)throw new Error(f+' '+r.status);return await r.json()}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,4000))}}};
+const repo=f=>readFile(new URL(`../data/${f}.json`,import.meta.url),'utf8').then(JSON.parse).catch(()=>null);
+const old=await Promise.all([repo('catalyst-history'),live_('catalyst-history')]),arc=(await Promise.all([repo('catalyst-archive'),live_('catalyst-archive')])).map(o=>o&&o.days||{});
 // FROM 앞의 날짜는 저장소 파일이 원본이라, 사이트에 올라간 옛 내용으로 덮이지 않게 합니다.
 const [saved,live]=old.map(o=>o&&o.days||{}),days={...saved,...live,...Object.fromEntries(Object.entries(saved).filter(([d])=>d<FROM))};
 const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10),want=[];
@@ -21,5 +25,9 @@ for(const[i,d]of want.entries()){
 }
 const keep=Object.keys(days).sort().slice(-KEEP);
 if(keep.length<15)throw new Error('재료 기록이 너무 적습니다: '+keep.length);
+// 120거래일 밖으로 밀려난 날짜는 보관 파일에 이어 붙입니다.
+const past={...arc[0],...arc[1],...Object.fromEntries(Object.entries(days).filter(([d])=>d<keep[0]))},json=(D,h)=>'{'+h+'"days":{\n'+Object.keys(D).sort().map(d=>JSON.stringify(d)+':'+JSON.stringify(D[d])).join(',\n')+'\n}}\n';
+if(process.argv[2])await writeFile(process.argv[2],json(past,''));
+console.error('archive',Object.keys(past).length);
 console.error('history',keep.length,keep[0],keep.at(-1),'failed',failed);
-process.stdout.write('{"news":'+JSON.stringify(FROM)+',"days":{\n'+keep.map(d=>JSON.stringify(d)+':'+JSON.stringify(days[d])).join(',\n')+'\n}}\n');
+process.stdout.write(json(Object.fromEntries(keep.map(d=>[d,days[d]])),'"news":'+JSON.stringify(FROM)+','));

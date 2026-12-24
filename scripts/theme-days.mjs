@@ -15,7 +15,10 @@ const r=await fetch(URL_);
 if(!r.ok)throw new Error('close-review '+r.status);
 const V=((await r.json()).reviews||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&Array.isArray(x.sectors)).sort((a,b)=>a.date<b.date?-1:1);
 if(V.length<20)throw new Error('리뷰가 너무 적습니다: '+V.length);
-const map={};
+const map={},extra={},SKIP=/^(기타|소재|소비재|개별주|종목)/;
+// 맞는 테마가 없는 섹터(이름이 뭉뚱그려진 것 빼고)는 따로 모아 새 테마 후보로 넘깁니다.
+for(const v of V)for(const s of v.sectors){const k=(s.name||'').replace(/\s*(소형\s*)?테마$/,'').trim();if(!k||SKIP.test(k)||themes(k).length)continue;for(const n of [...names(s.leader),...names(s.companions)]){const m=(extra[k]??={});m[n]=[(m[n]?.[0]||0)+1,v.date]}}
+for(const k of Object.keys(extra))if(Object.keys(extra[k]).length<3)delete extra[k];
 for(const v of V){const seen=new Set();for(const s of v.sectors)for(const t of themes(s.name||''))for(const n of [...names(s.leader),...names(s.companions)]){const k=t+'|'+n;if(seen.has(k))continue;seen.add(k);const m=(map[t]??={});m[n]=[(m[n]?.[0]||0)+1,v.date]}}
 console.error('days',V.length,'themes',Object.keys(map).length);
-process.stdout.write(JSON.stringify({from:V[0].date,to:V.at(-1).date,days:V.length,map}).replace(/\},"/g,'},\n"')+'\n');
+process.stdout.write(JSON.stringify({from:V[0].date,to:V.at(-1).date,days:V.length,map,extra}).replace(/\},"/g,'},\n"')+'\n');

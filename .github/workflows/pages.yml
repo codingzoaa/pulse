@@ -31,11 +31,20 @@ jobs:
       - name: 테마로 묶인 날
         continue-on-error: true
         run: node scripts/theme-days.mjs > /tmp/days.json && cp /tmp/days.json _site/data/theme-days.json
-      - name: 재료 기록 쌓기 (최근 120거래일)
-        continue-on-error: true
+      # 쌓아 온 원본은 사이트에 올라가 있는 파일뿐이라, 새로 만들지도 옮겨 오지도 못하면 배포를 멈춥니다.
+      - name: 재료 기록 쌓기 (화면용 최근 120거래일 + 보관 파일)
         run: |
-          if node scripts/catalyst-history.mjs > /tmp/history.json; then cp /tmp/history.json _site/data/catalyst-history.json
-          else curl -sf --max-time 60 https://codingzoaa.github.io/pulse/data/catalyst-history.json -o /tmp/live.json && node -e 'JSON.parse(require("fs").readFileSync("/tmp/live.json"))' && cp /tmp/live.json _site/data/catalyst-history.json; fi
+          if node scripts/catalyst-history.mjs /tmp/archive.json > /tmp/history.json; then cp /tmp/history.json _site/data/catalyst-history.json; cp /tmp/archive.json _site/data/catalyst-archive.json
+          else
+            for f in catalyst-history catalyst-archive; do
+              c=$(curl -s --retry 3 --max-time 60 -o /tmp/live.json -w '%{http_code}' https://codingzoaa.github.io/pulse/data/$f.json)
+              if [ "$c" = 200 ]; then node -e 'JSON.parse(require("fs").readFileSync("/tmp/live.json"))' && cp /tmp/live.json _site/data/$f.json
+              elif [ "$f" = catalyst-history ] || [ "$c" != 404 ]; then echo "$f: $c"; exit 1; fi
+            done
+          fi
+      - name: 종목별 최근 부각 테마
+        continue-on-error: true
+        run: node scripts/stock-theme.mjs _site/data > /tmp/stock-theme.json && cp /tmp/stock-theme.json _site/data/stock-theme.json
       - uses: actions/configure-pages@v5
         with:
           enablement: true
