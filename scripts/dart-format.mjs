@@ -53,7 +53,7 @@ const F={
  deal:t=>{const a=corp(t.val(/^-?양수인/)),b=corp(t.val(/^-?양도인/)),q=num(t.val(/예정소유비율/));return join(a&&`사는 쪽 ${a}`,b&&'파는 쪽 '+b,won(t.amt(/^-?양수도대금\(원\)/)),q&&`인수 뒤 지분 ${q}%`)},
  undeal:t=>join(corp(t.val(/^-?양수인/))&&'사려던 쪽 '+corp(t.val(/^-?양수인/)),won(t.amt(/^-?양수도대금\(원\)/)),cut(t.val(/계약해소사유/),44)),
  stake:t=>{const L=['직전보고서제출일','이번보고서제출일'].map(k=>{const p=t.find(new RegExp('^'+k));const r=p&&t.rows.slice(p[0]).find(r=>nz(r[0])==='합계');return r?num(r.at(-1)):null});return L[0]!=null&&L[1]!=null?`${L[0]}%에서 ${L[1]}%로`:null},
- '주요 경영사항':t=>{const n=cut(t.val(/^1\.제목/),90),c=(t.rows.find(r=>/^2\.주요내용/.test(nz(r[0])))||[]).join(' ').match(/계약\s?금액\s*[:：]\s*(약\s*)?([\d,.]+\s*(?:조|억|백만|만)?\s*[\d,]*\s*(?:억|만)?\s*(?:원|달러|USD|유로))/);return join(n,c&&'계약 금액 '+c[2].trim().replace(/(\d)(원|억)/,'$1$2').replace(/억원/,'억 원'))}};
+ '주요 경영사항':t=>{const n=cut(t.val(/^1\.제목/),90),c=(t.rows.find(r=>/^2\.주요내용/.test(nz(r[0])))||[]).join(' ').match(/계약\s?금액\s*[:：]\s*(약\s*)?([\d,.]+\s*(?:조|억|백만|만)?\s*[\d,]*\s*(?:억|만)?\s*(?:원|달러|USD|유로))/);return join(n,c&&'계약 금액 '+(/^[\d,]+\s*원$/.test(c[2].trim())&&won(num(c[2].replace('원','')))||c[2].trim()).replace(/(\d)(원|억)/,'$1$2').replace(/억원/,'억 원'))}};
 for(const k of['전환사채','신주인수권부사채','교환사채'])F[k+' 발행 결정']=F.cb;
 const SUB=[[/주식담보제공계약해제/,'최대주주 주식 담보 계약 해제','unpledge'],[/주식담보제공계약/,'최대주주 주식 담보 계약','pledge'],[/주식양수도계약해제/,'최대주주 변경 계약 해제','undeal'],[/주식양수도계약/,'최대주주 변경 계약','deal'],[/소유주식변동신고서/,'최대주주 쪽 지분 변동','stake']];
 // type: dart-backfill.mjs의 종류, rows: 본문 표, name: 공시 이름. 화면에 쓸 한 줄을 돌려주고, 뽑은 내용이 없으면 이름만 남깁니다.
