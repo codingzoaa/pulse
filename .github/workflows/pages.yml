@@ -31,6 +31,11 @@ jobs:
       - name: 테마로 묶인 날
         continue-on-error: true
         run: node scripts/theme-days.mjs > /tmp/days.json && cp /tmp/days.json _site/data/theme-days.json
+      - name: 재료 기록 쌓기 (최근 120거래일)
+        continue-on-error: true
+        run: |
+          if node scripts/catalyst-history.mjs > /tmp/history.json; then cp /tmp/history.json _site/data/catalyst-history.json
+          else curl -sf --max-time 60 https://codingzoaa.github.io/pulse/data/catalyst-history.json -o /tmp/live.json && node -e 'JSON.parse(require("fs").readFileSync("/tmp/live.json"))' && cp /tmp/live.json _site/data/catalyst-history.json; fi
       - uses: actions/configure-pages@v5
         with:
           enablement: true
