@@ -134,6 +134,14 @@ form.j .w{grid-column:1/-1}
 footer{border-top:3px solid var(--ink)}
 nav.sub{max-width:1240px;margin:0 auto;padding:0 max(calc(5*var(--vw)),16px);display:flex;gap:2px;border-top:1px solid var(--line)}
 nav.sub a{padding:10px 12px;font-size:15px;font-weight:400}nav.sub a[aria-current=page]{font-weight:700}
+.tmq{position:relative;max-width:940px;margin:14px 0 6px}.tmq input{border-radius:14px;padding:10px 16px}#tmHit{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.16);max-height:340px;overflow:auto;padding:4px}#tmHit button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;min-height:40px;padding:6px 12px;text-align:left;font-size:15px;border-radius:8px}#tmHit button:hover{background:var(--soft)}#tmHit p{margin:8px 12px}
+.tmm{position:relative;margin:10px auto 0}.tmm svg{position:absolute;inset:0;pointer-events:none}.tmm button,.tml button{min-height:0;border:0;background:none;font-weight:400}.tmm .hub{position:absolute;transform:translate(-50%,-50%);width:116px;height:116px;border-radius:50%;background:light-dark(#a71d2f,#b52a3d);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;line-height:1.2;word-break:keep-all}.tmm .hub b{font-size:18px}.tmm .hub.lg b{font-size:15px}.tmm .hub span{font-size:13px;opacity:.85}
+.tmm .br{position:absolute;transform:translateY(-50%);height:32px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--c);border-radius:10px;background:var(--bg);font-size:14px;font-weight:700;white-space:nowrap}.tmm .br.etc{border-style:dashed}.tmm .lf{position:absolute;height:23px;padding:0 3px;font-size:14px;line-height:23px;white-space:nowrap;color:var(--mut)}.tmm .lf.l{text-align:right}.tmm .lf b,.tml .lf b{color:var(--ink);font-weight:700}.tmm .lf small,.tml .lf small{font-size:11.5px;margin:0 4px;font-variant-numeric:tabular-nums}.tmm .lf:hover{text-decoration:underline}.tmm .lf.more{font-size:12.5px;color:var(--acc)}
+.tml details{border-top:1px solid var(--line)}.tml details:last-child{border-bottom:1px solid var(--line)}.tml summary{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;list-style:none;font-weight:700}.tml summary::-webkit-details-marker{display:none}.tml summary i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}.tml summary span{margin-left:auto;font-weight:400;font-size:13px;color:var(--mut)}.tml summary::after{content:'▾';color:var(--mut);font-size:12px}.tml details[open] summary::after{content:'▴'}.tml .in{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:0 0 10px 18px}.tml .lf{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:0;font-size:15px;text-align:left;color:var(--mut)}
+#smTitle{scroll-margin-top:110px}.tmfoot{margin:14px 0 0}.tmh{font-size:20px!important;margin:32px 0 10px}.tmn{list-style:none;margin:0;padding:0}.tmn li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 12px;padding:8px 0;line-height:1.5}.tmn time{color:var(--mut);font-variant-numeric:tabular-nums}.tmn button{min-height:0;border:0;background:none;padding:0;margin-right:6px;font-weight:700}
+.tmr{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr);gap:4px 14px;border-top:1px solid var(--line);padding:8px 0;align-items:baseline}.tmr button{min-height:0;border:0;background:none;padding:4px 0;text-align:left}.tmr div button{font-weight:400;color:var(--mut);margin-right:12px;font-size:14.5px}
+.tmchips{display:flex;flex-wrap:wrap;gap:8px}.tmchips button{min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:999px;font-weight:400;font-size:14.5px}.tmchips button[aria-pressed=true]{background:light-dark(#a71d2f,#b52a3d);border-color:transparent;color:#fff;font-weight:700}
+.tmp dl{margin:0;display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 12px}.tmp dt{color:var(--mut);font-size:14px}.tmp dd{margin:0;line-height:1.55}.tmp dd button{margin:0 6px 6px 0;min-height:32px}.tmp h3{margin:18px 0 6px;font-size:16px}
 .smbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.smbar input{flex:1 1 180px;min-width:0;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;border-radius:8px}
 #smEdit[aria-pressed="true"]{background:var(--ink);color:var(--bg)}#smap.edit .smt>div{cursor:pointer;outline:1px dashed color-mix(in srgb,var(--ink) 40%,transparent);outline-offset:-3px}
 .smmore{margin-top:6px}.smed .xpc{max-width:460px;display:flex;flex-direction:column;gap:8px}.smed select,.smed input{padding:9px 10px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.smbtn{display:flex;gap:8px}.smbtn button:first-child{background:var(--ink);color:var(--bg)}
@@ -878,14 +886,25 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
 
 <section class="view band" id="v-sector-map">
   <div class="wrap">
-    <p class="mut sm">섹터 · 종목 섹터맵</p>
-    <h1 id="smTitle">종목 섹터맵</h1>
+    <p class="mut sm">섹터 · 종목 테마맵</p>
+    <h1 id="smTitle">종목 테마맵</h1>
+    <div class="tabs" id="smView" role="group" aria-label="보기"><button type="button" aria-pressed="true" data-v="theme">테마맵</button><button type="button" aria-pressed="false" data-v="heat">등락률 섹터맵</button></div>
+    <div id="tmBox">
+      <div class="tmq"><input id="tmQ" type="search" autocomplete="off" placeholder="우주, 로봇, 종목 이름" aria-label="테마나 종목 이름 찾기"><div id="tmHit" hidden></div></div>
+      <div id="tmMap"></div>
+      <p class="sm mut tmfoot" id="tmFoot"></p>
+      <h2 class="tmh">최근 재료</h2><div id="tmNews"></div>
+      <h2 class="tmh">연관테마</h2><div id="tmRel"></div>
+      <h2 class="tmh">테마</h2><div class="tmchips" id="tmList"></div>
+    </div>
+    <div id="smHeat" hidden>
     <p class="sm mut">색은 등락률입니다. 진할수록 많이 움직였습니다. 3종목 이상 섹터끼리 비교합니다.</p>
     <div class="smbar"><div class="tabs sm2" id="smScope" role="group" aria-label="범위"><button data-v="top">거래대금 상위</button><button data-v="all">전 종목</button></div><div class="tabs sm2" id="smTabs" role="group" aria-label="시장"><button aria-pressed="true" data-v="all">전체</button><button aria-pressed="false" data-v="코스피">코스피</button><button aria-pressed="false" data-v="코스닥">코스닥</button></div></div>
     <div class="smbar"><input id="smQ" type="search" placeholder="종목 이름 찾기" aria-label="종목 이름 찾기"><button type="button" class="xpb" id="smEdit" aria-pressed="false">✎ 섹터 수정</button></div>
     <p class="sm mut" id="smInfo"></p>
     <div id="smap"></div>
     <p class="sm mut" data-live="마켓노트 서버의 거래대금 상위 종목 자료입니다. ETF·ETN은 뺐습니다." style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
+    </div>
   </div>
 </section>
 
@@ -2458,7 +2477,7 @@ let sgBound=0;
 
 /* ---------- 메뉴 ---------- */
 const NAV=[['시장',[['today','오늘의 시장'],['themes-live','실시간 주도 테마'],['catalysts','오늘의 재료'],['flows','투자자 수급'],['calendar','통합 일정']]],
- ['섹터',[['sector-cal','강세 섹터 캘린더'],['sector-lead','주도 섹터'],['rotation','섹터 순환매'],['sector-map','종목 섹터맵']]],
+ ['섹터',[['sector-cal','강세 섹터 캘린더'],['sector-lead','주도 섹터'],['rotation','섹터 순환매'],['sector-map','종목 테마맵']]],
  ['종목',[['top','거래대금/상승률 상위'],['leaders','주도주 분석'],['rs','RS 강한 종목'],['watch','관심종목'],['drawdown','종목 낙폭 분석']]],
  ['전략',[['signals','시장 신호'],['funds','증시자금동향'],['strategy','전략 검증']]],
  ['기록',[['journal','매매일지'],['research','개인 노트'],['status','데이터 상태']]]];
@@ -2513,12 +2532,13 @@ function smAll(){const H=LXD&&LXD.details&&LXD.details.heatmap&&LXD.details.heat
     const fit=k=>{const z=t2s(k);return !z||z===t},hf=hot.find(fit),bf=[...th].filter(fit).sort((a,b)=>(sc[b]??-99)-(sc[a]??-99))[0],sub=via||(sm&&sm[2])||hf||bf||x.nv||'';return{...x,t,sub:sub===t?'':sub,hot:!!via,th}})}
 let PSECc=null;const PSEC=()=>PSECc&&PSECc.k===!!SMAP?PSECc.s:(PSECc={k:!!SMAP,s:new Set([...Object.values(NV2P),...(SMAP?Object.values(SMAP).map(x=>x[1]):[])])}).s;
 function secMap(){smapLoad();
+  $$('#smView button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===smView));$('#tmBox').hidden=smView!=='theme';$('#smHeat').hidden=smView==='theme';if(smView==='theme'){themeMap();return}
   $$('#smTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===smMk));$$('#smScope button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===smScope));$('#smEdit').setAttribute('aria-pressed',smEditOn);$('#smap').classList.toggle('edit',smEditOn);
   const all=smScope==='all'?smAll():null,src=all||U.map(x=>({...x,t:secOf(x.s,x.n,'',x.t)})).filter(x=>!smSkip(x)),key=all?'cap':'amt';
   const L=src.filter(x=>(smMk==='all'||x.mk===smMk)&&(!smQ||x.n.toLowerCase().includes(smQ))),g={};L.forEach(x=>(g[x.t]??=[]).push(x));
   const nO=Object.keys(SOVR).length;
   $('#smInfo').innerHTML=`${all?`전 종목 ${src.length.toLocaleString()}개 · 칸 크기는 시가총액 · 우선주·스팩·ETF·투자주의환기·거래정지·시총 1,000억 미만 제외${SFLAG?'':' (환기·정지 목록 불러오는 중)'}`:`거래대금 상위 ${src.length}개 · 칸 크기는 거래대금`}${smScope==='all'&&!all?' · 전 종목 자료를 불러오는 중':''}${nO?` · 내가 수정한 분류 ${nO}개 <button type="button" class="xpb" id="smReset">모두 되돌리기</button>`:''}${smEditOn?' · <b>수정 모드</b>: 종목 칸을 누르면 섹터를 바꿀 수 있습니다':''}${all?(THM&&THM.map?`<br>🔥 최근 5거래일 강한 테마: ${THOT.slice(0,8).map(h=>`${esc(h.t)} ${pct(h.v,1)}`).join(' · ')||'없음'} · 이 테마에 엮인 종목은 해당 섹터로 옮겨 표시합니다(대형 수작업 분류 종목 제외) · 테마 ${esc(THM.date||'')} LS증권 기준`:'<br>종목별 테마 자료를 모으는 중입니다. 장 마감 후 순서대로 수집해 며칠 안에 채워지며, 그 전까지 세부 섹터는 업종 기준으로 표시합니다.'):''}`;
-  if(!L.length){$('#smTitle').textContent='종목 섹터맵';$('#smap').innerHTML=`<p class="mut">${smQ?'찾는 종목이 없습니다.':'데이터 없음'}</p>`;return}
+  if(!L.length){$('#smTitle').textContent='등락률 섹터맵';$('#smap').innerHTML=`<p class="mut">${smQ?'찾는 종목이 없습니다.':'데이터 없음'}</p>`;return}
   const G=Object.entries(g).map(([t,st])=>{const w=st.reduce((a,x)=>a+(x[key]||0),0)||st.length;return{t,st:st.sort((a,b)=>(b[key]||0)-(a[key]||0)),w,amt:st.reduce((a,x)=>a+(x.amt||0),0),ch:st.reduce((a,x)=>a+x.ch*((x[key]||0)||1),0)/w}}).sort((a,b)=>b.w-a.w);
   const GG=G.filter(x=>x.st.length>=3).length>=2?G.filter(x=>x.st.length>=3):G,best=[...GG].sort((a,b)=>b.ch-a.ch)[0],worst=[...GG].sort((a,b)=>a.ch-b.ch)[0];
   $('#smTitle').textContent=`${key==='cap'?'시총':'거래대금'} 가중 평균 1위 ${best.t} ${pct(best.ch,1)}, 꼴찌 ${worst.t} ${pct(worst.ch,1)}`;
@@ -2537,6 +2557,72 @@ $('#smEdit').addEventListener('click',()=>{smEditOn=!smEditOn;secMap()});
 $('#smInfo').addEventListener('click',e=>{if(e.target.id==='smReset'){for(const k of Object.keys(SOVR))delete SOVR[k];store.set('pulse.sec.ovr',SOVR);secMap()}});
 $('#smap').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.smg'))return;d.open?smClosed.delete(d.dataset.t):smClosed.add(d.dataset.t);store.set('pulse.sm.closed',[...smClosed])},true);
 $('#smap').addEventListener('click',e=>{const c=e.target.closest('.smsub button');if(c){const t=c.dataset.sec;smSub[t]=smSub[t]===c.dataset.sub?null:c.dataset.sub;secMap();return}const m=e.target.closest('.smmore');if(m){const t=m.dataset.t;smExp.has(t)?smExp.delete(t):smExp.add(t);secMap();return}if(!smEditOn)return;const t=e.target.closest('.smt>div');if(t){e.preventDefault();smEditor(t)}});
+
+/* ---------- 종목 테마맵: 테마 → 세부 분류 → 종목 ----------
+   테마 소속은 서버의 LS증권 종목별 테마(THM), 테마 묶음과 세부 분류는 data/theme-map.json, 재료는 /api/catalysts·/api/theme-why. */
+let smView=store.get('pulse.sm.view','theme'),tmSel=store.get('pulse.tm.sel','우주항공'),TMD=null,TMDst=0,TMP={},TMC={},TMW={},tmCatSt=0,tmCatAt=0,tmExp=new Set(),tmAllNews=false;
+const TMCOL=['#2b9183','#b98324','#7b68c0','#5f9440','#b25580','#3f7fc1','#c2603a','#5b8f8f','#94793a','#8a5bb0','#4c8a5e'];
+async function tmLoad(){if(!TMD&&!TMDst){TMDst=1;try{const[a,b]=await Promise.all(['theme-map','kind-products'].map(f=>fetch(`data/${f}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)));if(b&&b.map)TMP=b.map;if(a&&Array.isArray(a.themes))TMD=a.themes}catch{}TMDst=TMD?2:0;if(TMD&&route==='sector-map')secMap()}
+  if(liveState!=='live'||tmCatSt||Date.now()-tmCatAt<(Object.keys(TMC).length?600000:60000))return;tmCatSt=1;
+  const ds=[],t=new Date(viewDate()+'T12:00:00Z');while(ds.length<10){const w=t.getUTCDay();if(w&&w<6)ds.push(t.toISOString().slice(0,10));t.setUTCDate(t.getUTCDate()-1)}
+  const one=async(d,i)=>{if(!TMC[d]||!i){const j=await getJ('/api/catalysts?date='+d,30000).catch(()=>null);if(j&&Array.isArray(j.items))TMC[d]=j.items}if(!TMW[d]||!i){const j=await getJ('/api/theme-why?date='+d,30000).catch(()=>null);if(j&&j.themes)TMW[d]=j.themes}};
+  for(let i=0;i<10;i+=5){await Promise.all(ds.slice(i,i+5).map((d,k)=>one(d,i+k)));if(route==='sector-map'&&smView==='theme')themeMap()}
+  tmCatSt=0;tmCatAt=Date.now()}
+const tmDays=()=>{const v=viewDate();return Object.keys(TMC).filter(d=>d<=v).sort().reverse().slice(0,10)};
+function tmStocks(){const H=LXD&&LXD.details&&LXD.details.heatmap&&LXD.details.heatmap.stocks,o={};(Array.isArray(H)?H:[]).forEach(x=>{if(x&&x.symbol)o[x.symbol]={s:x.symbol,n:x.name,ch:Number.isFinite(x.changePct)?x.changePct:null,cap:x.marketCap||0}});return o}
+/* 테마 하나의 가지와 종목. 세부 분류가 없는 테마는 LS증권 세부 테마 이름으로 나누고, 근거가 없는 종목은 '같이 묶임'에 둡니다. */
+function tmBuild(t,S){const M=THM&&THM.map||{},mem=new Set(Object.keys(M).filter(s=>S[s]&&M[s].some(x=>t.ls.includes(x)))),used=new Set(),br=[];
+  if(t.br){t.br.forEach(b=>{const st=b.st.map(x=>Array.isArray(x)?{c:x[0],why:x[1],url:x[2]}:{c:x}).filter(x=>S[x.c]&&!used.has(x.c)&&(mem.has(x.c)||x.why));st.forEach(x=>used.add(x.c));if(st.length)br.push({n:b.n,st:st.map(x=>({...S[x.c],why:x.why,url:x.url}))})})}
+  else{const cnt={};mem.forEach(s=>M[s].forEach(x=>{if(t.ls.includes(x))cnt[x]=(cnt[x]||0)+1}));const g={};mem.forEach(s=>{const k=M[s].filter(x=>t.ls.includes(x)).sort((a,b)=>cnt[a]-cnt[b]).find(x=>cnt[x]>=3)||null;if(k){(g[k]??=[]).push(S[s]);used.add(s)}});Object.entries(g).sort((a,b)=>b[1].length-a[1].length).forEach(([n,st])=>br.push({n:n.replace(/\s*\(.*$/,''),st}))}
+  const etc=[...mem].filter(s=>!used.has(s)).map(s=>S[s]);if(etc.length)br.push({n:br.length?'같이 묶임':'구성 종목',st:etc,etc:br.length>0});
+  br.forEach((b,i)=>b.c=b.etc?'#7b8794':TMCOL[i%TMCOL.length]);return{br,all:new Set([...mem,...used])}}
+const tmHotSet=()=>{const h=new Set();tmDays().slice(0,5).forEach(d=>TMC[d].forEach(x=>h.add(x.s)));return h};
+const tmLeaf=(x,hot,cls='',sty='')=>{const c=x.ch==null?'':`<small class="${x.ch>=0?'up':'dn'}">${pct(x.ch,1)}</small>`,n=hot.has(x.s)?`<b>${esc(x.n)}</b>`:esc(x.n);return`<button type="button" class="lf ${cls}" data-s="${esc(x.s)}"${sty?` style="${sty}"`:''}>${cls==='l'?c+n:n+c}</button>`};
+function tmDraw(el,t,B,hot){const W=Math.min(el.clientWidth||0,1100),RH=23,lim=B.br.length>6?8:12;
+  B.br.forEach(b=>b.st.sort((a,c)=>(hot.has(c.s)-hot.has(a.s))||c.cap-a.cap));
+  if(W<860){el.innerHTML=`<div class="tml">${B.br.map((b,i)=>`<details data-b="${esc(b.n)}" style="--c:${b.c}"${(tmExp.has(t.n+'|'+b.n)||(!i&&!tmExp.has(t.n+'|-'+b.n)))?' open':''}><summary><i></i>${esc(b.n)}<span>${b.st.length}종목</span></summary><div class="in">${b.st.map(x=>tmLeaf(x,hot)).join('')}</div></details>`).join('')}</div>`;return}
+  const side=[[],[]],h=[0,0],V=B.br.map(b=>{const open=tmExp.has(t.n+'|'+b.n),st=open||b.st.length<=lim+1?b.st:b.st.slice(0,lim),more=b.st.length-st.length;return{...b,st0:st,more,open:open&&b.st.length>lim+1,rows:st.length+(more||(open&&b.st.length>lim+1)?1:0)}});
+  [...V].sort((a,b)=>(!!a.etc-!!b.etc)||b.rows-a.rows).forEach(b=>{const k=h[0]<=h[1]?0:1;side[k].push(b);h[k]+=Math.max(b.rows*RH,34)+20});
+  const HT=Math.max(h[0],h[1],200),cx=W/2,cy=HT/2,off=Math.max(100,Math.min(150,W*.14)),R=58;let svg='',html='';
+  side.forEach((L,k)=>{const dir=k?-1:1;let y=(HT-h[k])/2+10;L.forEach((b,i)=>{const bh=Math.max(b.rows*RH,34),my=y+bh/2,bw=Math.round([...b.n].reduce((a,c)=>a+(/[가-힣]/.test(c)?13.2:8.2),0)+24),x0=cx+dir*off,x1=x0+dir*bw,lx=x1+dir*44,a=Math.atan2((my-cy)*.55,dir*off),sx=cx+R*Math.cos(a),sy=cy+R*Math.sin(a),mx=(sx+x0)/2;
+      svg+=`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)}C${mx} ${sy.toFixed(1)} ${mx} ${my} ${x0} ${my}" stroke="${b.c}" stroke-width="2.4"${b.etc?' stroke-dasharray="4 5"':''}/>`;
+      html+=`<span class="br${b.etc?' etc':''}" style="--c:${b.c};left:${dir>0?x0:x1}px;top:${my}px;width:${bw}px">${esc(b.n)}</span>`;
+      const y0=my-b.rows*RH/2,leafs=[...b.st0.map(x=>({x})),...(b.rows>b.st0.length?[{m:1}]:[])];
+      leafs.forEach((q,j)=>{const ly=y0+j*RH,ym=ly+RH/2;svg+=`<path d="M${x1} ${my}C${x1+dir*22} ${my} ${x1+dir*16} ${ym} ${lx-dir*3} ${ym}" stroke="${b.c}" stroke-width="1" opacity=".6"${b.etc?' stroke-dasharray="3 4"':''}/>`;
+        const pos=`top:${ly}px;${dir>0?`left:${lx}px`:`right:${W-lx}px`}`;
+        html+=q.m?`<button type="button" class="lf more ${dir<0?'l':''}" data-more="${esc(b.n)}" style="${pos}">${b.open?'접기':`+${b.more}종목 더 보기`}</button>`:tmLeaf(q.x,hot,dir<0?'l':'',pos)});
+      y+=bh+20})});
+  el.innerHTML=`<div class="tmm" style="width:${W}px;height:${HT}px"><svg width="${W}" height="${HT}" fill="none" aria-hidden="true">${svg}</svg><div class="hub${t.n.length>5?' lg':''}" style="left:${cx}px;top:${cy}px"><b>${esc(t.n)}</b><span>${B.all.size}종목</span></div>${html}</div>`}
+const tmKw=t=>t.kw||t.n.split(/[·\s()/]+/).filter(x=>x.length>1);
+/* 최근 재료: 그날의 테마 강세 이유 + 테마 종목의 재료 뉴스. 여러 테마에 걸쳤거나 '같이 묶임'인 종목은 제목이 이 테마와 관련될 때만 넣습니다. */
+function tmNews(t,B,cnt){const kw=tmKw(t),out=[],etc=new Set(B.br.filter(b=>b.etc).flatMap(b=>b.st.map(x=>x.s)));tmDays().forEach(d=>{const w=Object.entries(TMW[d]||{}).find(([k,v])=>v.why&&(k===t.n||(t.why||[]).includes(k)||t.ls.includes(k)));if(w)out.push({d,h:w[1].why,w:1});
+    TMC[d].filter(x=>B.all.has(x.s)).map(x=>{const h=x.h.split(x.name).join(' ');return{...x,k:kw.some(k=>h.includes(k))}}).filter(x=>x.k||(cnt[x.s]||0)<4&&!etc.has(x.s)).sort((a,b)=>b.k-a.k||(b.n||0)-(a.n||0)).slice(0,3).forEach(x=>out.push({d,h:x.h,s:x.s,n:x.name,ty:x.type}))});return out}
+function themeMap(){tmLoad();const el=$('#tmMap');if(!el)return;
+  if(!TMD||!(THM&&THM.map)||!(LXD&&LXD.details)){$('#smTitle').textContent='종목 테마맵';el.innerHTML=`<p class="mut">${LIVE_HOST&&liveState==='fail'||THM&&!THM.map?'테마 자료를 받지 못했습니다. 잠시 뒤 새로고침해 주세요.':LIVE_HOST||liveState==='live'?'테마 자료를 불러오는 중입니다.':'이 주소에서는 실데이터를 받지 않아 테마맵을 표시하지 않습니다.'}</p>`;['#tmNews','#tmRel','#tmList','#tmFoot'].forEach(q=>$(q).innerHTML='');return}
+  const S=tmStocks(),t=TMD.find(x=>x.n===tmSel)||TMD[0],B=tmBuild(t,S),hot=tmHotSet(),A=TMD.map(x=>({t:x,all:x===t?B.all:tmBuild(x,S).all})),cnt={};A.forEach(a=>a.all.forEach(s=>cnt[s]=(cnt[s]||0)+1));
+  $('#smTitle').textContent=`${t.n} 테마 ${B.all.size}종목`;tmDraw(el,t,B,hot);
+  $('#tmFoot').innerHTML=`굵은 이름은 최근 5거래일에 재료 뉴스가 있던 종목입니다. 종목을 누르면 재료와 연관기업이 나옵니다. 테마 소속은 LS증권 ${esc(THM.date||'')} 기준(시가총액 1,000억 원 이상)이고, ${t.br?'세부 분류는 마킨뷰가 정리한 초안입니다.':'가지는 LS증권 세부 테마 이름입니다.'}`;
+  const N=tmNews(t,B,cnt),sh=tmAllNews?N:N.slice(0,8);
+  $('#tmNews').innerHTML=N.length?`<ul class="tmn">${sh.map(x=>`<li><time>${x.d.replace(/-/g,'.')}</time><span>${x.w?`<b>${esc(t.n)}</b> 강세 이유(AI 요약): `:`<button type="button" data-s="${esc(x.s)}">${esc(x.n)}</button>`}${esc(x.h)}</span></li>`).join('')}</ul>${N.length>8?`<button type="button" class="xpb" id="tmNmore">${tmAllNews?'접기':`+${N.length-8}건 더 보기`}</button>`:''}`:`<p class="mut">${tmCatSt?'불러오는 중입니다.':'최근 10거래일에 잡힌 재료가 없습니다.'}</p>`;
+  const R=A.filter(a=>a.t!==t&&a.t.n!=='지주사').map(a=>({t:a.t,L:[...a.all].filter(s=>B.all.has(s)).map(s=>S[s]).sort((x,y)=>(hot.has(y.s)-hot.has(x.s))||y.cap-x.cap)})).filter(a=>a.L.length>1).sort((a,b)=>b.L.length-a.L.length).slice(0,8);
+  $('#tmRel').innerHTML=R.map(a=>`<div class="tmr"><button type="button" data-t="${esc(a.t.n)}">${esc(a.t.n)}</button><div>${a.L.slice(0,6).map(x=>`<button type="button" data-s="${esc(x.s)}">${esc(x.n)}</button>`).join('')}${a.L.length>6?`<span class="sm mut">외 ${a.L.length-6}종목</span>`:''}</div></div>`).join('')||'<p class="mut">종목이 2개 이상 겹치는 테마가 없습니다.</p>';
+  $('#tmList').innerHTML=TMD.map(x=>`<button type="button" data-t="${esc(x.n)}" aria-pressed="${x===t}">${esc(x.n)}</button>`).join('')}
+function tmPick(n,top=true){if(!TMD.some(t=>t.n===n))return;tmSel=n;store.set('pulse.tm.sel',n);tmAllNews=false;themeMap();if(top)$('#smTitle').scrollIntoView({block:'start',behavior:'smooth'})}
+function tmPop(s){const S=tmStocks(),x=S[s];if(!x)return;document.querySelectorAll('.xpv.tmp').forEach(xpClose);
+  const hot=tmHotSet(),mine=TMD.map(t=>{const B=tmBuild(t,S);return{t,b:B.br.find(b=>b.st.some(y=>y.s===s))}}).filter(a=>a.b),cur=mine.find(a=>a.t.n===tmSel)||mine[0],me=cur&&cur.b.st.find(y=>y.s===s),peers=cur?cur.b.st.filter(y=>y.s!==s).sort((a,b)=>(hot.has(b.s)-hot.has(a.s))||b.cap-a.cap).slice(0,12):[],ev=mine.map(a=>({t:a.t.n,...a.b.st.find(y=>y.s===s)})).filter(a=>a.why);
+  const nw=tmDays().flatMap(d=>TMC[d].filter(i=>i.s===s).map(i=>({d,...i}))).slice(0,10),v=document.createElement('div');v.className='xpv tmp';v.setAttribute('role','dialog');v.setAttribute('aria-label',x.n);
+  v.innerHTML=`<header><b>${esc(x.n)} ${x.ch==null?'':`<span class="sm ${x.ch>=0?'up':'dn'}">${pct(x.ch,1)}</span>`}</b><button type="button" data-x>닫기 ✕</button></header><div class="xpc"><dl>${TMP[s]?`<dt>주요제품</dt><dd>${esc(TMP[s])} <span class="sm mut">KRX KIND</span></dd>`:''}${ev.map(a=>`<dt>연결 근거</dt><dd>${esc(a.t)}: ${esc(a.why)}${/^https:/.test(a.url||'')?` <a class="sm" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">출처</a>`:''}</dd>`).join('')}<dt>테마</dt><dd>${mine.map(a=>`<button type="button" data-t="${esc(a.t.n)}">${esc(a.t.n)}${a.t.br&&!a.b.etc?` · ${esc(a.b.n)}`:''}</button>`).join('')||'–'}</dd></dl><h3>최근 재료</h3>${nw.length?`<ul class="tmn">${nw.map(i=>`<li><time>${i.d.replace(/-/g,'.')}</time><span><span class="sm mut">${esc(i.type)}</span> ${esc(i.h)}</span></li>`).join('')}</ul>`:'<p class="mut">최근 10거래일에 잡힌 재료가 없습니다.</p>'}${peers.length?`<h3>연관기업 <span class="sm mut">${esc(cur.t.n)} · ${esc(cur.b.n)}</span></h3><div class="tmchips">${peers.map(y=>`<button type="button" data-s="${esc(y.s)}">${esc(y.n)}</button>`).join('')}</div>`:''}</div>`;
+  v.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)tmPop(b.dataset.s);else{xpClose(v);if(b.dataset.t)tmPick(b.dataset.t)}});document.body.appendChild(v);v.querySelector('[data-x]').focus()}
+function tmFind(){const q=$('#tmQ').value.trim().toLowerCase(),el=$('#tmHit');if(!q||!TMD||!(THM&&THM.map)){el.hidden=true;return}
+  const S=tmStocks(),has=x=>x.toLowerCase().includes(q),T=TMD.map(t=>{const sub=(t.br||[]).find(b=>has(b.n)),ls=t.ls.find(has);return has(t.n)?[t,'테마',0]:sub?[t,sub.n,1]:ls?[t,ls,2]:null}).filter(Boolean).sort((a,b)=>a[2]-b[2]).slice(0,8),K=Object.keys(THM.map).filter(s=>S[s]&&has(S[s].n)).map(s=>S[s]).sort((a,b)=>b.n.toLowerCase().startsWith(q)-a.n.toLowerCase().startsWith(q)||b.cap-a.cap).slice(0,10);
+  el.innerHTML=T.map(([t,w])=>`<button type="button" data-t="${esc(t.n)}"><b>${esc(t.n)}</b><span class="sm mut">${esc(w)}</span></button>`).join('')+K.map(x=>`<button type="button" data-s="${esc(x.s)}">${esc(x.n)}<span class="sm mut">종목</span></button>`).join('')||'<p class="sm mut">찾는 테마나 종목이 없습니다.</p>';el.hidden=false}
+$('#smView').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;smView=b.dataset.v;store.set('pulse.sm.view',smView);secMap()});
+$('#tmQ').addEventListener('input',tmFind);$('#tmQ').addEventListener('focus',tmFind);$('#tmQ').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('#tmHit button');if(b&&!$('#tmHit').hidden)b.click()}else if(e.key==='Escape')$('#tmHit').hidden=true});
+document.addEventListener('click',e=>{if(!e.target.closest('.tmq'))$('#tmHit').hidden=true});
+$('#tmBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.closest('#tmHit')){$('#tmHit').hidden=true;$('#tmQ').value=''}
+  if(b.id==='tmNmore'){tmAllNews=!tmAllNews;themeMap()}else if(b.dataset.more){const k=tmSel+'|'+b.dataset.more;tmExp.has(k)?tmExp.delete(k):tmExp.add(k);themeMap()}else if(b.dataset.t)tmPick(b.dataset.t);else if(b.dataset.s)tmPop(b.dataset.s)});
+$('#tmMap').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details[data-b]'))return;const k=tmSel+'|'+d.dataset.b,x=tmSel+'|-'+d.dataset.b;if(d.open){tmExp.add(k);tmExp.delete(x)}else{tmExp.delete(k);tmExp.add(x)}},true);
+let tmRz=0;addEventListener('resize',()=>{clearTimeout(tmRz);tmRz=setTimeout(()=>{if(route==='sector-map'&&smView==='theme')themeMap()},200)});
 
 /* ---------- 섹터 순환매 ---------- */
 function rrgData(){if(LXSE)return LXSE.rows.filter(r=>[r.rs5,r.rs20,r.rs60].every(Number.isFinite)).map(r=>{const p={x:r.rs20,y:r.rs5-r.rs20/4};return{n:r.sector,pts:[p,p,p,p],ranks:[r.rs60,r.rs20,r.rs5,Number.isFinite(r.rsComposite)?r.rsComposite:r.rs20]}});const k=MK.kospi.d.slice(-40).map(x=>x.ch),cum=a=>(a.reduce((p,c)=>p*(1+c),1)-1)*100;
