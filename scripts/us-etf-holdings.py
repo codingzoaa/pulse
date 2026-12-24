@@ -2,7 +2,7 @@
 """미국 ETF 구성 종목: SEC Form N-PORT 분기 묶음에서 ETF별 최신 공시를 골라 data/us-etf/{A..Z}.json과 meta.json을 만듭니다.
 사용: SEC_CONTACT=<연락용 이메일> python3 scripts/us-etf-holdings.py [출력 폴더]   (NPORT_ZIP을 주면 그 파일을 씁니다)
 SEC는 자동 수집기에 연락처를 밝히라고 요구합니다. 연락처는 환경 변수로만 받고 출력하지 않습니다."""
-import collections, csv, datetime, heapq, io, json, os, re, sys, tempfile, urllib.error, urllib.request, zipfile
+import collections, csv, datetime, gzip, heapq, io, json, os, re, sys, tempfile, urllib.error, urllib.request, zipfile
 
 SEC = 'https://www.sec.gov'
 PAGE = SEC + '/data-research/sec-markets-data/form-n-port-data-sets'
@@ -17,15 +17,22 @@ def get(url, path=None):
         contact = os.environ.get('SEC_CONTACT', '').strip()
         if not contact:
             sys.exit('SEC_CONTACT가 없습니다. 저장소 비밀값에 연락용 이메일을 등록해 주세요.')
+        if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', contact):
+            sys.exit('SEC_CONTACT가 이메일 형식이 아닙니다.')
         ua = 'ETF holdings summary ' + contact
     try:
-        res = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': ua}), timeout=120)
+        res = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': ua, 'Accept-Encoding': 'gzip, deflate'}), timeout=120)
     except urllib.error.HTTPError as e:
-        why = re.sub(r'\s+', ' ', re.sub(r'<style.*?</style>|<[^>]+>', ' ', e.read(20000).decode('utf-8', 'replace'), flags=re.S))
+        body = e.read(20000)
+        body = gzip.decompress(body) if body[:2] == b'\x1f\x8b' else body
+        why = re.sub(r'\s+', ' ', re.sub(r'<style.*?</style>|<[^>]+>', ' ', body.decode('utf-8', 'replace'), flags=re.S))
         raise SystemExit(f'{url} HTTP {e.code}: {why[:600]}')
     with res as r:
         if not path:
-            return r.read().decode('utf-8', 'replace')
+            raw = r.read()
+            if raw[:2] == b'\x1f\x8b':
+                raw = gzip.decompress(raw)
+            return raw.decode('utf-8', 'replace')
         with open(path, 'wb') as f:
             while chunk := r.read(1 << 20):
                 f.write(chunk)
