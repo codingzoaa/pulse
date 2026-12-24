@@ -2631,7 +2631,7 @@ function themeMap(){tmLoad();const el=$('#tmMap');if(!el)return;
   $('#tmList').innerHTML=TMD.map(x=>`<button type="button" data-t="${esc(x.n)}" aria-pressed="${x===t}">${esc(x.n)}</button>`).join('')}
 const tmDart=r=>/^\d{14}$/.test(r||'')?` <a class="sm" style="white-space:nowrap" href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${r}" target="_blank" rel="noopener noreferrer">원문</a>`:'';
 const tmSrc=(u,l='근거')=>/^https:/.test(u||'')?`<a class="sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l}</a>`:'';
-function tmPick(n,top=true){if(![...TMD,...TMU].some(t=>t.n===n))return;tmSel=n;store.set('pulse.tm.sel',n);tmNewsN=tmOldN=0;themeMap();if(top&&$('#smTitle').getBoundingClientRect().top<100)$('#smTitle').scrollIntoView({block:'start',behavior:'smooth'})}
+function tmPick(n,top=true){if(![...TMD,...TMU].some(t=>t.n===n))return;tmSel=n;store.set('pulse.tm.sel',n);tmNewsN=tmOldN=0;tmOldOpen=false;themeMap();if(top&&$('#smTitle').getBoundingClientRect().top<100)$('#smTitle').scrollIntoView({block:'start',behavior:'smooth'})}
 /* 종목 창: 한 줄 설명 → 묶인 날 → 재료 → 연관기업 → 미국 종목 → 테마. 제휴·지분은 근거가 있는 것만 적고, 없으면 같은 분류의 종목을 '같은 분류'로 밝힙니다. */
 function tmPop(s){const S=tmStocks(),x=S[s];if(!x)return;document.querySelectorAll('.xpv.tmp').forEach(xpClose);
   const hot=tmHotSet(),of=L=>L.map(t=>{const b=tmBuild(t,S).br.find(b=>b.st.some(y=>y.s===s));return b&&{t,b,me:b.st.find(y=>y.s===s)}}).filter(Boolean),mine=of(TMD),us=of(TMU),cur=mine.find(a=>a.t.n===tmSel)||mine.find(a=>!a.b.etc)||mine[0];
