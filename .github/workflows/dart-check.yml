@@ -1,0 +1,19 @@
+name: DART backfill (임시)
+on:
+  push:
+    branches: [claude/project-thread-aqwjut]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DART_API_KEY: ${{ secrets.DART_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/dart-backfill.mjs 2026-06-25 2026-11-26 > out.json
+      - run: node sample.mjs

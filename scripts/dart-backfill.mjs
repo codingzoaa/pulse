@@ -17,6 +17,6 @@ for(const[bgn_de,end_de]of spans)for(const pblntf_ty of['B','I'])for(const corp_
  for(const x of rows){seen++;const nm=x.report_nm.trim();if(!/^[0-9A-Z]{6}$/.test(x.stock_code||'')||/정정\]/.test(nm))continue;
   const hit=PICK.find(([r])=>r.test(nm.replace(/\s/g,'')));if(!hit)continue;const d=x.rcept_dt.replace(/(....)(..)(..)/,'$1-$2-$3'),w=new Date(d+'T12:00:00Z').getUTCDay();if(!w||w>5)continue;
   const sub=/투자판단/.test(nm)&&(nm.match(/\((.+)\)\s*$/)||[])[1],h='[공시] '+(sub&&!/자회사/.test(sub)?sub:hit[1])+(/자회사/.test(nm)?' (자회사)':'');
-  const L=(days[d]??={i:[],w:{}}).i;if(!L.some(y=>y[0]===x.stock_code&&y[2]===h)){L.push([x.stock_code,x.corp_name,h,1]);stat[hit[1]]=(stat[hit[1]]||0)+1}}}
+  const L=(days[d]??={i:[],w:{}}).i;if(!L.some(y=>y[0]===x.stock_code&&y[2]===h)){L.push([x.stock_code,x.corp_name,h,1,x.rcept_no,hit[1],nm]);stat[hit[1]]=(stat[hit[1]]||0)+1}}}
 console.error('calls',calls,'rows',seen,'days',Object.keys(days).length,JSON.stringify(stat));
 process.stdout.write(JSON.stringify(days));
