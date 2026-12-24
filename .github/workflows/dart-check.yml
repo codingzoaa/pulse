@@ -1,20 +1,19 @@
-name: DART backfill (임시)
+name: dart-check
 on:
   push:
     branches: [claude/project-thread-aqwjut]
-permissions:
-  contents: read
+    paths: ['.github/workflows/dart-check.yml']
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      DART_API_KEY: ${{ secrets.DART_API_KEY }}
+    timeout-minutes: 45
+    permissions: {contents: read}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: node scripts/dart-backfill.mjs 2026-06-25 2026-11-26 > out.json
-      - run: node sample.mjs
-      - run: xz -9c docs.json | base64 -w 8000 | sed "s|^|DATA:|"
+        with: {node-version: 22}
+      - run: node scripts/tmp-dump.mjs 2026-06-25 2026-11-26 > out.json
+        env: {DART_API_KEY: '${{ secrets.DART_API_KEY }}'}
+      - run: |
+          xz -9c out.json | base64 -w 8000 | sed 's|^|OUT:|'
+          xz -9c docs.json | base64 -w 8000 | sed 's|^|DATA:|'
