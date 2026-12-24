@@ -1,41 +1,16 @@
 #!/usr/bin/env python3
 """미국 ETF 구성 종목: SEC Form N-PORT 분기 묶음에서 ETF별 최신 공시를 골라 data/us-etf/{A..Z}.json과 meta.json을 만듭니다.
-사용: SEC_CONTACT=<연락용 이메일> python3 scripts/us-etf-holdings.py [출력 폴더]   (NPORT_ZIP을 주면 그 파일을 씁니다)
-SEC는 자동 수집기에 연락처를 밝히라고 요구합니다. 연락처는 환경 변수로만 받고 출력하지 않습니다."""
-import collections, csv, datetime, gzip, heapq, io, json, os, re, sys, tempfile, urllib.error, urllib.request, zipfile
+사용: python3 scripts/us-etf-holdings.py <받은 폴더> [출력 폴더]
+받은 폴더에는 사람이 브라우저로 내려받은 세 파일이 있어야 합니다(SEC가 GitHub 서버의 자동 요청을 거절합니다).
+  YYYYqN_nport.zip            https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets
+  company_tickers_mf.json     https://www.sec.gov/files/company_tickers_mf.json
+  company_tickers.json        https://www.sec.gov/files/company_tickers.json
+  nasdaqtraded.txt (선택)     없으면 https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt 에서 받습니다."""
+import collections, csv, datetime, heapq, io, json, os, re, sys, urllib.request, zipfile
 
-SEC = 'https://www.sec.gov'
-PAGE = SEC + '/data-research/sec-markets-data/form-n-port-data-sets'
 LIST = 'https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqtraded.txt'
 TOP = 10
 csv.field_size_limit(10 ** 8)
-
-
-def get(url, path=None):
-    ua = 'Mozilla/5.0'
-    if url.startswith(SEC):
-        contact = os.environ.get('SEC_CONTACT', '').strip()
-        if not contact:
-            sys.exit('SEC_CONTACT가 없습니다. 저장소 비밀값에 연락용 이메일을 등록해 주세요.')
-        if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', contact):
-            sys.exit('SEC_CONTACT가 이메일 형식이 아닙니다.')
-        ua = 'ETF holdings summary ' + contact
-    try:
-        res = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': ua, 'Accept-Encoding': 'gzip, deflate'}), timeout=120)
-    except urllib.error.HTTPError as e:
-        body = e.read(20000)
-        body = gzip.decompress(body) if body[:2] == b'\x1f\x8b' else body
-        why = re.sub(r'\s+', ' ', re.sub(r'<style.*?</style>|<[^>]+>', ' ', body.decode('utf-8', 'replace'), flags=re.S))
-        raise SystemExit(f'{url} HTTP {e.code}: {why[:600]}')
-    with res as r:
-        if not path:
-            raw = r.read()
-            if raw[:2] == b'\x1f\x8b':
-                raw = gzip.decompress(raw)
-            return raw.decode('utf-8', 'replace')
-        with open(path, 'wb') as f:
-            while chunk := r.read(1 << 20):
-                f.write(chunk)
 
 
 def table(z, name):
@@ -71,8 +46,13 @@ def clean(s):
     return '' if s.upper() in ('N/A', 'NA', 'NONE', 'NULL', 'XXXX') else s[:70]
 
 
-def etf_list():
-    lines = get(LIST).splitlines()
+def etf_list(src):
+    p = os.path.join(src, 'nasdaqtraded.txt')
+    if os.path.exists(p):
+        lines = open(p, encoding='utf-8').read().splitlines()
+    else:
+        with urllib.request.urlopen(LIST, timeout=60) as r:
+            lines = r.read().decode('utf-8', 'replace').splitlines()
     head = lines[0].split('|')
     i, n, e, t = (head.index(k) for k in ('Symbol', 'Security Name', 'ETF', 'Test Issue'))
     rows = [x.split('|') for x in lines[1:]]
@@ -158,33 +138,25 @@ def build(z, etfs, by_series, by_cik):
 
 
 def main():
-    dst = sys.argv[1] if len(sys.argv) > 1 else 'data/us-etf'
-    meta_path = os.path.join(dst, 'meta.json')
-    old = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
-    zpath, period = os.environ.get('NPORT_ZIP'), os.environ.get('NPORT_PERIOD', '')
-    if not zpath:
-        print('tickers', len(get(SEC + '/files/company_tickers_mf.json')), flush=True)
-        found = sorted(set(re.findall(r'/([^"\s]*?(\d{4}q[1-4])_nport\.zip)', get(PAGE))), key=lambda x: x[1])
-        if not found:
-            raise SystemExit('N-PORT 파일 목록을 찾지 못했습니다.')
-        path, period = found[-1]
-        if old.get('period') == period and not os.environ.get('FORCE'):
-            print('이미 최신입니다:', period)
-            return
-        zpath = os.path.join(tempfile.mkdtemp(), 'nport.zip')
-        get(SEC + '/' + path.lstrip('/'), zpath)
-    etfs = etf_list()
-    mf = json.loads(get(SEC + '/files/company_tickers_mf.json'))
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    src, dst = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'data/us-etf'
+    zips = sorted(n for n in os.listdir(src) if re.fullmatch(r'\d{4}q[1-4]_nport\.zip', n))
+    if not zips:
+        raise SystemExit('YYYYqN_nport.zip이 없습니다.')
+    zpath, period = os.path.join(src, zips[-1]), zips[-1][:6]
+    etfs = etf_list(src)
+    mf = json.load(open(os.path.join(src, 'company_tickers_mf.json'), encoding='utf-8'))
     fi = {k: i for i, k in enumerate(mf['fields'])}
     by_series, by_cik = collections.defaultdict(list), collections.defaultdict(list)
     for r in mf['data']:
         by_series[r[fi['seriesId']]].append(r[fi['symbol']])
     # SPY 같은 신탁형 ETF는 시리즈 번호가 없어 회사 번호로 잇습니다.
-    for r in json.loads(get(SEC + '/files/company_tickers.json')).values():
+    for r in json.load(open(os.path.join(src, 'company_tickers.json'), encoding='utf-8')).values():
         by_cik[str(r['cik_str'])].append(r['ticker'])
     with zipfile.ZipFile(zpath) as z:
         out = build(z, etfs, by_series, by_cik)
-    if len(out) < 2000 and not os.environ.get('SMALL_OK'):
+    if len(out) < 2000:
         raise SystemExit(f'ETF가 {len(out)}개뿐이라 저장하지 않습니다.')
     # 이번 분기 묶음에 없는 ETF는 이전 공시를 그대로 둡니다(상장 폐지된 것은 뺍니다).
     for c in map(chr, range(65, 91)):
@@ -199,7 +171,7 @@ def main():
             json.dump({s: out[s] for s in sorted(out) if s[0] == c}, f, ensure_ascii=False, separators=(',', ':'))
     dates = sorted(v['d'] for v in out.values())
     meta = dict(source='SEC Form N-PORT', period=period, listed=len(etfs), count=len(out), oldest=dates[0], newest=dates[-1])
-    json.dump(meta, open(meta_path, 'w'), ensure_ascii=False)
+    json.dump(meta, open(os.path.join(dst, 'meta.json'), 'w'), ensure_ascii=False)
     print(meta)
 
 
