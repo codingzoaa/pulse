@@ -28,6 +28,9 @@ jobs:
       - name: KIND 상장사 주요제품
         continue-on-error: true
         run: node scripts/kind-products.mjs > /tmp/products.json && cp /tmp/products.json _site/data/kind-products.json
+      - name: 테마로 묶인 날
+        continue-on-error: true
+        run: node scripts/theme-days.mjs > /tmp/days.json && cp /tmp/days.json _site/data/theme-days.json
       - uses: actions/configure-pages@v5
         with:
           enablement: true
