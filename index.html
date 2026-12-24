@@ -1796,12 +1796,12 @@ const pl=t=>(t.out-t.in)*t.qty*(t.side==='매수'?1:-1);
 const saveJ=()=>store.set('pulse.journal',[...JHID,...J]);saveJ();
 function journal(){
   const q=$('#jq').value.trim().toLowerCase(),rows=[...J].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).filter(t=>!q||(t.sym+t.memo+t.why).toLowerCase().includes(q));
-  const JS_=J.filter(t=>jStat(t.date)),JA=jAnalyze(),p=JS_.map(t=>jPnl(t,JA)),w=p.filter(x=>x>0),l=p.filter(x=>x<=0),tot=p.reduce((a,b)=>a+b,0);
+  const JS_=J.filter(t=>jStat(t.date)),JA=jAnalyze(),p=JS_.map(t=>jPnl(t,JA)),w=p.filter(x=>x>0),l=p.filter(x=>x<=0),EVS=JA.ev.filter(e=>jStat(e.date)),tot=EVS.reduce((a,e)=>a+e.pnl,0);
   const aw=w.length?w.reduce((a,b)=>a+b,0)/w.length:0,al=l.length?-l.reduce((a,b)=>a+b,0)/l.length:0;
   $('#jTitle').textContent=J.length?`${JS_.length}건 기록, 실현 손익 ${won(tot)}${J_STAT?` · ${jStatTx()}`:''}`:'첫 거래를 기록해 보세요';
   const E=!JS_.length;$('#jFigs').innerHTML=[['실현 손익',E?'–':won(tot),E?'':tot>=0?'up':'dn'],['승률',JS_.length?(w.length/JS_.length*100).toFixed(0)+'%':'–',''],['평균 수익',w.length?won(aw):'–',w.length?'up':''],['평균 손실',l.length?won(-al):'–',l.length?'dn':''],['손익비',al?(aw/al).toFixed(2):'–',''],['거래당 기대값',J.length?won(tot/J.length):'–','']].map(f=>`<div><span class="sm mut">${f[0]}</span><b class="${f[2]}">${esc(f[1])}</b></div>`).join('');
   const grp=k=>{const m={};JS_.forEach(t=>{(m[t[k]]??=[]).push(t)});return Object.entries(m)};
-  const bs=grp('sym').map(([s,ts])=>[s,ts.reduce((a,t)=>a+jPnl(t,JA),0)]).sort((a,b)=>b[1]-a[1]),bm=Math.max(...bs.map(x=>Math.abs(x[1])),1);
+  const bs=Object.entries(EVS.reduce((m,e)=>{const n=e.ep.name||'?';m[n]=(m[n]||0)+e.pnl;return m},{})).sort((a,b)=>b[1]-a[1]),bm=Math.max(...bs.map(x=>Math.abs(x[1])),1);
   $('#bySym').innerHTML=bs.map(([s,v])=>`<div class="tagrow" style="grid-template-columns:100px minmax(0,1fr) 110px"><span>${esc(s)}</span><div class="bar"><i style="left:50%;width:${Math.abs(v)/bm*50}%;${v<0?`left:${50-Math.abs(v)/bm*50}%;`:''}background:${v>=0?'var(--up)':'var(--dn)'}"></i></div><span class="num r ${v>=0?'up':'dn'}" style="text-align:right">${won(v)}</span></div>`).join('')||'<p class="mut">기록이 없습니다.</p>';
   $('#byWhy').innerHTML=grp('why').map(([s,ts])=>{const r=ts.filter(t=>jPnl(t,JA)>0).length/ts.length;return`<div class="tagrow" style="grid-template-columns:100px minmax(0,1fr) 110px"><span>${esc(s)}</span><div class="bar"><i style="width:${r*100}%;${s==='충동'?'background:var(--warn)':''}"></i></div><span class="num" style="text-align:right">${Math.round(r*100)}% · ${ts.length}건</span></div>`}).join('')||'';
   $('#jhCnt').textContent=`${rows.length}건${q?' (검색)':''}`;
@@ -1821,7 +1821,7 @@ $('#jTable').addEventListener('click',e=>{const ed=e.target.closest('[data-e]'),
 $('#jq').addEventListener('input',journal);$('#jHist').open=!!store.get('pulse.jh.open',false);$('#jHist').addEventListener('toggle',()=>store.set('pulse.jh.open',$('#jHist').open));
 /* ---------- 나무증권(NH) 체결 불러오기 · 차트 ----------
    서버(마켓노트 Worker)가 본인 개인 노트 키를 확인한 뒤 나무 PLUG API로 조회합니다. 앱키는 서버에만 있습니다. */
-let NMF=store.get('pulse.namuh.fills',{}),nmBusy=false,nmMsg='',jcT=null,jcTf=store.get('pulse.jc.tf','5m');const JCC={};
+let NMF=store.get('pulse.namuh.fills',{}),NPL=store.get('pulse.namuh.pnl',{}),nmBusy=false,nmMsg='',jcT=null,jcTf=store.get('pulse.jc.tf','5m');const JCC={};
 const nmDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const nmAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return nmDay(x)};
 /* 나무로 가는 요청은 한 줄로 세워 차례로 보냅니다(계정 하나의 초당 호출 한도를 화면·차트가 함께 씀). */
@@ -1857,7 +1857,7 @@ async function nmLoad(){if(nmBusy)return;
       for(let d=a;d<=b;d=nmAdd(d,1))delete NMF[d];r.fills.forEach(f=>{(NMF[f.date]??=[]).push(f)});n+=r.fills.length;store.set('pulse.namuh.fills',NMF);a=nmAdd(b,1)}
     const m=nmMerge();store.set('pulse.namuh.at',Date.now());if(to===today)store.set('pulse.namuh.sync',today);nmMsg=`${from} ~ ${to} 체결 ${n}건을 불러왔습니다. 새 거래 ${m.add}건${m.upd?`, 바뀐 거래 ${m.upd}건`:''}.`;toast('나무증권 체결을 불러왔습니다')}
   catch(e){nmMsg=nmErr(e)}
-  nmBusy=false;$('#nmGo').disabled=false;journal()}
+  nmBusy=false;$('#nmGo').disabled=false;journal();nmPnl()}
 function nmRender(){const at=store.get('pulse.namuh.at',0),F=nmFills();
   $('#nmSt').textContent=at?`마지막 불러오기 ${new Date(at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:'';
   if(!$('#nmTo').value)$('#nmTo').value=nmDay(new Date());if(!$('#nmFrom').value)$('#nmFrom').value=nmAdd(nmDay(new Date()),-90);
@@ -1873,14 +1873,23 @@ $('#nmGo').addEventListener('click',nmLoad);
    · 실현손익: 매도 체결마다 선입선출 원가 총액(반올림 전)으로 계산해 매도일에 넣습니다. 부분청산도 그날 반영됩니다.
    · 매매 1건: 계좌·종목별 첫 매수부터 잔고 0이 될 때까지. 완전 청산일에 집계하고, 손익은 그 사이 모든 매도 손익의 합입니다. */
 let JM=store.get('pulse.jm',''),jF=null,jtrDd=false,JSEC=null,JSECst=0;const JSL={};
+/* 손익은 직접 계산하지 않고 나무 실현손익(기간손익 상세, 수수료·세금 반영)을 씁니다. 받은 날의 종목별 값을 그날 그 종목 매도들에 수량 비례로 나눠 넣고,
+   짝이 될 매수가 이 기간에 없는 매도(나무에는 있음)는 그 값으로 한 건을 만듭니다. 나무 값을 아직 못 받은 날만 선입선출 계산을 임시로 씁니다. */
+const jNP=(d,c)=>{const r=NPL[d];if(!r)return null;const x=r.filter(x=>x.code===c);return x.length?x.reduce((a,y)=>({pnl:a.pnl+y.pnl,qty:a.qty+y.qty,fee:a.fee+(y.fee||0),tax:a.tax+(y.tax||0),amount:a.amount+(y.amount||0),name:y.name}),{pnl:0,qty:0,fee:0,tax:0,amount:0}):null};
+function jNhOverride(ev,eps){const g=new Map();ev.forEach(e=>{if(!e.code)return;const k=e.date+'|'+e.code;(g.get(k)||g.set(k,[]).get(k)).push(e)});
+  const done=new Set();Object.entries(NPL).forEach(([d,rows])=>{const codes=[...new Set((rows||[]).map(x=>x.code))];codes.forEach(c=>{const np=jNP(d,c),L=g.get(d+'|'+c);done.add(d+'|'+c);
+    if(L&&L.length){const tq=L.reduce((a,e)=>a+(e.q||0),0)||L.length;L.forEach(e=>{e.pnl=np.pnl*((e.q||1)/tq);e.nh=1})}
+    else{const ep={k:'np|'+d+'|'+c,code:c,name:np.name||c,start:d,t:'',end:d,nks:[],pnl:np.pnl,manual:false,nh:1};ev.push({date:d,pnl:np.pnl,ep,code:c,nh:1});eps.push(ep)}})});
+  eps.forEach(ep=>{if(ep.manual||ep.nh)return;ep.pnl=ev.filter(e=>e.ep===ep).reduce((a,e)=>a+e.pnl,0)})}
 function jAnalyze(){const ev=[],eps=[],byNk={},open={},lots={};
   const t0=f=>(f.times||[]).map(x=>x.t).sort()[0]||'';
   [...nmFills()].sort((a,b)=>a.date.localeCompare(b.date)||String(a.no).localeCompare(String(b.no),undefined,{numeric:true})).forEach(f=>{const k=f.acct+'|'+f.code;
     if(f.side==='buy'){if(!open[k])open[k]={k,acct:f.acct,code:f.code,name:f.name,start:f.date,t:t0(f),nks:[],pnl:0,manual:false};(lots[k]??=[]).push({qty:f.qty,price:f.price});return}
     const L=lots[k]||[],ep=open[k];if(!ep||!L.length)return;/* 앞선 매수가 기간 밖이면 계산하지 않습니다 */
     let q=f.qty,mq=0,cost=0;while(q>0&&L.length){const l=L[0],x=Math.min(q,l.qty);mq+=x;cost+=x*l.price;q-=x;l.qty-=x;if(l.qty<=0)L.shift()}
-    const nk=`nm|${f.acct}|${f.date}|${f.no}`,pnl=f.price*mq-cost,e={date:f.date,pnl,nk,ep};ev.push(e);byNk[nk]=e;ep.nks.push(nk);ep.pnl+=pnl;
+    const nk=`nm|${f.acct}|${f.date}|${f.no}`,pnl=f.price*mq-cost,e={date:f.date,pnl,nk,ep,q:mq,code:f.code};ev.push(e);byNk[nk]=e;ep.nks.push(nk);ep.pnl+=pnl;
     if(!L.length){ep.end=f.date;eps.push(ep);delete open[k]}});
+  jNhOverride(ev,eps);
   J.filter(t=>!t.nk).forEach(t=>{const p=pl(t),ep={k:'m'+t.id,code:null,name:t.sym,start:t.date,t:'',end:t.date,nks:[],ids:[t.id],pnl:p,manual:true};ev.push({date:t.date,pnl:p,id:t.id,ep});eps.push(ep)});
   return{ev,eps,byNk,open:Object.values(open)}}
 const jPnl=(t,A)=>t.nk&&A.byNk[t.nk]?A.byNk[t.nk].pnl:pl(t);
@@ -1906,7 +1915,7 @@ function jMonth(){const A0=jAnalyze(),A={...A0,ev:A0.ev.filter(e=>jStat(e.date))
   const mo=+JM.slice(5),E=A.ev.filter(e=>e.date.startsWith(JM)),P=A.eps.filter(e=>e.end.startsWith(JM)),net=E.reduce((a,e)=>a+e.pnl,0),pe=P.reduce((a,e)=>a+e.pnl,0);
   const w=P.filter(e=>e.pnl>0),l=P.filter(e=>e.pnl<0),aw=w.length?w.reduce((a,e)=>a+e.pnl,0)/w.length:0,al=l.length?-l.reduce((a,e)=>a+e.pnl,0)/l.length:0;
   const st=J_STAT&&J_STAT.startsWith(JM)?+J_STAT.slice(8):1;$('#jmTitle').textContent=`${+JM.slice(0,4)}년 ${mo}월${J_STAT&&JM<=J_STAT.slice(0,7)?` · ${jStatTx()}`:''}`;
-  $('#jmStats').innerHTML=[['순손익',E.length?jWon(net):'–',jCol(net),'비용 차감 전'],['종료 매매',P.length+'건','',''],['승률',P.length?(w.length/P.length*100).toFixed(1)+'%':'–','',''],['손익비',w.length&&l.length?(aw/al).toFixed(2):'–','',''],['건당 기대값',P.length?jWon(pe/P.length):'–',P.length?jCol(pe):'',''],['계좌 MDD','–','','평가액·입출금 자료 없음']].map(([k,v,c,s])=>`<div><small>${k}</small><b class="${c}">${esc(v)}</b>${s?`<i>${s}</i>`:''}</div>`).join('');
+  $('#jmStats').innerHTML=[['순손익',E.length?jWon(net):'–',jCol(net),E.length&&E.every(e=>e.nh)?'나무 실현손익(수수료·세금 반영)':E.some(e=>e.nh)?'일부 날은 체결로 임시 계산':'체결로 임시 계산 · 비용 차감 전'],['종료 매매',P.length+'건','',''],['승률',P.length?(w.length/P.length*100).toFixed(1)+'%':'–','',''],['손익비',w.length&&l.length?(aw/al).toFixed(2):'–','',''],['건당 기대값',P.length?jWon(pe/P.length):'–',P.length?jCol(pe):'',''],['계좌 MDD','–','','평가액·입출금 자료 없음']].map(([k,v,c,s])=>`<div><small>${k}</small><b class="${c}">${esc(v)}</b>${s?`<i>${s}</i>`:''}</div>`).join('');
   const diff=net-pe,partial=E.filter(e=>!e.ep.end||!e.ep.end.startsWith(JM)).length,early=P.reduce((a,ep)=>a+(ep.manual?0:ep.nks.filter(k=>!A.byNk[k].date.startsWith(JM)).length),0);
   $('#jmNote').textContent=!E.length&&!P.length?`${mo}월에는 실현된 거래가 없습니다.`:Math.round(diff)?[`월 실현손익과 종료 매매 손익 합계가 ${jWon(diff)} 다릅니다.`,partial?`아직 다 팔지 않았거나 다음 달에 청산된 종목의 부분청산 ${partial}건은 이 달 실현손익에만 들어갑니다.`:'',early?`지난달 부분청산 ${early}건은 이 달 종료 매매 손익에만 들어갑니다.`:''].filter(Boolean).join(' '):'';
   /* 캘린더 */
@@ -1925,7 +1934,7 @@ function jMonth(){const A0=jAnalyze(),A={...A0,ev:A0.ev.filter(e=>jStat(e.date))
   $('#jtrHint').textContent=jtrDd?`${mo}월 ${st}일 0원부터 누적 실현손익의 고점 대비 하락 · 원`:`${mo}월 ${st}일 0원부터 · 매도일 기준 · 원`;
   const tick=[0,1,2,3,4].map(i=>mx-rg*i/4);
   $('#jtrSvg').innerHTML=ds.length?tick.map(v=>`<path d="M56 ${Y(v)}H568" stroke="var(--line)"/><text x="50" y="${Y(v)+4}" text-anchor="end">${jMan(v)}만</text>`).join('')+`<path d="M${X(0)} ${Y(0)}${S.map((v,i)=>`L${X(i)} ${Y(v)}`).join('')}L${X(S.length-1)} ${Y(0)}Z" fill="${up}" opacity=".12"/><polyline points="${S.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="${up}" stroke-width="2.5"/>`+S.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${jF&&jF.f==='d'&&jF.k===ds[i-1]?6:3.5}" fill="${up}"><title>${i?ds[i-1].slice(5).replace('-','/'):'월초'} ${jWon(v)}</title></circle>`+(i&&(S.length<9||i%Math.ceil(S.length/7)===0)?`<text x="${X(i)}" y="204" text-anchor="middle">${+ds[i-1].slice(8)}일</text>`:'')).join(''):`<text x="300" y="105" text-anchor="middle">${mo}월 실현손익이 없습니다</text>`;
-  $('#jtrNote').textContent=jtrDd?(ds.length?`실현손익 기준 최대 낙폭 ${jWon(Math.min(...dd))}. 계좌 MDD(%)는 일별 평가액과 입출금 기록이 없어 계산하지 않습니다.`:''):(ds.length?`월말 누적 ${jWon(c)} · 비용 차감 전`:'');
+  $('#jtrNote').textContent=jtrDd?(ds.length?`실현손익 기준 최대 낙폭 ${jWon(Math.min(...dd))}. 계좌 MDD(%)는 일별 평가액과 입출금 기록이 없어 계산하지 않습니다.`:''):(ds.length?`월말 누적 ${jWon(c)} · ${E.every(e=>e.nh)?'나무 실현손익 기준':'일부 체결로 임시 계산'}`:'');
   /* 시간대 · 섹터 */
   const bars=(el,f,keys,lab)=>{const gs=keys.map(k=>[k,P.filter(ep=>f(ep)===k)]),m=Math.max(1,...gs.map(([,a])=>Math.abs(a.reduce((s,e)=>s+e.pnl,0))));
     $(el).innerHTML=`<div class="jbh"><span>${lab}</span><span>매매</span><span>승률</span><span>순손익</span></div>`+(gs.length?gs.map(([k,a])=>{const v=a.reduce((s,e)=>s+e.pnl,0),n=el==='#jHours'?(k==='?'?'시각 미상':`${k}:00–${String(+k+1).padStart(2,'0')}:00`):k,on=jF&&jF.f===el&&jF.k===k;
@@ -1956,13 +1965,23 @@ function nmAutoRender(){const el=$('#nmAutoTx');if(!el)return;$('#nmAutoSt').hid
   el.innerHTML=[`자동 업데이트(08~20시 30분마다) · 화면 <b>${at?esc(nmHM(at)):'아직 없음'}</b>${at?` · 오늘 주문 ${tn}건(체결 ${tc}회)`:''}`,
     fs?`서버 저장 <b>${esc(fs.date===today?nmHM(fs.at):fs.date.slice(5)+' '+nmHM(fs.at))}</b>${fs.date===today?` · 주문 ${fs.count}건`:''}`:(nmSrv?'서버 저장 아직 없음':''),
     no&&no.lastNoticeAt?`실시간 체결통보 마지막 수신 ${esc(nmHM(no.lastNoticeAt))}`:'',no&&no.lastError?`<span class="bad">체결통보 오류: ${esc(String(no.lastError).slice(0,60))}</span>`:'',
-    nmAutoErr?`<span class="bad">${esc(nmAutoErr)}</span>`:'',nmBackMsg?esc(nmBackMsg):''].filter(Boolean).join(' · ')+(()=>{const g=nmSrv&&nmSrv.fillsDiag;if(!g||g.date!==today)return'';const by={};(g.pages||[]).forEach(p=>{const k={'00':'전체','01':'거래소','02':'코스닥'}[p.mkt]||'?';by[k]=(by[k]||0)+p.rows});const dr=Object.entries(g.dropped||{}).map(([k,v])=>`${k} ${v}`).join(', ');return`<br><small>진단 ${esc(nmHM(g.at))}: 나무 응답 ${Object.entries(by).map(([k,v])=>`${k} ${v}행`).join(' · ')} · ${(g.pages||[]).length}쪽 · 합친 주문 ${g.orders??'–'}건${dr?` · 뺀 행 ${esc(dr)}`:''}${g.notices!=null?` · 체결통보 ${g.notices}건(보충 ${g.supplemented||0}건)`:''}${(g.pages||[]).some(p=>p.msg)?` · 메시지: ${esc([...new Set(g.pages.map(p=>p.msg).filter(Boolean))].join(' / ').slice(0,80))}`:''}</small>`})()+(tn?`<br>오늘 종목별: ${Object.entries(per).map(([n,x])=>`${esc(n)} 주문 ${x.o}건·체결 ${x.c}회(${x.b?`매수 ${x.b.toLocaleString('ko-KR')}주`:''}${x.b&&x.s?' ':''}${x.s?`매도 ${x.s.toLocaleString('ko-KR')}주`:''})`).join(' · ')}`:'')}
+    nmAutoErr?`<span class="bad">${esc(nmAutoErr)}</span>`:'',nmBackMsg?esc(nmBackMsg):'',nmPnlMsg?`<span class="bad">${esc(nmPnlMsg)}</span>`:''].filter(Boolean).join(' · ')+(()=>{const g=nmSrv&&nmSrv.fillsDiag;if(!g||g.date!==today)return'';const by={};(g.pages||[]).forEach(p=>{const k={'00':'전체','01':'거래소','02':'코스닥'}[p.mkt]||'?';by[k]=(by[k]||0)+p.rows});const dr=Object.entries(g.dropped||{}).map(([k,v])=>`${k} ${v}`).join(', ');return`<br><small>진단 ${esc(nmHM(g.at))}: 나무 응답 ${Object.entries(by).map(([k,v])=>`${k} ${v}행`).join(' · ')} · ${(g.pages||[]).length}쪽 · 합친 주문 ${g.orders??'–'}건${dr?` · 뺀 행 ${esc(dr)}`:''}${g.notices!=null?` · 체결통보 ${g.notices}건(보충 ${g.supplemented||0}건)`:''}${(g.pages||[]).some(p=>p.msg)?` · 메시지: ${esc([...new Set(g.pages.map(p=>p.msg).filter(Boolean))].join(' / ').slice(0,80))}`:''}</small>`})()+(tn?`<br>오늘 종목별: ${Object.entries(per).map(([n,x])=>`${esc(n)} 주문 ${x.o}건·체결 ${x.c}회(${x.b?`매수 ${x.b.toLocaleString('ko-KR')}주`:''}${x.b&&x.s?' ':''}${x.s?`매도 ${x.s.toLocaleString('ko-KR')}주`:''})`).join(' · ')}`:'')}
 $('#nmNow').addEventListener('click',()=>{nmAutoAt=0;nmAuto(true,true)});
 /* 받아 온 체결로 그 기간을 바꿉니다. 지난날은 이 브라우저에만 있던 주문(같은 계좌·주문번호가 서버 응답에 없는 것)을 지우지 않고 남깁니다. */
 function nmPut(from,to,fills,today){const by={};fills.forEach(f=>{(by[f.date]??=[]).push(f)});
   for(let d=from;d<=to;d=nmAdd(d,1)){const nw=by[d]||[],old=NMF[d]||[];
     if(d<today&&old.length){const have=new Set(nw.map(f=>f.acct+'|'+f.no));nw.push(...old.filter(f=>!have.has(f.acct+'|'+f.no)))}
     if(nw.length)NMF[d]=nw;else delete NMF[d]}}
+/* 나무 실현손익: 집계 시작일(J_STAT)부터 오늘까지, 지난번 받은 날의 하루 전부터 31일씩 받습니다. 지난날은 서버가 캐시합니다. */
+let nmPnlBusy=false,nmPnlMsg='';
+async function nmPnl(){if(nmPnlBusy||!LIVE_HOST||!pnKey())return;nmPnlBusy=true;const today=nmDay(new Date());
+  try{let from=store.get('pulse.namuh.pnlSync','')||J_STAT||J_FROM||nmAdd(today,-30);from=nmAdd(from,-1);if(J_STAT&&from<J_STAT)from=J_STAT;
+    while(from<=today){const to=nmAdd(from,30)>today?today:nmAdd(from,30),r=await nmReq(`/api/namuh/pnl?from=${from}&to=${to}`);
+      for(let d=from;d<=to;d=nmAdd(d,1))delete NPL[d];r.rows.forEach(x=>{(NPL[x.date]??=[]).push(x)});for(let d=from;d<=to;d=nmAdd(d,1))if(!NPL[d]&&d<today)NPL[d]=[];
+      store.set('pulse.namuh.pnl',NPL);from=nmAdd(to,1)}
+    store.set('pulse.namuh.pnlSync',today);nmPnlMsg=''}
+  catch(e){nmPnlMsg='나무 실현손익 받기 실패: '+nmErr(e)+' · 받지 못한 날은 체결로 임시 계산합니다.'}
+  nmPnlBusy=false;journal()}
 async function nmAuto(force,now){if(!LIVE_HOST||nmBusy||!pnKey()||route!=='journal'||document.hidden)return;
   const ks=Object.keys(NMF).sort(),last=store.get('pulse.namuh.sync','')||ks.at(-1);if(!now&&!last&&!store.get('pulse.namuh.at',0))return;/* 처음 한 번은 직접 기간을 골라 불러옵니다 */
   const kh=new Date(Date.now()+9*3600e3).getUTCHours();if(!force&&(kh<8||kh>=20||Date.now()-nmAutoAt<30*60000))return;if(force&&!now&&Date.now()-nmAutoAt<60000)return;nmAutoAt=Date.now();
@@ -1970,7 +1989,7 @@ async function nmAuto(force,now){if(!LIVE_HOST||nmBusy||!pnKey()||route!=='journ
   nmBusy=true;$('#nmNow').disabled=true;$('#nmAutoTx').textContent='체결 받는 중…';
   try{const r=await nmReq(`/api/namuh/fills?from=${from}&to=${today}`);nmAutoErr='';nmPut(from,today,r.fills,today);store.set('pulse.namuh.fills',NMF);
     const m=nmMerge();store.set('pulse.namuh.at',Date.now());store.set('pulse.namuh.sync',today);nmMsg=`자동 업데이트: ${from} ~ ${today} 체결 ${r.fills.length}건${m.add?`, 새 거래 ${m.add}건`:''}.`;if(m.add)toast(`새 거래 ${m.add}건을 불러왔습니다`)}
-  catch(e){if(e.code==='NAMUH_RATE_LIMITED'&&!nmRetry){nmRetry=setTimeout(()=>{nmRetry=0;nmAutoAt=0;nmAuto(true,true)},20000);nmMsg='나무 호출 한도에 걸려 20초 뒤 한 번 더 받습니다. 이미 받은 체결은 그대로 둡니다.'}else nmMsg='자동 업데이트 실패: '+nmErr(e)+' · 이미 받은 체결은 그대로 둡니다.';nmAutoErr=nmMsg}nmBusy=false;$('#nmNow').disabled=false;journal();if(!nmAutoErr)nmBack();nmReq('/api/namuh/status').then(v=>{nmSrv=v;nmAutoRender()}).catch(()=>{})}
+  catch(e){if(e.code==='NAMUH_RATE_LIMITED'&&!nmRetry){nmRetry=setTimeout(()=>{nmRetry=0;nmAutoAt=0;nmAuto(true,true)},20000);nmMsg='나무 호출 한도에 걸려 20초 뒤 한 번 더 받습니다. 이미 받은 체결은 그대로 둡니다.'}else nmMsg='자동 업데이트 실패: '+nmErr(e)+' · 이미 받은 체결은 그대로 둡니다.';nmAutoErr=nmMsg}nmBusy=false;$('#nmNow').disabled=false;journal();if(!nmAutoErr){nmBack();nmPnl()}nmReq('/api/namuh/status').then(v=>{nmSrv=v;nmAutoRender()}).catch(()=>{})}
 /* 짝 없는 매도가 있으면 그보다 앞선 체결을 31일씩(한 번에 최대 2구간, 최대 1년 전까지) 자동으로 더 받습니다. 불러오기 상자를 없앤 대신입니다. */
 let nmBackBusy=false;
 async function nmBack(){if(nmBackBusy||!LIVE_HOST||!pnKey())return;const today=nmDay(new Date()),floor=J_FROM||nmAdd(today,-364);
@@ -2009,7 +2028,7 @@ function jDayRows(){const A=jMonthA||jAnalyze(),g=new Map();
     const ev=sells.map(t=>A.byNk[t.nk]).filter(Boolean);r.pnl=ev.length?ev.reduce((a,e)=>a+e.pnl,0):null;
     r.cost=sells.reduce((a,t)=>a+(t.src?t.src.reduce((s,x)=>s+x.qty*x.price,0):t.in*t.qty),0);
     const bq=r.own.filter(f=>f.side==='buy'),sq=r.own.filter(f=>f.side==='sell'),sum=(L,k)=>L.reduce((a,f)=>a+f[k],0);
-    r.bq=sum(bq,'qty');r.sq=sum(sq,'qty');r.orphan=Math.max(0,r.sq-sells.reduce((a,t)=>a+t.qty,0));r.qty=r.sq;r.nb=bq.reduce((a,f)=>a+(f.count||1),0);r.ns=sq.reduce((a,f)=>a+(f.count||1),0);
+    r.bq=sum(bq,'qty');r.sq=sum(sq,'qty');r.orphan=Math.max(0,r.sq-sells.reduce((a,t)=>a+t.qty,0));{const np=jNP(r.date,r.code);if(np){r.pnl=np.pnl;r.nh=np;r.orphan=0;r.cost=np.amount-np.fee-np.tax-np.pnl}}r.qty=r.sq;r.nb=bq.reduce((a,f)=>a+(f.count||1),0);r.ns=sq.reduce((a,f)=>a+(f.count||1),0);
     const allB=r.fl.filter(f=>f.side==='buy'),bQ=allB.reduce((a,f)=>a+(f.use||f.qty),0);r.in=bQ?allB.reduce((a,f)=>a+(f.use||f.qty)*f.price,0)/bQ:0;r.out=r.sq?sum(sq,'amount')/r.sq||sq.reduce((a,f)=>a+f.qty*f.price,0)/r.sq:0;
     r.t0=r.own.flatMap(f=>f.times||[]).map(x=>x.t).sort()[0]||''}
   return JDR=[...g.values()].sort((a,b)=>b.date.localeCompare(a.date)||(b.t0||'').localeCompare(a.t0||''))}
