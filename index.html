@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://market-note-ls-api.kby0991.workers.dev; frame-src https://www.tradingview-widget.com https://s.tradingview.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://market-note-ls-api.kby0991.workers.dev; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
@@ -691,7 +691,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
 @media(min-width:640px){.tfgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1024px){.tfgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* ---- 오늘의 재료 ---- */
-.nqtv{height:230px;margin-top:4px}.nqtv iframe{width:100%;height:100%;border:0;display:block}.catsum{margin:12px 0 16px}.ctgs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ctgs>b{margin-right:4px}
+.catsum{margin:12px 0 16px}.ctgs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ctgs>b{margin-right:4px}
 .ctg{border:1px solid var(--line);background:var(--bg);padding:6px 14px;font-size:14px;cursor:pointer;min-width:96px}.ctg[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .csecs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.csecs .chip{cursor:pointer;background:var(--bg)}.csecs .chip[aria-pressed="true"]{border-color:var(--ink);font-weight:700}
 .catc{margin-bottom:14px}.catc h2{margin:0 0 8px;font-size:18px}.catl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px}
@@ -3711,10 +3711,10 @@ const usNewsSect=(t,k,o={})=>o.liveUs?(usLiveLoad(),sect(t,usLiveSub(),usLiveHTM
 const PCPLAN={
  live:{3:[['sum','note','ldr','ev','news'],['idx','srs','theme'],['flow','prog']],2:[['sum','note','ldr','ev','news'],['idx','srs','flow','prog','theme']]},
  after:{3:[['sum','note','flowk','ev'],['brief','nh','ldr'],['theme']],2:[['sum','note','flowk','theme'],['brief','nh','ldr','ev']]},
- uspre:{3:[['sum','figs','nqtv','tonight'],['news'],['uspre','ussec','usmov','ev']],2:[['sum','figs','nqtv','tonight','uspre','ussec'],['news','usmov','ev']]},
- uslive:{3:[['sum','usidx','mov','ev'],['nqtv','ussec','usma','usglob'],['usmov','news']],2:[['sum','usidx','mov','ev'],['nqtv','ussec','usma','usglob','usmov','news']]},
- pre:{3:[['sum','usidx','mov','ev'],['nqtv','ussec','usma','usglob'],['usmov','news']],2:[['sum','usidx','mov','ev'],['nqtv','ussec','usma','usglob','usmov','news']]},
- kpre:{3:[['sum','usov','nqtv'],['mnews'],['top10','ev']],2:[['sum','usov','nqtv','top10'],['mnews','ev']]}};
+ uspre:{3:[['sum','figs','tonight'],['news'],['uspre','ussec','usmov','ev']],2:[['sum','figs','tonight','uspre','ussec'],['news','usmov','ev']]},
+ uslive:{3:[['sum','usidx','mov','ev'],['ussec','usma','usglob'],['usmov','news']],2:[['sum','usidx','mov','ev'],['ussec','usma','usglob','usmov','news']]},
+ pre:{3:[['sum','usidx','mov','ev'],['ussec','usma','usglob'],['usmov','news']],2:[['sum','usidx','mov','ev'],['ussec','usma','usglob','usmov','news']]},
+ kpre:{3:[['sum','usov'],['mnews'],['top10','ev']],2:[['sum','usov','top10'],['mnews','ev']]}};
 const PCKEY=[[/^지수 등락/,'idx'],[/^수급과 지수 흐름/,'flow'],[/^비차익 프로그램/,'prog'],[/^주도주 ·/,'ldr'],[/특징 테마|강세 테마/,'theme'],[/^아침 핵심 뉴스/,'mnews'],[/뉴스|이슈/,'news'],[/^간밤 미장/,'usov'],[/^시장 마감 브리핑/,'brief'],[/^주도 섹터 및 주도주/,'ldr'],[/상한가 종목/,'nh'],[/^핵심 지표/,'figs'],[/^오늘 밤 일정/,'tonight'],[/^(지수 마감|시장 등락)/,'usidx'],[/^S&P 500 섹터/,'ussec'],[/^프리장 (거래대금|상승률) TOP10/,'uspre'],[/^아시아/,'usglob'],[/20일선/,'usma'],[/시가총액/,'usmov'],[/^특징주/,'mov']];
 function pcRestore(){const P=$('#modePanel'),hd=$('.tdhd'),nt=$('#tdNote');if(hd.parentElement!==P.parentElement){P.parentElement.insertBefore(hd,P);P.parentElement.insertBefore(nt,P)}P.classList.remove('pcg','c2','c3');hd.classList.remove('nosub','nochip')}
 function pcLayout(m){const P=$('#modePanel'),hd=$('.tdhd'),nt=$('#tdNote');if(!isPC)return;
@@ -3727,15 +3727,6 @@ function pcLayout(m){const P=$('#modePanel'),hd=$('.tdhd'),nt=$('#tdNote');if(!i
   hd.classList.toggle('nosub',!!items.note);hd.classList.toggle('nochip',!!items.lead);
   P.innerHTML='';P.classList.add('pcg','c'+n);cols.forEach(c=>P.appendChild(c))}
 // PC에서만 더하는 요약 카드. 모두 기존 데이터에서 계산합니다.
-// 나스닥100 실시간 흐름: 트레이딩뷰 무료 위젯(페퍼스톤 NAS100 CFD)을 그대로 보여 줍니다. 숫자는 위젯 안에만 있고 서버는 읽지 않습니다.
-const nqtvSect=()=>{const dark=document.documentElement.dataset.theme==='dark'||!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches;
-  const cfg={symbol:'PEPPERSTONE:NAS100',width:'100%',height:'100%',locale:'kr',dateRange:'1D',colorTheme:dark?'dark':'light',isTransparent:true,autosize:true,largeChartUrl:''};
-  return sect('나스닥100 실시간 흐름','페퍼스톤 NAS100(CFD) · 트레이딩뷰 위젯 · 나스닥 선물과 거의 같이 움직이지만 가격대는 조금 다릅니다',`<div class="nqtv"><iframe title="나스닥100 실시간 차트" referrerpolicy="no-referrer" data-src="https://www.tradingview-widget.com/embed-widget/mini-symbol-overview/?locale=kr#${encodeURIComponent(JSON.stringify(cfg))}"></iframe></div>`).replace('<section class="ph"','<section class="ph" data-k="nqtv"')};
-// 화면을 다시 그릴 때 위젯이 매번 새로 불러와지지 않도록, 지원하는 브라우저(moveBefore)에서는 기존 iframe을 그대로 옮깁니다.
-function nqHold(){let d=document.getElementById('nqHold');if(!d){d=document.createElement('div');d.id='nqHold';d.hidden=true;document.body.appendChild(d)}return d}
-function nqKeep(){const f=document.querySelector('#modePanel .nqtv iframe[src]');if(f&&nqHold().moveBefore)nqHold().moveBefore(f,null)}
-function nqPlace(){const n=document.querySelector('#modePanel .nqtv iframe[data-src]'),old=document.querySelector('#nqHold iframe');if(!n){if(old)old.remove();return}
-  if(old&&old.src===n.dataset.src&&n.parentNode.moveBefore){n.parentNode.moveBefore(old,n);n.remove();return}if(old)old.remove();n.src=n.dataset.src;n.removeAttribute('data-src')}
 const pcSect=(k,t,sub,body,extra='')=>sect(t,sub,body,extra).replace('<section class="ph"',`<section class="ph pcx" data-k="${k}"`);
 function pcCards(m){if(!isPC||VD&&!['live','after'].includes(m))return'';let h='';
   if(m==='after'){const{Lp,live,lab}=flowBlock();const row=(n,v,c,u='억')=>`<div class="pkr"><span>${n}</span><b class="num ${c}">${v}</b></div>`;
@@ -3758,7 +3749,7 @@ function modePanel(){
   const usIdx=()=>`<div class="figs num f5">${[['S&P 500',sp],['나스닥',q],['다우',byId('DJI')],['필라 반도체',sx],has('VIX')?['VIX',byId('VIX')]:['나스닥 선물',byId('NQF')]].filter(([,a])=>a).map(([n,a])=>idxFig(n,fmt(a),a,a.url)).join('')}</div>`;
   const secB=()=>hbars(USSEC.map(s=>({n:s.n,t:s.t,c:s.c})));
   if(m==='pre'){const up=USSEC.filter(s=>s.c>0).length;t=`간밤 미장: S&P 500 ${pct(chg(sp))}, 나스닥 ${pct(chg(q))}`;
-    h=sect('지수 마감','뉴욕 종가 기준 · 전일 대비',usIdx())+nqtvSect()
+    h=sect('지수 마감','뉴욕 종가 기준 · 전일 대비',usIdx())
      +(USSEC.length?usSecSect('S&P 500 섹터 11개',()=>sect('S&P 500 섹터 11개',`상승 ${up} · 하락 ${11-up} · 가장 강한 섹터 ${esc(USSEC[0].n)}, 가장 약한 섹터 ${esc(USSEC.at(-1).n)}`,secB())):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
      +(LXQ?usMaHTML()+usMoversHTML():'')
      +usNewsSect('간밤 미국 주요 뉴스',6,{liveUs:true})
@@ -3766,7 +3757,7 @@ function modePanel(){
   else if(m==='kpre'){const L=[...PRE].sort((a,b)=>tdTop==='amt'?b.amt-a.amt:b.ch-a.ch).slice(0,10);t=PRE.length?`프리장: 대금 1위 ${[...PRE].sort((a,b)=>b.amt-a.amt)[0].n}, 상승률 1위 ${[...PRE].sort((a,b)=>b.ch-a.ch)[0].n}`:`프리장: 간밤 미장 나스닥 ${pct(chg(q))}, 아침 뉴스 ${MNEWS.length}건`;
     h=''
      +(newsSect('아침 핵심 뉴스',6,undefined,{list:1})||sect('아침 핵심 뉴스','',newsList(MNEWS.map(i=>({...i,chips:i.x.map(n=>{const a=byId(n);if(a){const c=chg(a);return`<span class="chip">${esc(a.n)} <b class="${c>=0?'up':'dn'}">${pct(c)}</b></span>`}const p=PRE.find(y=>y.n===n);return p?`<span class="chip">${esc(n)} <b class="${p.ch>=0?'up':'dn'}">${pct(p.ch)}</b></span>`:''}).join('')})))))
-     +sect('간밤 미장','',usIdx())+nqtvSect()}
+     +sect('간밤 미장','',usIdx())}
   else if(m==='live'){const{Lp,live,lab}=flowBlock(),U2=U.filter(x=>x.amt>=100),L=[...U2].sort((a,b)=>tdTop==='amt'?b.amt-a.amt:b.ch-a.ch).slice(0,10);
     t=`코스피 ${pct(chg(k))}, 외국인 ${Math.abs(Lp.f).toLocaleString()}억 ${Lp.f<0?'순매도':'순매수'}`;
     h=sect('지수 등락 · 공탐지수',`${live?esc(lab.at(-1))+' 기준':'장 마감 기준'} · 상승·보합·하락 종목 수와 장중 추이`,topRow())
@@ -3787,17 +3778,17 @@ function modePanel(){
      +(isPC?sect('오늘의 강세 테마와 강한 이유','테마별 상승률 높은 종목과 관련 종목 뉴스',(newsLoad(),themesHTML(1,1))):sect('오늘의 특징 테마 · 강세 이유','테마별 종목 등락과 관련 종목 뉴스',(newsLoad(),themesHTML(1)))+(newsSect('마감 뉴스',5)||''))}
   else if(m==='uspre'){const evs=E.filter(e=>e.c==='미국'&&e.at>Date.now()-3600e3&&e.at<Date.now()+20*3600e3).slice(0,5);t=`미장 개장 전: ${USX[0].n} ${pct(usCh(USX[0]))}, ${USX[1].n} ${pct(usCh(USX[1]))}`;
     h=usPreHTML()+sect('핵심 지표','',`<div class="figs num f4">${USX.map(x=>idxFig(x.n,x.a?fmt(x.a):x.p.toLocaleString(),x.a||x.c,x.a&&x.a.url)).join('')}</div>`)
-     +nqtvSect()+sect('오늘 밤 일정',`정규장 ${ot} 개장 (한국 시간)`,evs.length?dayGroups(evs,e=>`<li class="ev2"><span class="num">${hm(new Date(e.at))}</span><span>${'★'.repeat(e.i)}<span class="mut">${'★'.repeat(3-e.i)}</span></span><b>${esc(evName(e.n))}</b><span class="sm mut">${e.f?'예상 '+esc(e.f):(String(e.n).match(/EPS 예상 [^ ]+/)||[''])[0]}</span></li>`):'<p class="sm mut">예정된 미국 지표가 없습니다.</p>')
+     +sect('오늘 밤 일정',`정규장 ${ot} 개장 (한국 시간)`,evs.length?dayGroups(evs,e=>`<li class="ev2"><span class="num">${hm(new Date(e.at))}</span><span>${'★'.repeat(e.i)}<span class="mut">${'★'.repeat(3-e.i)}</span></span><b>${esc(evName(e.n))}</b><span class="sm mut">${e.f?'예상 '+esc(e.f):(String(e.n).match(/EPS 예상 [^ ]+/)||[''])[0]}</span></li>`):'<p class="sm mut">예정된 미국 지표가 없습니다.</p>')
      +usNewsSect('미국 주요 뉴스',6,{liveUs:true})}
   else{t=`미장 장중: 나스닥 ${pct(chg(q))}, S&P 500 ${pct(chg(sp))}`;
-    h=sect('시장 등락',`${usState()[0]} · 전일 대비`,isPC?usIdxPC():usIdx())+nqtvSect()
+    h=sect('시장 등락',`${usState()[0]} · 전일 대비`,isPC?usIdxPC():usIdx())
      +(!MOV.length?'':sect('특징주','빅테크 ±3%, 시총 100억 달러 이상 ±5%',`<div class="movers num">${MOV.map(x=>{const a=A.find(y=>y.id===x.tk),c=a?chg(a):x.ch;return`<div><span class="sm mut">${esc(x.ss)} · ${esc(x.tk)}</span><h3>${esc(x.n)}</h3><b class="big num ${c>=0?'up':'dn'}">${pct(c,1)}</b><p class="sm mut" style="margin:2px 0 0">${esc(x.why)}</p></div>`}).join('')}</div>`))
      +(USSEC.length?usSecSect('S&P 500 섹터 등락',()=>sect('S&P 500 섹터 등락','',secB())):sect('아시아 · 원자재 · 환율','전일 대비 · Yahoo Finance',globFigs()))
      +(LXQ?usMaHTML()+usMoversHTML():'')
      +usNewsSect('미국 실시간 주요 뉴스',isPC?6:5,{liveUs:true})}
-  nqKeep();pcRestore();h+=pcCards(m);$('#modePanel').innerHTML=h;$('#tdNote').innerHTML=m==='live'||m==='after'?mktNote(m):'';pcLayout(m);
+  pcRestore();h+=pcCards(m);$('#modePanel').innerHTML=h;$('#tdNote').innerHTML=m==='live'||m==='after'?mktNote(m):'';pcLayout(m);
   dNavSync();tdHead(m);
-  cbApply();if(m==='live')drawTd();if(m==='after')drawSec();drawUsSec();nqPlace();
+  cbApply();if(m==='live')drawTd();if(m==='after')drawSec();drawUsSec();
   rkRender();
 }
 $('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;modeSel=b.dataset.v;store.set('pulse.mode2',modeSel);modePanel()});
