@@ -1,4 +1,5 @@
 // 날짜별 재료(/api/catalysts)와 테마 강세 이유(/api/theme-why)를 한 파일로 모아 data/catalyst-history.json 형태로 출력합니다.
+// FROM 앞의 날짜는 scripts/dart-backfill.mjs로 한 번 받아 저장해 둔 전자공시 제목입니다.
 // 배포할 때마다 사이트에 올라가 있는 파일에 새 날짜를 더하고, 최근 120거래일만 남깁니다.
 import {readFile} from 'node:fs/promises';
 const API='https://market-note-ls-api.kby0991.workers.dev/api/',SITE='https://codingzoaa.github.io',FROM='2026-11-27',KEEP=120,REFRESH=3;
@@ -20,4 +21,4 @@ for(const[i,d]of want.entries()){
 const keep=Object.keys(days).sort().slice(-KEEP);
 if(keep.length<15)throw new Error('재료 기록이 너무 적습니다: '+keep.length);
 console.error('history',keep.length,keep[0],keep.at(-1),'failed',failed);
-process.stdout.write('{"days":{\n'+keep.map(d=>JSON.stringify(d)+':'+JSON.stringify(days[d])).join(',\n')+'\n}}\n');
+process.stdout.write('{"news":'+JSON.stringify(FROM)+',"days":{\n'+keep.map(d=>JSON.stringify(d)+':'+JSON.stringify(days[d])).join(',\n')+'\n}}\n');
