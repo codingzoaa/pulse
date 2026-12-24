@@ -1,5 +1,5 @@
 // 날짜별 재료(/api/catalysts)와 테마 강세 이유(/api/theme-why)를 한 파일로 모아 data/catalyst-history.json 형태로 출력합니다.
-// FROM 앞의 날짜는 scripts/dart-backfill.mjs로 한 번 받아 저장해 둔 전자공시 요약이고, 다섯 번째 값은 접수번호입니다.
+// FROM은 서버가 재료를 모으기 시작한 날입니다. 그 앞의 뉴스는 data/news-history.json에 따로 있습니다.
 // 배포할 때마다 사이트에 올라가 있는 파일에 새 날짜를 더합니다. 화면용 파일에는 최근 120거래일만 두고, 그보다 오래된 날짜는 지우지 않고 보관 파일로 옮깁니다.
 //   node scripts/catalyst-history.mjs <보관 파일을 쓸 경로>
 import {readFile,writeFile} from 'node:fs/promises';
@@ -10,8 +10,8 @@ const api=p=>get(API+p,{Origin:SITE}).catch(async()=>{await new Promise(r=>setTi
 const live_=async f=>{for(let i=0;;i++){try{const r=await fetch(`${SITE}/pulse/data/${f}.json?t=${Date.now()}`,{signal:AbortSignal.timeout(40000)});if(r.status===404)return null;if(!r.ok)throw new Error(f+' '+r.status);return await r.json()}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,4000))}}};
 const repo=f=>readFile(new URL(`../data/${f}.json`,import.meta.url),'utf8').then(JSON.parse).catch(()=>null);
 const old=await Promise.all([repo('catalyst-history'),live_('catalyst-history')]),arc=(await Promise.all([repo('catalyst-archive'),live_('catalyst-archive')])).map(o=>o&&o.days||{});
-// FROM 앞의 날짜는 저장소 파일이 원본이라, 사이트에 올라간 옛 내용으로 덮이지 않게 합니다.
-const [saved,live]=old.map(o=>o&&o.days||{}),days={...saved,...live,...Object.fromEntries(Object.entries(saved).filter(([d])=>d<FROM))};
+// FROM 앞에는 예전에 모은 전자공시만 있었고 지금은 쓰지 않으므로, 사이트에 남아 있어도 버립니다.
+const [saved,live]=old.map(o=>o&&o.days||{}),days=Object.fromEntries(Object.entries({...saved,...live}).filter(([d])=>d>=FROM));
 const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10),want=[];
 for(let t=new Date(today+'T12:00:00Z');want.length<KEEP;t.setUTCDate(t.getUTCDate()-1)){const d=t.toISOString().slice(0,10),w=t.getUTCDay();if(d<FROM)break;if(w&&w<6)want.push(d)}
 let failed=0;
@@ -26,8 +26,8 @@ for(const[i,d]of want.entries()){
 const keep=Object.keys(days).sort().slice(-KEEP);
 if(keep.length<15)throw new Error('재료 기록이 너무 적습니다: '+keep.length);
 // 120거래일 밖으로 밀려난 날짜는 보관 파일에 이어 붙입니다.
-const past={...arc[0],...arc[1],...Object.fromEntries(Object.entries(days).filter(([d])=>d<keep[0]))},json=(D,h)=>'{'+h+'"days":{\n'+Object.keys(D).sort().map(d=>JSON.stringify(d)+':'+JSON.stringify(D[d])).join(',\n')+'\n}}\n';
-if(process.argv[2])await writeFile(process.argv[2],json(past,''));
+const past={...arc[0],...arc[1],...Object.fromEntries(Object.entries(days).filter(([d])=>d<keep[0]))},json=D=>'{"days":{\n'+Object.keys(D).sort().map(d=>JSON.stringify(d)+':'+JSON.stringify(D[d])).join(',\n')+'\n}}\n';
+if(process.argv[2])await writeFile(process.argv[2],json(past));
 console.error('archive',Object.keys(past).length);
 console.error('history',keep.length,keep[0],keep.at(-1),'failed',failed);
-process.stdout.write(json(Object.fromEntries(keep.map(d=>[d,days[d]])),'"news":'+JSON.stringify(FROM)+','));
+process.stdout.write(json(Object.fromEntries(keep.map(d=>[d,days[d]]))));

@@ -12,16 +12,16 @@ const LS=(await fetch(API,{headers:{Origin:SITE},signal:AbortSignal.timeout(4000
 const word=k=>{const e=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return/^[\x20-\x7e]+$/.test(k)?`(?<![A-Za-z0-9])${e}(?![A-Za-z0-9])`:e};
 const HOT=/특징주|급등|상한가|강세|신고가|훈풍|들썩|수혜|上/;
 const themes=[...TM.themes];
-const days=Object.keys(H.days).sort().slice(-WINDOW),age=new Map(days.map((d,i)=>[d,days.length-1-i])),decay=d=>.5**((age.get(d)??WINDOW)/HALF);
+const days=[...new Set([...Object.keys(H.days),...Object.keys(N?.days||{})])].sort().slice(-WINDOW),age=new Map(days.map((d,i)=>[d,days.length-1-i])),decay=d=>.5**((age.get(d)??WINDOW)/HALF);
 const near=d=>days.findLast(x=>x<=d);
 const name={},hit={},add=(s,t,d,w,h,b)=>{const m=((hit[s]??={})[t]??={}),o=m[d];if(!o||w>o.w)m[d]={w,h,b}};
 const byName=new Map();
-const items=days.flatMap(d=>[...(H.days[d].i||[]).map(x=>({d,s:x[0],n:x[1],h:x[2],r:x[4]})),...(N?.days?.[d]||[]).map(x=>({d,s:x[0],n:N.names[x[0]],h:x[1]}))]);
+const items=days.flatMap(d=>[...(H.days[d]?.i||[]).map(x=>({d,s:x[0],n:x[1],h:x[2]})),...(N?.days?.[d]||[]).map(x=>({d,s:x[0],n:N.names[x[0]],h:x[1]}))]);
 for(const x of items){name[x.s]=x.n;byName.set(x.n,x.s)}
 const rules=themes.map(t=>({t,re:new RegExp((t.kw||[]).map(word).join('|')||'(?!)'),br:(t.dyn||[]).map(([n,r])=>[n,new RegExp(r)])}));
 for(const x of items){
- const h=x.h.split(x.n).join(' ').replace(/유가증권|최대주주 변경.{0,3}수반/g,' '),w=decay(x.d)*(x.r?.6:1)*(HOT.test(h)?2:1);
- for(const{t,re,br}of rules){if(!re.test(h)||t.dyn&&x.r&&(!t.filing||/담보/.test(h)))continue;add(x.s,t.n,x.d,w,x.h,br.find(([,r])=>r.test(h))?.[0])}
+ const h=x.h.split(x.n).join(' ').replace(/유가증권|최대주주 변경.{0,3}수반/g,' '),w=decay(x.d)*(HOT.test(h)?2:1);
+ for(const{t,re,br}of rules){if(!re.test(h))continue;add(x.s,t.n,x.d,w,x.h,br.find(([,r])=>r.test(h))?.[0])}
 }
 // 마감 리뷰: 합쳐 둔 날수만 있으므로 마지막 날에 몰아서 셉니다.
 const review={};
@@ -35,7 +35,7 @@ for(const s of new Set([...Object.keys(hit),...Object.keys(review)])){
  for(const[t,m]of Object.entries(hit[s]||{})){const D=Object.keys(m).sort(),last=D.at(-1),top=D.reduce((a,d)=>m[d].w>=m[a].w?d:a);z[t]={v:D.reduce((a,d)=>a+m[d].w,0),n:D.length,last,h:m[top].h,b:m[last].b}}
  for(const[t,{c,last}]of Object.entries(review[s]||{})){const o=z[t]??={v:0,n:0,last};o.v+=REVIEW*c**.7*decay(near(last));o.n=Math.max(o.n,c);if(last>o.last)o.last=last}
  const L=Object.entries(z).filter(([t,o])=>o.v>=(ls.size&&!ls.has(t)?MIN_OTHER:MIN)).sort((a,b)=>b[1].v-a[1].v).slice(0,KEEP);
- if(L.length)map[s]=[name[s],...L.map(([t,o],i)=>[t,+o.v.toFixed(2),o.n,o.last,...(o.b||!i&&o.h?[o.b||'']:[]),...(!i&&o.h?[o.h.replace(/^\[공시\] /,'').slice(0,90)]:[])])];
+ if(L.length)map[s]=[name[s],...L.map(([t,o],i)=>[t,+o.v.toFixed(2),o.n,o.last,...(o.b||!i&&o.h?[o.b||'']:[]),...(!i&&o.h?[o.h.slice(0,90)]:[])])];
 }
 // 재료는 있는데 어느 테마에도 안 걸린 종목은 주요제품(KIND)으로 한 테마만 잡아 둡니다. 부각된 기록은 아니라 점수는 0입니다.
 const VAGUE=new Set(['부동산·리츠','정유·가스','유통·편의점','희토류·비철금속','LNG·강관','전력설비·전선','건설·재건','조선','여름','엔터·콘텐츠','지주사','창투사','증권']);let byProduct=0;
