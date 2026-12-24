@@ -611,7 +611,7 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
  main table tbody tr:hover>td{background:var(--soft)}
  main table tbody tr[data-pick],main table tbody tr[data-sym],main table tbody tr[data-s],main table tbody tr[data-dd]{cursor:pointer}
  #v-top .scroll{max-width:1320px}
- /* RS 강한 종목: 한 줄에 두 종목(1·2위, 3·4위 …) */
+ /* RS 강한 종목: 왼쪽에 앞 절반, 오른쪽에 뒤 절반 순위 */
  .rs2 th:first-child,.rs2 td:first-child{padding-left:12px}.rs2 .rsb{padding-left:24px;border-left:1px solid var(--line)}
  .xpv:has(.rs2){width:min(1600px,calc(100vw - 48px))}
  main .rs2 tbody tr:hover>td{background:none}main .rs2 tbody tr:not(:has(.rsr:hover)):hover>td:not(.rsr),main .rs2 tbody tr:has(.rsr:hover)>.rsr{background:var(--soft)}
@@ -2615,10 +2615,10 @@ function rsView(){if(!SFLAG&&rsTry<6){smapLoad();rsTry++;setTimeout(()=>{if(rout
   const c=v=>v==null?'<td class="r mut">—</td>':`<td class="r ${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(2)}</td>`;
   if($('#rsLive'))$('#rsLive').innerHTML=liveState==='live'&&LTOP&&LIVE&&LIVE.kix.length>60?(STS?`<span class="lvb on">실데이터</span> 코스피·코스닥 종목 모두 서버 일봉(최대 300거래일, 무수정 종가, ${esc(STS.date)} 마감)으로 각 시장 지수 대비 RS5·20·60을 계산합니다. 상장한 지 짧아 값이 없는 칸은 점수에서 빼고 비중을 나눕니다.`:'<span class="lvb on">실데이터</span> 코스피 종목은 서버 일봉(약 65거래일, 무수정 종가)으로 RS5·20·60을, 코스닥 종목은 최근 20거래일 거래대금 상위 기록으로 RS5·RS20만 계산합니다. 빈 값은 점수에서 빼고 비중을 나눕니다.'):'<span class="lvb">샘플</span> 샘플 데이터입니다';
   const head=`<th>#</th><th>종목</th><th class="r">등락률</th><th class="r hm">대금(억)</th><th class="hm">섹터</th>${sk('rs5','RS5')}${sk('rs20','RS20')}${sk('rs60','RS60')}${sk('sc','점수')}<th class="r hm">변화</th>`,row=x=>{const p=yr[x.n],d=p?p-x.rk:null;return`<td class="mut">${x.rk}</td><td style="white-space:normal"><b>${esc(x.n)}</b> <span class="sm mut">${x.mk==='코스닥'?'Q':'K'}</span></td><td class="r ${x.ch>=0?'up':'dn'}">${pct(x.ch)}</td><td class="r hm">${x.amt.toLocaleString()}</td><td class="hm">${esc(x.t)}</td>${c(x.rs5)}${c(x.rs20)}${c(x.rs60)}<td class="r"><b>${x.sc.toFixed(1)}</b><span class="scb"><i style="width:${x.sc}%"></i></span></td><td class="r hm">${d==null?'<span class="up">신규</span>':d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'<span class="mut">–</span>'}</td>`};
-  /* PC는 한 줄에 두 종목: 오른쪽 종목 칸은 rsr, 그 첫 칸은 구분선용 rsb */
-  const right=h=>h.replace(/<(t[hd])(?: class="([^"]*)")?/g,(m,t,k,i)=>`<${t} class="${k?k+' ':''}rsr${i?'':' rsb'}"`);
+  /* PC는 2열: 왼쪽에 앞 절반, 오른쪽에 뒤 절반. 오른쪽 종목 칸은 rsr, 그 첫 칸은 구분선용 rsb */
+  const right=h=>h.replace(/<(t[hd])(?: class="([^"]*)")?/g,(m,t,k,i)=>`<${t} class="${k?k+' ':''}rsr${i?'':' rsb'}"`),half=Math.ceil(L.length/2);
   $('#rsTable').classList.toggle('rs2',isPC);
-  $('#rsTable').innerHTML=`<thead><tr>${head}${isPC?right(head):''}</tr></thead><tbody>${isPC?L.map((x,i)=>i%2?'':`<tr>${row(x)}${L[i+1]?right(row(L[i+1])):'<td class="rsr rsb" colspan="7"></td>'}</tr>`).join(''):L.map(x=>`<tr>${row(x)}</tr>`).join('')}</tbody>`}
+  $('#rsTable').innerHTML=`<thead><tr>${head}${isPC?right(head):''}</tr></thead><tbody>${isPC?L.slice(0,half).map((x,i)=>`<tr>${row(x)}${L[half+i]?right(row(L[half+i])):'<td class="rsr rsb" colspan="7"></td>'}</tr>`).join(''):L.map(x=>`<tr>${row(x)}</tr>`).join('')}</tbody>`}
 $('#rsTable').addEventListener('click',e=>{const h=e.target.closest('th[data-k]');if(!h)return;const k=h.dataset.k;if(rsKey===k)rsDir=-rsDir;else{rsKey=k;rsDir=-1}rsView()});
 $('#rsMk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rsMk=b.dataset.v;rsView()});
 
