@@ -2572,16 +2572,16 @@ $('#smap').addEventListener('click',e=>{const c=e.target.closest('.smsub button'
 
 /* ---------- 종목 테마맵: 테마 → 세부 분류 → 종목 ----------
    테마 소속은 서버의 LS증권 종목별 테마(THM), 테마 묶음과 세부 분류는 data/theme-map.json, 재료는 /api/catalysts·/api/theme-why. */
-let smView=store.get('pulse.sm.view','theme'),tmSel=store.get('pulse.tm.sel','우주항공'),TMD=null,TMU=[],TMR=[],TMG=null,TMDst=0,TMP={},TMC={},TMW={},tmCatSt=0,tmCatAt=0,tmExp=new Set(),tmNewsN=0,TMLV=new Set();
+let smView=store.get('pulse.sm.view','theme'),tmSel=store.get('pulse.tm.sel','우주항공'),TMD=null,TMU=[],TMR=[],TMG=null,TMDst=0,TMP={},TMC={},TMW={},tmCatSt=0,tmCatAt=0,tmExp=new Set(),tmNewsN=0,TMNF='',TMLV=new Set();
 const TMCOL=['#2b9183','#b98324','#7b68c0','#5f9440','#b25580','#3f7fc1','#c2603a','#5b8f8f','#94793a','#8a5bb0','#4c8a5e'];
-async function tmLoad(){if(!TMD&&!TMDst){TMDst=1;try{const[a,b,g,h]=await Promise.all(['theme-map','kind-products','theme-days','catalyst-history'].map(f=>fetch(`data/${f}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)));if(b&&b.map)TMP=b.map;if(g&&g.map)TMG=g;if(h&&h.days)Object.entries(h.days).forEach(([d,v])=>{TMC[d]??=v.i.map(x=>({s:x[0],name:x[1],h:x[2],n:x[3]}));if(!TMW[d]&&v.w)TMW[d]=Object.fromEntries(Object.entries(v.w).map(([k,w])=>[k,{why:w}]))});if(a&&Array.isArray(a.themes)){TMU=(a.us||[]).map(u=>({...u,us:1,kw:[u.n,...u.en.split(/[ ·]/)[0].length>3?[u.en.split(/[ ·]/)[0]]:[]]}));TMR=a.rel||[];TMD=a.themes}}catch{}TMDst=TMD?2:0;if(TMD&&route==='sector-map')secMap()}
+async function tmLoad(){if(!TMD&&!TMDst){TMDst=1;try{const[a,b,g,h]=await Promise.all(['theme-map','kind-products','theme-days','catalyst-history'].map(f=>fetch(`data/${f}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)));if(b&&b.map)TMP=b.map;if(g&&g.map)TMG=g;if(h&&h.news)TMNF=h.news;if(h&&h.days)Object.entries(h.days).forEach(([d,v])=>{TMC[d]??=v.i.map(x=>({s:x[0],name:x[1],h:x[2],n:x[3]}));if(!TMW[d]&&v.w)TMW[d]=Object.fromEntries(Object.entries(v.w).map(([k,w])=>[k,{why:w}]))});if(a&&Array.isArray(a.themes)){TMU=(a.us||[]).map(u=>({...u,us:1,kw:[u.n,...u.en.split(/[ ·]/)[0].length>3?[u.en.split(/[ ·]/)[0]]:[]]}));TMR=a.rel||[];TMD=a.themes}}catch{}TMDst=TMD?2:0;if(TMD&&route==='sector-map')secMap()}
   if(liveState!=='live'||tmCatSt||Date.now()-tmCatAt<(Object.keys(TMC).length?600000:60000))return;tmCatSt=1;
   const ds=[],t=new Date(viewDate()+'T12:00:00Z');while(ds.length<10){const w=t.getUTCDay();if(w&&w<6)ds.push(t.toISOString().slice(0,10));t.setUTCDate(t.getUTCDate()-1)}
   const one=async(d,i)=>{const re=!i||i<3&&!TMLV.has(d);if(!TMC[d]||re){const j=await getJ('/api/catalysts?date='+d,30000).catch(()=>null);if(j&&Array.isArray(j.items)&&(j.items.length||!TMC[d])){TMC[d]=j.items;TMLV.add(d)}}if(!TMW[d]||re){const j=await getJ('/api/theme-why?date='+d,30000).catch(()=>null);if(j&&j.themes)TMW[d]=j.themes}};
   for(let i=0;i<10;i+=5){await Promise.all(ds.slice(i,i+5).map((d,k)=>one(d,i+k)));if(route==='sector-map'&&smView==='theme')themeMap()}
   tmCatSt=0;tmCatAt=Date.now()}
 const tmDays=()=>{const v=viewDate();return Object.keys(TMC).filter(d=>d<=v).sort().reverse().slice(0,120)};
-const tmSpan=()=>{const D=tmDays().filter(d=>TMC[d].length);return D.length?`${D.at(-1).replace(/-/g,'.')}부터 ${D.length}거래일`:''};
+const tmSpan=()=>{const D=tmDays().filter(d=>TMC[d].length);return D.length?`${D.at(-1).replace(/-/g,'.')}부터 ${D.length}거래일${D.at(-1)<TMNF?`, ${TMNF.slice(5).replace('-','.')} 전은 공시만`:''}`:''};
 function tmStocks(){const H=LXD&&LXD.details&&LXD.details.heatmap&&LXD.details.heatmap.stocks,o={};(Array.isArray(H)?H:[]).forEach(x=>{if(x&&x.symbol)o[x.symbol]={s:x.symbol,n:x.name,ch:Number.isFinite(x.changePct)?x.changePct:null,cap:x.marketCap||0}});return o}
 /* 테마 하나의 가지와 종목. 세부 분류가 없는 테마는 LS증권 세부 테마 이름으로 나누고, 근거가 없는 종목은 '같이 묶임'에 둡니다. */
 function tmBuild(t,S){const M=THM&&THM.map||{},mem=new Set(Object.keys(M).filter(s=>S[s]&&M[s].some(x=>t.ls.includes(x)))),used=new Set(),br=[];
