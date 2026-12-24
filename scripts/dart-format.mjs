@@ -14,6 +14,8 @@ const pct=(a,b,r)=>{const q=num(r);return a&&b&&q!=null&&Math.abs(a/b*100-q)<=Ma
 const join=(...a)=>a.filter(Boolean).join(' · ')||null;
 const use=(t)=>{const L=[['시설자금','시설'],['영업양수','영업 양수'],['운영자금','운영'],['채무상환','채무 상환'],['타법인증권','다른 회사 지분 취득'],['기타자금','기타']].map(([k,n])=>[n,t.amt(new RegExp('^'+k))||0]);return{sum:L.reduce((a,x)=>a+x[1],0),top:L.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join('·')}};
 const chg=(cur,prev,cell,turn)=>{if(/흑자전환|적자전환/.test(turn||''))return turn.trim();if(cur==null||prev==null||!prev)return null;if(prev<0)return cur>=0?'흑자전환':cur>prev?'적자 축소':'적자 확대';if(cur<0)return'적자전환';const q=(cur/prev-1)*100,c=num(cell);if(c!=null&&Math.abs(c-q)>Math.max(1,Math.abs(q)*.03))return null;return(q>=0?'+':'')+(Math.abs(q)>=1000?Math.round(q).toLocaleString('ko-KR'):q.toFixed(1))+'%'};
+// 보통주식과 기타(종류)주식 두 줄을 더합니다.
+const two=(t,re)=>{const p=t.find(re);if(!p)return null;const r=t.rows[p[0]+1]||[];return(num(t.rows[p[0]].at(-1))||0)+(/^(기타|종류)주식/.test(nz(r[0]||''))?num(r.at(-1))||0:0)||null};
 const target=t=>{const p=t.find(/^1\.발행회사/);if(!p)return null;const n=t.val(/^회사명/,p[0]);return/^(중국|미국|일본|베트남|홍콩|독일)$/.test(n||'')?null:corp(n)};
 const F={
  '공급계약 체결':t=>{const a=t.amt(/계약금액(총액)?\(원\)$|^계약금액총액/)??t.amt(/^확정계약금액/),p=t.find(/^3\.계약상대/),s=t.amt(/^최근매출액\(원\)/),r=pct(a,s,t.val(/^매출액대비/));
@@ -24,9 +26,11 @@ const F={
   const per=c[1]!==c[3]?null:m1===m2?`${m1}월`:m2-m1===2&&m2%3===0?`${m2/3}분기`:m1===1&&m2===6?'상반기':m1===1&&m2===12?'연간':`${m1}~${m2}월`;if(!per)return null;
   const one=(re,n)=>{const p=t.find(re);if(!p)return null;const r=t.rows[p[0]],i=r.findIndex(x=>/^당해실적$/.test(nz(x)));if(i<0)return null;const v=num(r[i+1]);if(v==null)return null;const f=r.length-i===8,h=f?chg(v,num(r[i+5]),r[i+6],r[i+7]):null;return`${n} ${won(v*k)||'0원'}${h?` (${h})`:''}`};
   const o=[one(/^매출액$/,'매출'),one(/^영업이익$/,'영업이익')||one(/^당기순이익$/,'순이익')].filter(Boolean).join(', ').replace(/\((?=[+-])/,'(전년비 ');if(o)return`${per} ${o}`;
-  const e=t.rows.findLastIndex(r=>/^(당기순이익|지배기업)/.test(nz(r[0])));if(e<0)return null;let un='',L=[];
+  const e=t.rows.findLastIndex(r=>/^(당기순이익|지배기업)/.test(nz(r[0])));if(e<0)return null;const od=t.rows.slice(e+1).find(r=>/^수주\(백만불,누계기준\)$/.test(nz(r[0]))),ov=od&&num(od[1]);
+  if(od){const h=chg(ov,num(od[5]),od[6]);return ov?`1~${m2}월 누적 수주 ${(ov/100).toFixed(1)}억 달러${h?` (전년비 ${h})`:''}`.replace('1~1월 누적','1월'):null}
+  let un='',L=[];
   for(const r of t.rows.slice(e+1)){const c=nz(r[0]);if(/^2\.정보제공|누계|누적/.test(c)||/누적|누계/.test(nz(r.slice(0,2).join(''))))if(L.length||/정보제공/.test(c))break;else continue;if(/^구분/.test(c)){if(L.length)break;un=(c.match(/단위[:：]?\(?([^,)]+)/)||c.match(/^구분\(([^,)]+),%/)||[])[1]||'';continue}
-   const v=num(r[1]);if(r.length!==8||v==null)continue;const h=chg(v,num(r[5]),(r[6]||'').replace('%',''),r[7]);L.push([c,`${cut(r[0],24)} ${r[1]}${un&&!/^%/.test(un)?(un==='대'?'':' ')+un.replace(/(억|만)원$/,'$1 원'):''}${h?` (${h})`:''}`])}
+   const v=num(r[1]);if(r.length!==8||v==null)continue;const h=chg(v,num(r[5]),(r[6]||'').replace('%',''),r[7]);L.push([c,`${cut(r[0],24)} ${{억원:1,백만원:1,천원:1,원:1}[un]?won(v*{억원:1e8,백만원:1e6,천원:1e3,원:1}[un]):r[1]+(un&&!/^%/.test(un)?(un==='대'?'':' ')+un:'')}${h?` (${h})`:''}`])}
   const T0=L.filter(x=>/^(총?계|합계|총합계|전체)$/.test(x[0]));L=(T0.length?T0:L.slice(0,3)).map(x=>x[1]);return L.length?`${per} ${L.join(', ').replace(/\((?=[+-])/,'(전년비 ')}`:null},
  '매출·손익 큰 변동':t=>{const u=t.rows.flat().map(c=>nz(c).match(/단위[:：]?(억원|백만원|천원|원)/)).find(Boolean),k=u&&{억원:1e8,백만원:1e6,천원:1e3,원:1}[u[1]];if(!k)return null;
   const Y=t.rows.filter(r=>/^-?(시작|종료)일$/.test(nz(r[0]))).map(r=>new Date(r[1])),mo=Y.length>1?Math.round((Y[1]-Y[0])/2629800000):0;if(!mo)return null;
@@ -39,8 +43,8 @@ const F={
  '보유 지분·사업 매각 결정':t=>{const a=t.amt(/^(처분금액|양도금액|\d*\.?양도가액)/);return join(target(t)||cut(t.val(/^1\.(양도영업|영업양도)/)),won(a),cut(t.val(/^\d+\.(처분|양도)목적/),36))},
  '회사 합병 결정':t=>{const p=t.find(/합병상대회사/),n=p&&corp(t.val(/^회사명/,p[0]));return join(n&&'상대 '+n,cut(t.val(/^2\.합병목적/),44))},
  '회사 분할 결정':t=>{const p=t.find(/분할설립회사|분할신설회사$/),n=p&&corp(t.val(/^회사명/,p[0]));return join(n&&'새 회사 '+n,p&&cut(t.val(/^주요사업/,p[0]),40))},
- '주식 소각 결정':t=>{const p=t.find(/^1\.소각할주식/),n=p&&num(t.rows[p[0]].at(-1));return join(won(t.amt(/^4\.소각예정금액/)),n&&`${n.toLocaleString('ko-KR')}주`)},
- '자사주 취득 결정':t=>{const a=t.amt(/^1\.계약금액/),b=t.amt(/^\d+\.취득예정금액/),p=t.find(/^\d+\.취득예정주식/),n=p&&num(t.rows[p[0]].at(-1));return join(won(a)?won(a)+' 신탁 계약':won(b),!a&&n&&`${n.toLocaleString('ko-KR')}주`,cut(t.val(/^\d+\.(계약|취득)목적/),30))},
+ '주식 소각 결정':t=>{const n=two(t,/^1\.소각할주식/);return join(won(t.amt(/^4\.소각예정금액/)),n&&`${n.toLocaleString('ko-KR')}주`)},
+ '자사주 취득 결정':t=>{const a=t.amt(/^1\.계약금액/),b=two(t,/^\d+\.취득예정금액/),n=two(t,/^\d+\.취득예정주식/);return join(won(a)?won(a)+' 신탁 계약':won(b),!a&&n&&`${n.toLocaleString('ko-KR')}주`,!a&&/무상/.test(t.val(/^\d+\.취득방법/)||'')&&'무상으로 받음',cut(t.val(/^\d+\.(계약|취득)목적/),30))},
  '신규 시설 투자':t=>{const a=t.amt(/^투자금액/),r=pct(a,t.amt(/^자기자본\(원\)/),t.val(/^자기자본대비/));return join(won(a),cut(t.val(/투자대상/)||t.val(/^3\.투자목적/)),r!=null&&`자기자본의 ${r}%`)},
  '특허권 취득':t=>cut((t.val(/^2\.주요내용/)||'').replace(/^[\d.)\s]*특허의?\s*명칭\s*[:：]?\s*/,''),80)||cut(t.val(/^1\.제목/),80),
  '최대주주 변경':t=>{const p=t.find(/^변경후$/),a=p&&corp(t.rows[p[0]].at(-1)),r=p&&num(t.val(/^소유비율/,p[0])),b=corp(t.last(/^변경전$/));return a?join(`새 최대주주 ${a}${r?` ${r}%`:''}`,b&&b!==a&&'이전 '+b,cut(t.val(/^2\.변경사유/),34)):p&&cut(t.val(/^2\.변경사유/),44)},

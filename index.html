@@ -2624,7 +2624,7 @@ function themeMap(){tmLoad();const el=$('#tmMap');if(!el)return;
   $('#tmRel').innerHTML=R.map(a=>`<div class="tmr"><button type="button" data-t="${esc(a.t.n)}">${esc(a.t.n)}</button><div>${a.L.slice(0,6).map(x=>`<button type="button" data-s="${esc(x.s)}">${esc(x.n)}</button>`).join('')}${a.L.length>6?`<span class="sm mut">외 ${a.L.length-6}종목</span>`:''}</div></div>`).join('')||'<p class="mut">종목이 2개 이상 겹치는 테마가 없습니다.</p>';
   $('#tmUs').innerHTML=TMU.map(x=>`<button type="button" data-t="${esc(x.n)}" aria-pressed="${x===t}">${esc(x.n)}</button>`).join('');
   $('#tmList').innerHTML=TMD.map(x=>`<button type="button" data-t="${esc(x.n)}" aria-pressed="${x===t}">${esc(x.n)}</button>`).join('')}
-const tmDart=r=>/^\d{14}$/.test(r||'')?` <a class="sm" href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${r}" target="_blank" rel="noopener noreferrer">원문</a>`:'';
+const tmDart=r=>/^\d{14}$/.test(r||'')?` <a class="sm" style="white-space:nowrap" href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${r}" target="_blank" rel="noopener noreferrer">원문</a>`:'';
 const tmSrc=(u,l='근거')=>/^https:/.test(u||'')?`<a class="sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l}</a>`:'';
 function tmPick(n,top=true){if(![...TMD,...TMU].some(t=>t.n===n))return;tmSel=n;store.set('pulse.tm.sel',n);tmNewsN=0;themeMap();if(top&&$('#smTitle').getBoundingClientRect().top<100)$('#smTitle').scrollIntoView({block:'start',behavior:'smooth'})}
 /* 종목 창: 한 줄 설명 → 묶인 날 → 재료 → 연관기업 → 미국 종목 → 테마. 제휴·지분은 근거가 있는 것만 적고, 없으면 같은 분류의 종목을 '같은 분류'로 밝힙니다. */
