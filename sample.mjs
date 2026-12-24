@@ -1,3 +1,5 @@
-import {readFileSync} from 'node:fs';import {doc} from './scripts/dart-doc.mjs';
-const D=JSON.parse(readFileSync('out.json')),A=Object.values(D).flatMap(d=>d.i),T={};A.forEach(x=>(T[x[5]]??=[]).push(x));
-await Promise.all(Object.entries(T).map(async([t,L])=>{for(const i of [.2,.7].map(f=>Math.floor(L.length*f))){const x=L[i];try{const r=await doc(process.env.DART_API_KEY,x[4]);console.log(`SMP ## ${t} | ${x[1]} | ${x[6]} | ${x[4]}\n`+r.slice(0,45).map(c=>'SMP '+c.join(' ¦ ').slice(0,220)).join('\n'))}catch(e){console.log('SMP ERR',t,e.message)}}}));
+import {readFileSync,writeFileSync} from 'node:fs';import {doc} from './scripts/dart-doc.mjs';
+const D=JSON.parse(readFileSync('out.json')),A=[...new Map(Object.values(D).flatMap(d=>d.i).map(x=>[x[4],x])).values()],R={};let k=0,err={};const t0=Date.now();
+await Promise.all(Array.from({length:10},async()=>{while(k<A.length&&Date.now()-t0<11*60e3){const x=A[k++];try{R[x[4]]=(await doc(process.env.DART_API_KEY,x[4])).slice(0,60).map(r=>r.slice(0,12).map(c=>c.slice(0,200)))}catch(e){err[e.message]=(err[e.message]||0)+1}}}));
+console.log('DOCS',A.length,Object.keys(R).length,Math.round((Date.now()-t0)/1000)+'s',JSON.stringify(err));
+writeFileSync('docs.json',JSON.stringify({D,R}));

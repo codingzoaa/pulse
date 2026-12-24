@@ -17,3 +17,4 @@ jobs:
           node-version: 20
       - run: node scripts/dart-backfill.mjs 2026-06-25 2026-11-26 > out.json
       - run: node sample.mjs
+      - run: xz -9c docs.json | base64 -w 8000 | sed "s|^|DATA:|"
