@@ -74,7 +74,7 @@ def build(z, etfs, by_series, by_cik):
                 best[s] = (acc, clean(r['SERIES_NAME']), num(r['NET_ASSETS']))
     funds = {}
     for s, (acc, name, net) in best.items():
-        funds.setdefault(acc, dict(syms=[], name=name, net=net, date=subs[acc][0], n=0, top=[], mix=collections.Counter(), geo=collections.Counter(), der={}))['syms'].append(s)
+        funds.setdefault(acc, dict(syms=[], name=name, net=net, date=subs[acc][0], n=0, top=[], debt={}, mix=collections.Counter(), geo=collections.Counter(), der={}))['syms'].append(s)
     own, cusip = {}, collections.defaultdict(collections.Counter)
     for r in table(z, 'FUND_REPORTED_HOLDING'):
         f = funds.get(r['ACCESSION_NUMBER'])
@@ -90,7 +90,14 @@ def build(z, etfs, by_series, by_cik):
             continue
         f['mix'][r['ASSET_CAT'].strip().upper() or 'OTHER'] += p
         f['geo'][r['INVESTMENT_COUNTRY'].strip().upper()] += p
-        item = (abs(p), h, p, clean(r['ISSUER_NAME']) or clean(r['ISSUER_TITLE']), clean(r['ISSUER_TITLE']), r['ASSET_CAT'].strip().upper(), r['ISSUER_CUSIP'].strip())
+        cat = r['ASSET_CAT'].strip().upper()
+        if not cat.startswith('E'):  # 채권·현금성 자산은 발행자별로 합칩니다(국채 여러 종이 상위를 다 채우지 않게).
+            nm = clean(r['ISSUER_NAME']) or clean(r['ISSUER_TITLE'])
+            d = f['debt'].setdefault((re.sub(r'\W+', '', nm).lower(), cat), [nm, 0.0, 0])
+            d[1] += p
+            d[2] += 1
+            continue
+        item = (abs(p), h, p, clean(r['ISSUER_NAME']) or clean(r['ISSUER_TITLE']), clean(r['ISSUER_TITLE']), cat, r['ISSUER_CUSIP'].strip())
         (heapq.heappush if len(f['top']) < TOP else heapq.heappushpop)(f['top'], item)
     want = {x[1]: x[6] for f in funds.values() for x in f['top']}
     tick = {}
@@ -113,10 +120,14 @@ def build(z, etfs, by_series, by_cik):
                 funds[own[r['HOLDING_ID']]]['der'][r['HOLDING_ID']][2] = num(r['NOTIONAL_AMOUNT'])
     out = {}
     for f in funds.values():
+        if not f['n']:
+            continue
         top = []
         for _, h, p, nm, title, cat, cu in sorted(f['top'], reverse=True):
             t = tick.get(h) or (cusip[cu].most_common(1)[0][0] if cusip.get(cu) else '')
-            top.append([t, nm if cat.startswith('E') or not title else title, round(p, 2), cat])
+            top.append([t, nm or title, round(p, 2), cat])
+        top += [['', nm, round(p, 2), cat, n] for (_, cat), (nm, p, n) in f['debt'].items() if nm]
+        top = sorted(top, key=lambda x: -abs(x[2]))[:TOP]
         der = {}
         for kind, nm, amt in f['der'].values():
             if kind == 'FWD' and amt is None:
@@ -125,7 +136,7 @@ def build(z, etfs, by_series, by_cik):
             d[0] += 1
             d[1] += abs(amt or 0)
         net = f['net'] or 0
-        dl = [[k, nm, c, round(a / net * 100, 1) if net > 0 and a else None] for (k, nm), (c, a) in der.items() if nm]
+        dl = [[k, nm, c, round(a / net * 100, 1) if net > 0 and a else None] for (k, nm), (c, a) in der.items() if nm and (k == 'OPT' or (net > 0 and a / net >= .01))]
         dl.sort(key=lambda x: (-(x[3] or 0), -x[2]))
         row = dict(n=f['name'], d=f['date'], c=f['n'], t=top,
                    m={k: round(v, 1) for k, v in f['mix'].most_common(4) if abs(v) >= .1},
