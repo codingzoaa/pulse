@@ -1520,7 +1520,10 @@ const tdAdd=(d,n)=>{let t=new Date(d+'T00:00:00Z');const st=n>=0?1:-1;while(n!==
 const MWK={warning:'투자경고',risk:'투자위험',overheat:'단기과열'};
 function mwLoad(){if(MWst===1||(MW&&Date.now()-MWat<30*60e3))return Promise.resolve(MW);MWst=1;
   return getJ('/api/market-warnings').then(j=>{MWat=Date.now();MWst=0;if(j&&j.lists){MW=j;mwFlags();mwBuild();return MW}return null}).catch(()=>{MWst=0;MWat=Date.now();return null})}
-function mwFlags(){if(!MW||!MW.lists)return;const names=[...(MW.lists.hwangi||[]),...(MW.lists.halt||[])].map(x=>x.name);if(!names.length)return;
+function mwFlags(){if(!MW||!MW.lists)return;
+  /* 서버가 평일 약 3시간마다 받는 KIND 목록이 파일(data/stock-flags.json)보다 새것이면 그것을 씁니다. */
+  const kd=MW.kind,ts=v=>Date.parse(v)||0;if(kd&&kd.hwangi&&kd.halt&&(!SFLAG||!SFLAG.set.size||ts(kd.asOf)>ts(SFLAG.asOf))){SFLAG={asOf:kd.asOf,set:new Set([...kd.hwangi,...kd.halt]),src:'KIND'};if(route==='rs')rsView();if(route==='sector-map')secMap();return}
+  const names=[...(MW.lists.hwangi||[]),...(MW.lists.halt||[])].map(x=>x.name);if(!names.length)return;
   if(!SFLAG||!SFLAG.set.size){SFLAG={asOf:MW.asOf,set:new Set(names),src:'LS'};if(route==='rs')rsView();if(route==='sector-map')secMap()}}
 function mwCheck(x){const K=Array.isArray(x.closes)?x.closes.filter(r=>Array.isArray(r)&&r[1]>0):[];if(K.length<16)return null;const P=K.map(r=>r[1]);
   const c=P.at(-1),c5=P.at(-6),c15=P.at(-16),mx=Math.max(...P.slice(-15,-1)),r5=(c/c5-1)*100,r15=(c/c15-1)*100,hi=c>Math.max(...P.slice(-15,-1)),T=K.at(-1)[0];
@@ -2782,7 +2785,7 @@ function rsView(){if(!SFLAG&&rsTry<6){smapLoad();rsTry++;setTimeout(()=>{if(rout
   const L=T.map((x,i)=>({...x,rk:i+1})).filter(x=>rsMk==='all'||x.mk===rsMk).sort((p,q)=>((p[rsKey]??-1e9)-(q[rsKey]??-1e9))*rsDir);const sk=(k,t)=>`<th class="r sk${rsKey===k?' on':''}" data-k="${k}" aria-sort="${rsKey===k?(rsDir<0?'descending':'ascending'):'none'}">${t} ${rsKey===k?(rsDir<0?'▼':'▲'):'<span class="mut">⇅</span>'}</th>`;
   const top=L.slice(0,3).map(x=>x.n).join(', ');$('#rsTitle').textContent=`시장보다 강한 종목: ${top}`;
   const c=v=>v==null?'<td class="r mut">—</td>':`<td class="r ${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(2)}</td>`;
-  if($('#rsLive'))$('#rsLive').innerHTML=liveState==='live'&&LTOP&&LIVE&&LIVE.kix.length>60?(STS?`<span class="lvb on">실데이터</span> 코스피·코스닥 종목 모두 서버 일봉(최대 300거래일, 무수정 종가, ${esc(STS.date)} 마감)으로 각 시장 지수 대비 RS5·20·60을 계산합니다. 상장한 지 짧아 값이 없는 칸은 점수에서 빼고 비중을 나눕니다.`:'<span class="lvb on">실데이터</span> 코스피 종목은 서버 일봉(약 65거래일, 무수정 종가)으로 RS5·20·60을, 코스닥 종목은 최근 20거래일 거래대금 상위 기록으로 RS5·RS20만 계산합니다. 빈 값은 점수에서 빼고 비중을 나눕니다.'):'<span class="lvb">샘플</span> 샘플 데이터입니다';
+  if($('#rsLive'))$('#rsLive').innerHTML=liveState==='live'&&LTOP&&LIVE&&LIVE.kix.length>60?(STS?`<span class="lvb on">실데이터</span> 코스피·코스닥 종목 모두 서버 일봉(최대 300거래일, ${stsAdj()}, ${esc(STS.date)} 마감)으로 각 시장 지수 대비 RS5·20·60을 계산합니다. 상장한 지 짧아 값이 없는 칸은 점수에서 빼고 비중을 나눕니다.`:'<span class="lvb on">실데이터</span> 코스피 종목은 서버 일봉(약 65거래일, 무수정 종가)으로 RS5·20·60을, 코스닥 종목은 최근 20거래일 거래대금 상위 기록으로 RS5·RS20만 계산합니다. 빈 값은 점수에서 빼고 비중을 나눕니다.'):'<span class="lvb">샘플</span> 샘플 데이터입니다';
   const head=`<th>#</th><th>종목</th><th class="r">등락률</th><th class="r hm">대금(억)</th><th class="hm">섹터</th>${sk('rs5','RS5')}${sk('rs20','RS20')}${sk('rs60','RS60')}${sk('sc','점수')}<th class="r hm">변화</th>`,row=x=>{const p=yr[x.n],d=p?p-x.rk:null;return`<td class="mut">${x.rk}</td><td style="white-space:normal"><b>${esc(x.n)}</b> <span class="sm mut">${x.mk==='코스닥'?'Q':'K'}</span></td><td class="r ${x.ch>=0?'up':'dn'}">${pct(x.ch)}</td><td class="r hm">${x.amt.toLocaleString()}</td><td class="hm">${esc(x.t)}</td>${c(x.rs5)}${c(x.rs20)}${c(x.rs60)}<td class="r"><b>${x.sc.toFixed(1)}</b><span class="scb"><i style="width:${x.sc}%"></i></span></td><td class="r hm">${d==null?'<span class="up">신규</span>':d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'<span class="mut">–</span>'}</td>`};
   /* PC는 2열: 왼쪽에 앞 절반, 오른쪽에 뒤 절반. 오른쪽 종목 칸은 rsr, 그 첫 칸은 구분선용 rsb */
   const right=h=>h.replace(/<(t[hd])(?: class="([^"]*)")?/g,(m,t,k,i)=>`<${t} class="${k?k+' ':''}rsr${i?'':' rsb'}"`),half=Math.ceil(L.length/2);
@@ -2794,7 +2797,8 @@ $('#rsMk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 /* ---------- 낙폭 상세 분석 ---------- */
 let ddSel=null,ddY=store.get('pulse.dd.y',20);
 function ddEps(s){let pk=0,ep=null;const eps=[];for(let i=0;i<s.length;i++){if(s[i]>=s[pk]){if(ep){ep.rec=i;eps.push(ep);ep=null}pk=i}else{const d=s[i]/s[pk]-1;if(!ep)ep={pk,tr:i,dd:d};if(d<ep.dd){ep.dd=d;ep.tr=i}}}if(ep)eps.push(ep);return eps.sort((a,b)=>a.dd-b.dd)}
-function ddFootSet(){if(liveState==='live'&&STS)$('#ddFoot').textContent=`목록은 마켓노트 서버의 종목 일봉 통계(${STS.date} 마감, 무수정 종가)이고, 종목을 눌러 여는 상세 분석은 20년 일별 종가로 계산합니다.`}
+const stsAdj=()=>STS&&STS.unadjusted===false?'수정주가':'무수정 종가';
+function ddFootSet(){if(liveState==='live'&&STS)$('#ddFoot').textContent=`목록은 마켓노트 서버의 종목 일봉 통계(${STS.date} 마감, ${stsAdj()})이고, 종목을 눌러 여는 상세 분석은 20년 일별 종가로 계산합니다.`}
 const DDX={},DDP={};
 async function ddFetch(sym,k){const r=await getJ('/api/drawdown?symbol='+sym,40000);if(r&&r.status==='FETCHING'&&k<8){DDP[sym]=r.progress&&r.progress.rows?r.progress.rows.toLocaleString()+'일치 받음':'준비 중';const n=Object.keys(DDL).find(n=>(SYM[n]||(DDX[n]&&DDX[n].sym))===sym);if(n&&ddSel===n)ddDetail();await new Promise(f=>setTimeout(f,5000));return ddFetch(sym,k+1)}delete DDP[sym];return r}
 function ddPool(){const m=new Map();DD.forEach(x=>m.set(x.n,{n:x.n,s:x.sym||SYM[x.n]||'',mk:x.mk||'',t:x.t||''}));(heatStocks()||[]).forEach(x=>{if(x&&x.name&&/^[0-9A-Z]{6}$/.test(x.symbol)&&!m.has(x.name))m.set(x.name,{n:x.name,s:x.symbol,mk:x.market==='KOSDAQ'?'코스닥':'코스피',t:x.sector||''})});U.forEach(x=>{if(!m.has(x.n))m.set(x.n,{n:x.n,s:x.s||SYM[x.n]||'',mk:x.mk||'',t:x.t||''})});return[...m.values()]}
@@ -2810,7 +2814,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.ddq'))$('#ddHits').
 function ddDetail(){ddFootSet();const box=$('#ddDetail');if(!ddSel){box.hidden=true;return}box.hidden=false;
   const x=DD.find(y=>y.n===ddSel)||DDX[ddSel];if(!x){box.hidden=true;return}const sym=SYM[x.n]||x.sym,lvd=liveState==='live'&&sym;
   if(lvd&&!DDL[x.n]){DDL[x.n]='loading';ddFetch(sym,0).then(r=>{const pts=(r.points||[]).filter(q=>q.close>0);if(pts.length<30)throw 0;DDL[x.n]={p:pts.map(q=>q.close),dt:pts.map(q=>ymd2D(q.date)),src:r.source||'',adj:r.adjusted}}).catch(()=>{DDL[x.n]='fail'}).then(()=>{if(ddSel===x.n)ddDetail()})}
-  $('#ddFoot').textContent=liveState==='live'?(STS?`목록은 마켓노트 서버의 종목 일봉 통계(${STS.date} 마감, 무수정 종가)이고, 종목을 눌러 여는 상세 분석은 20년 일별 종가로 계산합니다.`:'목록의 낙폭 수치는 아직 샘플이고, 종목을 눌러 여는 상세 분석은 마켓노트 서버의 실제 일별 종가로 계산합니다.'):'이 화면의 숫자는 샘플입니다.';
+  $('#ddFoot').textContent=liveState==='live'?(STS?`목록은 마켓노트 서버의 종목 일봉 통계(${STS.date} 마감, ${stsAdj()})이고, 종목을 눌러 여는 상세 분석은 20년 일별 종가로 계산합니다.`:'목록의 낙폭 수치는 아직 샘플이고, 종목을 눌러 여는 상세 분석은 마켓노트 서버의 실제 일별 종가로 계산합니다.'):'이 화면의 숫자는 샘플입니다.';
   if(lvd&&DDL[x.n]==='loading'){$('#ddName').textContent=x.n;$('#ddRange').textContent='마켓노트 서버에서 20년 일별 종가를 받는 중입니다'+(DDP[sym]?` (${DDP[sym]})`:'')+'. 처음 여는 종목은 30초쯤 걸립니다.';return}
   const LD_=lvd&&typeof DDL[x.n]==='object'?DDL[x.n]:null;if(!LD_&&!x.ix&&!PX[x.n]){$('#ddName').textContent=x.n;$('#ddRange').textContent='장기 일별 종가를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.';if(DDL[x.n]==='fail')delete DDL[x.n];return}const P=LD_?LD_.p:x.ix?IXH[x.ix].p:PX[x.n].p,n=Math.min(LD_?P.length:NT,Math.round(ddY*261)),s=P.slice(-n),dt=(LD_?LD_.dt:TD20).slice(-n);
   let pk=s[0];const dd=s.map(v=>(pk=Math.max(pk,v),v/pk-1));const mdd=Math.min(...dd),ti=dd.indexOf(mdd),eps=ddEps(s),top=eps[0];
