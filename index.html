@@ -674,7 +674,10 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
 }
 ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{font-weight:600}
 /* ---- 실시간 주도 테마 ---- */
-.tfsl{display:flex;align-items:center;gap:10px;margin:12px 0}.tfsl input{flex:1;accent-color:var(--brand)}.tfsl b{min-width:48px;text-align:right}.tfsl button{border:1px solid var(--line);background:var(--bg);padding:4px 10px;font-size:13px;cursor:pointer}
+/* 시각 막대: 버튼 두 개는 늘 자리를 차지하고(누를 수 없을 때는 흐리게) 시각 글자 폭도 고정이라, 상태가 바뀌어도 막대가 밀리지 않습니다 */
+.tfsl{display:grid;grid-template-columns:104px auto minmax(0,1fr) auto 52px 56px;align-items:center;gap:10px;margin:12px 0}.tfsl input{width:100%;min-width:0;margin:0;padding:0;border:0;accent-color:var(--brand);touch-action:pan-y}.tfsl b{text-align:right}.tfsl b.bk{color:var(--c2)}
+.tfsl button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0;min-height:32px;font-size:13px;white-space:nowrap;cursor:pointer}.tfsl button:disabled{opacity:.4;cursor:default}#tfPlay{font-weight:700}#tfPlay[data-on="1"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:639px){.tfsl{grid-template-columns:auto minmax(0,1fr) auto 64px;gap:8px 10px}.tfsl .t0{grid-area:1/1}.tfsl input{grid-area:1/2/auto/4;width:calc(100% + 22px);min-height:32px}.tfsl .t1{grid-area:1/4;text-align:right}#tfPlay{grid-area:2/1/auto/3;width:120px;min-height:40px}.tfsl b{grid-area:2/3}#tfNow{grid-area:2/4;min-height:40px}}
 .tfshare{margin:10px 0 16px}.tfbar{display:flex;height:14px;gap:2px}.tfbar i{display:block;min-width:2px}
 .tfleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;align-items:center}.tfleg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
 .tfgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
@@ -1632,41 +1635,81 @@ function tfScore(a,b){a.back=b?b.t:null;a.rows.forEach(x=>{const o=b?(b.full[x.s
     t.sc=(0.55*t.f30/totF+0.45*t.amt/totA)*Math.min(Math.max(t.wch,0),15)/5*(0.5+0.5*t.up/t.st.length);
     t.st.sort((p,q)=>(q.ch>0)-(p.ch>0)||q.f30-p.f30||q.amt-p.amt)});
   a.L.sort((p,q)=>q.sc-p.sc||q.amt-p.amt)}
-function tfRng(o,ch){const X=v=>Math.max(0,Math.min(100,(v+10)/40*100)),z=X(0),c=X(ch),lo=X(o?o.lo:ch),hi=X(o?o.hi:ch);
-  return`<span class="tfrng" aria-hidden="true"><i style="left:${lo}%;width:${Math.max(hi-lo,.6)}%"></i><b class="${ch>=0?'u':'d'}" style="left:${Math.min(z,c)}%;width:${Math.max(Math.abs(c-z),.6)}%"></b><s style="left:${z}%"></s></span>`}
+function tfRng(o,ch,id){const X=v=>Math.max(0,Math.min(100,(v+10)/40*100)),z=X(0),c=X(ch),lo=X(o?o.lo:ch),hi=X(o?o.hi:ch);
+  return`<span class="tfrng" aria-hidden="true"><i style="left:${lo}%;width:${Math.max(hi-lo,.6)}%"></i><b data-mv="s${esc(id)}" class="${ch>=0?'u':'d'}" style="left:${Math.min(z,c)}%;width:${Math.max(Math.abs(c-z),.6)}%"></b><s style="left:${z}%"></s></span>`}
 function tfStock(x,M){const o=M.trk[x.s],ip=x.nw&&M.ipo[x.n];
   return`<li class="tfr${o&&o.star?' st':''}"><div class="l1"><span class="nm${o&&o.early?' ul':''}">${esc(x.n)}</span>${o&&o.star?'<span class="star" title="12시 이전 1,500억 + 15%">★</span>':''}<b class="${x.ch>=0?'up':'dn'}">${limS(x.ch,2,x.s)}</b></div>
-   <div class="l2 sm"><span class="num">${x.px?x.px.toLocaleString('ko-KR')+'원':''}${o&&o.star?` <span class="mut">★ ${o.star}</span>`:''}${ip?` <span class="mut">공모가 ${ip.p.toLocaleString('ko-KR')}원 대비 ${pct((x.px/ip.p-1)*100,1)}</span>`:''}</span><span class="num">${amtF(x.amt)}</span></div>${tfRng(o,x.ch)}</li>`}
+   <div class="l2 sm"><span class="num">${x.px?x.px.toLocaleString('ko-KR')+'원':''}${o&&o.star?` <span class="mut">★ ${o.star}</span>`:''}${ip?` <span class="mut">공모가 ${ip.p.toLocaleString('ko-KR')}원 대비 ${pct((x.px/ip.p-1)*100,1)}</span>`:''}</span><span class="num">${amtF(x.amt)}</span></div>${tfRng(o,x.ch,x.s)}</li>`}
 function tfWhy(t){if(t.n==='신규상장')return'상장 2주 안 종목 · 테마 순위에는 넣지 않았습니다';const w=whyText({n:t.n,st:t.st},t.st.slice(0,4).map(x=>x.n));return w.t?`${w.old?'최근 뉴스 · ':''}${esc(w.t)}${whySrc(w.src,w.old)}`:esc(w.msg)}
 function tfHist(){const D=tfData();if(!D||D.frames.length<2)return null;return tfModel(D,D.frames.length-1).hist}
 /* 테마 흐름 차트: 상위 6개 테마의 거래대금 가중 평균 등락률을 5분 기록마다 이은 선 (09:00~15:30 고정 축) */
-function tfChart(M,top,col){const F=M.frames;if(!F||F.length<2||!top.length)return'';
-  const W=isPC?1800:Math.max(340,Math.min(innerWidth-40,700)),H=isPC?330:260,L=40,Rm=isPC?230:128,T=14,B=26,x0=tmn('09:00'),lastT=tmn(F.at(-1).t),x1=Math.min(tmn('15:30'),Math.max(lastT+40,x0+120)),X=t=>L+(Math.min(Math.max(tmn(t),x0),x1)-x0)/(x1-x0)*(W-L-Rm);
+function tfChart(M,top,col,D){const F=M.frames,all=D?D.frames:F;if(!F||all.length<2||!top.length)return'';
+  const W=isPC?1800:Math.max(340,Math.min(innerWidth-40,700)),H=isPC?330:260,L=40,Rm=isPC?230:128,T=14,B=26,x0=tmn('09:00'),lastT=tmn(all.at(-1).t),x1=Math.min(tmn('15:30'),Math.max(lastT+40,x0+120)),X=t=>L+(Math.min(Math.max(tmn(t),x0),x1)-x0)/(x1-x0)*(W-L-Rm);
   // 가로축은 장중에는 마지막 기록 뒤 40분까지만 그려 빈 공간을 줄이고, 마감 뒤에는 15:30까지 그립니다.
   // 대장주: 지금 시각 그 테마에서 거래대금이 가장 큰 상승 종목(없으면 대금 1위). 그 종목의 등락률을 기록마다 잇습니다(그 시각 상위 목록에 없으면 끊김)
-  const S=top.map(t=>{const ld=[...t.st].sort((a,b)=>(b.ch>0)-(a.ch>0)||b.amt-a.amt)[0];return{n:t.n,ld:ld.n,c:col[t.n]||'var(--mut)',p:F.map(a=>Number.isFinite(a.fch[ld.s])?[a.t,a.fch[ld.s]]:null)}});
-  const vs=S.flatMap(s=>s.p.filter(Boolean).map(p=>p[1])).concat(0);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=Math.max((hi-lo)*.08,.5);lo-=pad;hi+=pad;
+  const S=top.map(t=>{const ld=[...t.st].sort((a,b)=>(b.ch>0)-(a.ch>0)||b.amt-a.amt)[0];return{n:t.n,id:ld.s,ld:ld.n,c:col[t.n]||'var(--mut)',p:F.map(a=>Number.isFinite(a.fch[ld.s])?[a.t,a.fch[ld.s]]:null)}});
+  // 되돌려 보거나 리플레이할 때 축이 흔들리지 않게 두 축 모두 그날 전체 기록으로 정합니다
+  const ids=new Set(S.map(s=>s.id)),vs=(D?D.frames.flatMap(f=>f.r.filter(r=>ids.has(r[0])).map(r=>r[2]/100)):S.flatMap(s=>s.p.filter(Boolean).map(p=>p[1]))).concat(0);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=Math.max((hi-lo)*.08,.5);lo-=pad;hi+=pad;
   const Y=v=>T+(hi-v)/(hi-lo)*(H-T-B),step=[1,2,3,5,10,15,20,30].find(k=>(hi-lo)/k<=5)||50;let g='';
   for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v===0?'':'stroke-dasharray="3 4"'}/><text x="${L-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="var(--mut)">${v>0?'+':''}${v}%</text>`;
   for(let h=9;h<=15;h++){const t=pad2(h)+':00';if(tmn(t)>x1)break;g+=`<text x="${X(t)}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--mut)">${h}시</text>`}
   const labs=[];S.forEach(s=>{let d='',pen=false;s.p.forEach(p=>{if(!p){pen=false;return}d+=`${pen?'L':'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`;pen=true});
     g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.2" stroke-linejoin="round"/>`;const last=s.p.filter(Boolean).at(-1);if(last)labs.push({y:Y(last[1]),yy:Y(last[1]),x:X(last[0]),c:s.c,t:`${isPC||s.ld.length<=7?s.ld:s.ld.slice(0,6)+'…'} ${last[1]>=0?'+':''}${last[1].toFixed(1)}`,s:s.n})});
   const gap=isPC?18:16;labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<gap)labs[i].y=labs[i-1].y+gap;const over=labs.length?labs.at(-1).y-(H-B-4):0;if(over>0)labs.forEach(l=>l.y-=over);for(let i=labs.length-2;i>=0;i--)if(labs[i+1].y-labs[i].y<gap)labs[i].y=labs[i+1].y-gap;
-  labs.forEach(l=>{g+=`<line x1="${l.x+3}" x2="${W-Rm+4}" y1="${l.yy}" y2="${l.y}" stroke="${l.c}" stroke-width="1" opacity=".45"/><circle cx="${l.x}" cy="${l.yy}" r="3" fill="${l.c}"/><text x="${W-Rm+8}" y="${l.y+4}" font-size="13" font-weight="700" fill="${l.c}">${esc(l.t)}${isPC?`<tspan font-weight="400" fill="var(--mut)"> ${esc(l.s)}</tspan>`:''}</text>`});
+  const lx=F.length<all.length&&labs.length?Math.min(W-Rm,Math.max(...labs.map(l=>l.x))+8):W-Rm;// 되돌려 볼 때는 이름표가 선 끝을 따라갑니다
+  labs.forEach(l=>{g+=`<line x1="${l.x+3}" x2="${lx+4}" y1="${l.yy}" y2="${l.y}" stroke="${l.c}" stroke-width="1" opacity=".45"/><circle cx="${l.x}" cy="${l.yy}" r="3" fill="${l.c}"/><text x="${lx+8}" y="${l.y+4}" font-size="13" font-weight="700" fill="${l.c}">${esc(l.t)}${isPC?`<tspan font-weight="400" fill="var(--mut)"> ${esc(l.s)}</tspan>`:''}</text>`});
   return`<div class="card tfch"><p class="sm"><b>주도 테마 대장주 흐름</b> <span class="mut">상위 6개 테마의 대장주(테마 안 거래대금 1위 상승 종목) 등락률 · 5분 기록</span></p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="테마별 등락률 흐름" style="width:100%;height:auto;display:block">${g}</svg></div>`}
+/* 시각 막대는 한 번만 만들고 아래 내용(#tfView)만 다시 그립니다. 막대까지 새로 그리면 끄는 도중 손에서 놓칩니다. */
+let tfPlay=0,tfPos=0,tfDrag=false,tfCol={};
+const TFSTEP=450;// 리플레이: 5분 기록 하나를 보여 주는 시간(ms)
+function tfBar(D,n,k){let sl=$('#tfSl');
+  if(!sl){$('#tfBody').innerHTML='<div id="tfSl"></div><div id="tfView"></div>';sl=$('#tfSl')}
+  if(n<2){sl.className='';sl.innerHTML=`<p class="sm mut">${D.fallback?'시간대별 기록이 아직 없어 지금 받은 최신 목록 하나로 보여 줍니다. 서버가 5분마다 기록을 쌓기 시작하면 시각을 되돌려 볼 수 있습니다.':'기록이 1개뿐입니다. 5분마다 쌓이면 시각을 되돌려 볼 수 있습니다.'}</p>`;return}
+  if(!$('#tfRange')){sl.className='tfsl';sl.innerHTML='<button type="button" id="tfPlay"></button><span class="num sm t0"></span><input type="range" id="tfRange" min="0" step="1" aria-label="시각 선택"><span class="num sm t1"></span><b class="num" id="tfT"></b><button type="button" id="tfNow">지금</button>'}
+  const r=$('#tfRange'),pb=$('#tfPlay'),t=D.frames[k].t,on=tfPlay?'1':'0';r.max=n-1;
+  if(!tfPlay&&!tfDrag){r.step=1;r.value=k}
+  r.setAttribute('aria-valuetext',t);sl.querySelector('.t0').textContent=D.frames[0].t;sl.querySelector('.t1').textContent=D.frames[n-1].t;
+  $('#tfT').textContent=t;$('#tfT').classList.toggle('bk',k<n-1);$('#tfNow').disabled=k===n-1&&!tfPlay;
+  if(pb.dataset.on!==on){pb.dataset.on=on;pb.textContent=tfPlay?'❚❚ 일시정지':'▶ 리플레이'}}
+function tfStop(){cancelAnimationFrame(tfPlay);tfPlay=0}
+function tfStart(){const D=tfData();if(!D||D.frames.length<2)return;const n=D.frames.length;
+  if(tfIdx<0||tfIdx>=n-1)tfIdx=0;tfPos=tfIdx;const day=D.date;let last=0;
+  const step=now=>{const D=tfData();if(route!=='themes-live'||!D||D.date!==day||!$('#tfRange')){tfStop();if(route==='themes-live')themeFlow();return}
+    const n=D.frames.length;if(!tfDrag)tfPos+=Math.min(last?now-last:0,100)/TFSTEP;last=now;
+    if(tfPos>=n-1){tfStop();tfIdx=-1;themeFlow();return}
+    tfPlay=requestAnimationFrame(step);if(tfDrag)return;
+    const r=$('#tfRange');r.step='any';r.value=tfPos;const k=Math.floor(tfPos);if(k!==tfIdx){tfIdx=k;themeFlow()}};
+  tfPlay=requestAnimationFrame(step);themeFlow()}
+/* 다시 그린 뒤 비중 막대·종목 막대·테마 카드를 이전 자리에서 새 자리로 부드럽게 옮깁니다 */
+function tfPaint(html){const v=$('#tfView'),old={};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.innerHTML=html;return}
+  const pick=f=>v.querySelectorAll('[data-mv]').forEach(e=>{const q=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();f(e,e.dataset.mv,{x:q.left-p.left,y:q.top-p.top,w:q.width})});
+  pick((e,id,q)=>old[id]=q);const had=v.childElementCount;v.innerHTML=html;if(!had)return;
+  const o={duration:TFSTEP-50,easing:'cubic-bezier(.3,.1,.3,1)'},run=[];
+  pick((e,id,q)=>{const a=old[id],c=id[0];
+    if(c==='c'){if(!a)run.push([e,[{opacity:0},{opacity:1}]]);else if(Math.abs(a.x-q.x)>1||Math.abs(a.y-q.y)>1)run.push([e,[{transform:`translate(${a.x-q.x}px,${a.y-q.y}px)`},{transform:'none'}]])}
+    else if(c==='b'){if(!a||Math.abs(a.w-q.w)>.5)run.push([e,[{width:(a?a.w:0)+'px'},{width:q.w+'px'}]])}
+    else if(a&&(Math.abs(a.x-q.x)>.5||Math.abs(a.w-q.w)>.5))run.push([e,[{left:a.x+'px',width:a.w+'px'},{left:q.x+'px',width:q.w+'px'}]])});
+  run.forEach(([e,f])=>e.animate(f,o))}
 function themeFlow(){tfLoad();newsLoad();thmLoad();const el=$('#tfBody'),D=tfData();
-  if(!D){$('#tfMeta').textContent='';el.innerHTML=`<p class="mut">${liveState==='loading'||tfBusy?'불러오는 중…':'이 날짜의 거래대금 기록이 없습니다.'}</p>`;return}
-  const n=D.frames.length,k=tfIdx<0||tfIdx>=n?n-1:tfIdx,M=tfModel(D,k),C=M.cur,R=C.L.filter(t=>t.n!=='기타'&&t.n!=='신규상장'),NW=C.L.find(t=>t.n==='신규상장'),col={};R.slice(0,6).forEach((t,i)=>col[t.n]=TFC[i]);
-  $('#tfMeta').textContent=`${D.date} · ${C.t} 기준${k<n-1?' (되돌려 보는 중)':''} · 5분마다 기록 · KRX+NXT 거래대금 상위 50종목 · 순위: (30분 새 대금 55% + 누적 대금 45%) × 평균 상승률 × 상승 종목 비율 · 섹터맵 분류`;
-  const sl=n>1?`<div class="tfsl"><span class="num sm">${D.frames[0].t}</span><input type="range" id="tfRange" min="0" max="${n-1}" value="${k}" aria-label="시각 선택"><span class="num sm">${esc(D.frames[n-1].t)}</span><b class="num" id="tfT">${esc(C.t)}</b>${k<n-1?'<button type="button" id="tfNow">지금</button>':''}</div>`:`<p class="sm mut">${D.fallback?'시간대별 기록이 아직 없어 지금 받은 최신 목록 하나로 보여 줍니다. 서버가 5분마다 기록을 쌓기 시작하면 시각을 되돌려 볼 수 있습니다.':'기록이 1개뿐입니다. 5분마다 쌓이면 시각을 되돌려 볼 수 있습니다.'}</p>`;
+  if(!D){tfStop();$('#tfMeta').textContent='';el.innerHTML=`<p class="mut">${liveState==='loading'||tfBusy?'불러오는 중…':'이 날짜의 거래대금 기록이 없습니다.'}</p>`;return}
+  const n=D.frames.length,k=tfIdx<0||tfIdx>=n?n-1:tfIdx,M=tfModel(D,k),C=M.cur,R=C.L.filter(t=>t.n!=='기타'&&t.n!=='신규상장'),NW=C.L.find(t=>t.n==='신규상장'),col={};{const T=R.slice(0,6).map(t=>t.n);T.forEach(x=>{if(tfCol[x])col[x]=tfCol[x]});const free=TFC.filter(c=>!Object.values(col).includes(c));T.forEach(x=>col[x]??=free.shift());tfCol=col}// 순위가 바뀌어도 6위 안에 남은 테마는 색을 그대로 둡니다
+  $('#tfMeta').textContent=`${D.date} · ${C.t} 기준 · 5분마다 기록 · KRX+NXT 거래대금 상위 50종목 · 순위: (30분 새 대금 55% + 누적 대금 45%) × 평균 상승률 × 상승 종목 비율 · 섹터맵 분류`;
+  tfBar(D,n,k);
   const top=R.slice(0,6),t6=top.reduce((a,t)=>a+t.amt,0),sh=v=>t6?v/t6*100:0;
-  const bar=`<div class="card tfshare"><div class="tfbar">${top.map(t=>`<i style="width:${sh(t.amt)}%;background:${col[t.n]}" title="${esc(t.n)} ${amtF(t.amt)} · ${sh(t.amt).toFixed(0)}%"></i>`).join('')}</div>
+  const bar=`<div class="card tfshare"><div class="tfbar">${top.map(t=>`<i data-mv="b${esc(t.n)}" style="width:${sh(t.amt)}%;background:${col[t.n]}" title="${esc(t.n)} ${amtF(t.amt)} · ${sh(t.amt).toFixed(0)}%"></i>`).join('')}</div>
    <div class="tfleg sm">${top.map(t=>`<span><i style="background:${col[t.n]}"></i>${esc(t.n)} <b class="num">${sh(t.amt).toFixed(0)}%</b> <span class="mut num">${amtF(t.amt)}</span></span>`).join('')}<span class="mut">6개 테마 대금 ${amtF(t6)} · 상위 50종목(${amtF(C.tot)})의 ${C.tot?Math.round(t6/C.tot*100):0}%</span></div></div>`;
-  const card=(t,i)=>{const sh3=t.st.slice(0,3);return`<article class="card tfc" style="--k:${col[t.n]||'var(--mut)'}"><div class="tfh"><h3>${esc(t.n)}${i!=null?` <span class="tfrk">${i+1}위</span>`:''}</h3><b class="num tfamt">${amtF(t.amt)}</b></div>${t.sc!=null?`<p class="sm tfsc"><span class="num">${C.back?`30분 새 대금 <b>${amtF(t.f30)}</b>`:`시가부터 대금 <b>${amtF(t.f30)}</b>`}</span> · <span class="num ${t.wch>=0?'up':'dn'}">평균 ${pct(t.wch,1)}</span> · <span class="num">상승 ${t.up}/${t.st.length}</span></p>`:''}<div class="sm mut tfwhy">${tfWhy(t)}</div><ul>${sh3.map(x=>tfStock(x,M)).join('')}</ul>${t.st.length>3?`<p class="sm mut">외 ${t.st.length-3}종목 · ${t.st.slice(3,6).map(x=>esc(x.n)).join(', ')}${t.st.length>6?' …':''}</p>`:''}</article>`};
+  const card=(t,i)=>{const sh3=t.st.slice(0,3);return`<article class="card tfc" data-mv="c${esc(t.n)}" style="--k:${col[t.n]||'var(--mut)'}"><div class="tfh"><h3>${esc(t.n)}${i!=null?` <span class="tfrk">${i+1}위</span>`:''}</h3><b class="num tfamt">${amtF(t.amt)}</b></div>${t.sc!=null?`<p class="sm tfsc"><span class="num">${C.back?`30분 새 대금 <b>${amtF(t.f30)}</b>`:`시가부터 대금 <b>${amtF(t.f30)}</b>`}</span> · <span class="num ${t.wch>=0?'up':'dn'}">평균 ${pct(t.wch,1)}</span> · <span class="num">상승 ${t.up}/${t.st.length}</span></p>`:''}<div class="sm mut tfwhy">${tfWhy(t)}</div><ul>${sh3.map(x=>tfStock(x,M)).join('')}</ul>${t.st.length>3?`<p class="sm mut">외 ${t.st.length-3}종목 · ${t.st.slice(3,6).map(x=>esc(x.n)).join(', ')}${t.st.length>6?' …':''}</p>`:''}</article>`};
   const cards=R.slice(0,8).map((t,i)=>card(t,i)).concat(NW?[card(NW,null)]:[]).join('');
-  el.innerHTML=sl+bar+tfChart(M,R.slice(0,6),col)+`<div class="tfgrid">${cards||'<p class="mut">테마를 계산할 종목이 없습니다.</p>'}</div><p class="sm mut tflg"><span class="star">★</span> 12시 이전 거래대금 1,500억 이상 + 15% 이상 · <span class="ul">밑줄</span> 9:15 이전 800억 이상 + 15% 이상 · 막대: 회색은 기록된 장중 저가~고가 등락률, 색은 전일 종가 대비 현재(−10%~+30% 범위) · 테마 히스토리는 <a href="#today">오늘의 시장</a> 시장 코멘트에 있습니다</p>`}
-$('#tfBody').addEventListener('input',e=>{if(e.target.id!=='tfRange')return;tfIdx=+e.target.value;themeFlow()});
-$('#tfBody').addEventListener('click',e=>{if(e.target.id==='tfNow'){tfIdx=-1;themeFlow()}if(e.target.id==='tfMoreB'){tfMore=!tfMore;themeFlow()}});
+  tfPaint(bar+tfChart(M,R.slice(0,6),col,D)+`<div class="tfgrid">${cards||'<p class="mut">테마를 계산할 종목이 없습니다.</p>'}</div><p class="sm mut tflg"><span class="star">★</span> 12시 이전 거래대금 1,500억 이상 + 15% 이상 · <span class="ul">밑줄</span> 9:15 이전 800억 이상 + 15% 이상 · 막대: 회색은 기록된 장중 저가~고가 등락률, 색은 전일 종가 대비 현재(−10%~+30% 범위) · 테마 히스토리는 <a href="#today">오늘의 시장</a> 시장 코멘트에 있습니다</p>`)}
+const tfSeek=v=>{const D=tfData();if(!D)return;const n=D.frames.length,k=Math.round(v);tfPos=v;const i=k>=n-1&&!tfPlay?-1:k;if(i!==tfIdx){tfIdx=i;themeFlow()}};
+/* 끄는 동안에는 눈금 없이 손을 그대로 따라가고, 놓으면 가까운 기록 시각에 맞춥니다. 리플레이 중에 끌면 놓은 자리부터 이어서 재생합니다 */
+const tfDrop=()=>{if(!tfDrag)return;tfDrag=false;if(tfPlay)tfPos=Math.max(tfIdx,0);else themeFlow()};
+$('#tfBody').addEventListener('pointerdown',e=>{if(e.target.id==='tfRange'){tfDrag=true;e.target.step='any'}});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>setTimeout(tfDrop)));
+$('#tfBody').addEventListener('input',e=>{if(e.target.id==='tfRange')tfSeek(+e.target.value)});
+$('#tfBody').addEventListener('keydown',e=>{if(e.target.id==='tfRange'&&tfPlay&&/^(Arrow|Page|Home|End)/.test(e.key)){tfStop();themeFlow()}});
+$('#tfBody').addEventListener('click',e=>{const id=e.target.id;if(id==='tfPlay'){if(tfPlay){tfStop();themeFlow()}else tfStart()}if(id==='tfNow'){tfStop();tfIdx=-1;themeFlow()}if(id==='tfMoreB'){tfMore=!tfMore;themeFlow()}});
 
 /* ---------- 오늘의 재료 (LS증권 종목뉴스 → 서버가 재료 기사만 골라 종목·종류별로 묶음) ---------- */
 let CAT=null,catAt=0,catBusy=false,catTag='',catSec='',catOpen={};
