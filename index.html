@@ -1580,7 +1580,7 @@ function cal(){if(MW)mwBuild();if(!MW||Date.now()-MWat>30*60e3)mwLoad().then(r=>
   const tz='America/Chicago',o=wall(cy,cm,cd,17,0,tz),mS=wall(cy,cm,cd+1,16,0,tz),mE=wall(cy,cm,cd+1,17,0,tz),cl=wall(cy,cm,cd+5,16,0,tz);
   const ft=ts=>`${kst(new Date(ts),{month:'numeric',day:'numeric',weekday:'short'})} ${hm(new Date(ts))}`;
   const live=n>=o&&n<cl&&!(((n-mS)%864e5+864e5)%864e5<36e5&&n>=mS);
-  $('#cme').innerHTML=[['주간 개장',ft(o),'시카고 일요일 17:00'],['매일 정비 시간',`${hm(new Date(mS))}–${hm(new Date(mE))}`,'월–목 시카고 16:00–17:00'],['주간 마감',ft(cl),'시카고 금요일 16:00'],['지금',live?'거래 중':'휴장 또는 정비 중','한국 시간 '+hm(new Date())]].map(r=>`<div><span class="sm mut">${r[0]}</span><b style="display:block;font-size:18px">${esc(r[1])}</b><span class="sm mut">${r[2]}</span></div>`).join('');
+  $('#cme').innerHTML=[['주간 개장',ft(o),'시카고 일요일 17:00'],['매일 정비 시간',`${hm(new Date(mS))}–${hm(new Date(mE))}`,'월–목 시카고 16:00–17:00'],['주간 마감',ft(cl),'시카고 금요일 16:00'],['지금',usClosed()&&live?'미국 휴장일 (휴장·단축 거래)':live?'거래 중':'휴장 또는 정비 중','한국 시간 '+hm(new Date())]].map(r=>`<div><span class="sm mut">${r[0]}</span><b style="display:block;font-size:18px">${esc(r[1])}</b><span class="sm mut">${r[2]}</span></div>`).join('');
   $('#todayEv').innerHTML=E.filter(e=>kst(new Date(e.at),{day:'numeric'})===kst(new Date(),{day:'numeric'})&&e.i>=2).map(e=>`<li style="grid-template-columns:60px minmax(0,1fr)"><b class="num">${hm(new Date(e.at))}</b><span>${esc(e.c)} ${esc(e.n)}</span></li>`).join('')||'<li class="mut" style="display:block">오늘은 중요 발표가 없습니다.</li>';
 }
 $('#calRg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;calRg=b.dataset.v;store.set('pulse.cal.rg',calRg);cal()});
@@ -1690,7 +1690,7 @@ function catView(){catLoad();const el=$('#catBody');
   // 리포트 제목은 머리말·증권사 꼬리를 떼고 증권사는 유형 옆에 둡니다
   const clean=x=>{let h=x.h.replace(/^\s*\[리포트 ?브리핑\]\s*/,''),br='';const m=h.match(/\s+-\s+([^\s-]{2,12}(?:증권|투자|금융투자))\s*$/);if(m){br=m[1];h=h.slice(0,m.index)}return{h,br}};
   const nurl=h=>(isPC?'https://search.naver.com/search.naver?where=news&query=':'https://m.search.naver.com/search.naver?where=m_news&query=')+encodeURIComponent(h);
-  const rx=(x,showName)=>{const r=catReact(x.s);return(showName?`<b>${esc(x.name)}</b> `:'')+(r?`<b class="${r.ch>=0?'up':'dn'}">${limS(r.ch,1,x.s)}</b>${r.amt?` <span class="mut">${amtF(r.amt)}</span>`:''}`:`<span class="mut">${CAT.final?'시세 17:10 이후':'시세 없음(거래대금 상위만)'}</span>`)};
+  const rx=(x,showName)=>{const r=catReact(x.s);return(showName?`<b>${esc(x.name)}</b> `:'')+(r?`<b class="${r.ch>=0?'up':'dn'}">${limS(r.ch,1,x.s)}</b>${r.amt?` <span class="mut">${amtF(r.amt)}</span>`:''}`:`<span class="mut">${!isTd(CAT.date)?'휴장일':CAT.final?'시세 17:10 이후':'시세 없음(거래대금 상위만)'}</span>`)};
   const item=(x,react)=>{const c=clean(x);return`<a class="ch" href="${nurl(c.h)}" target="_blank" rel="noopener noreferrer">${esc(c.h)}</a>
     <p class="sm">${tg(x)} <span class="mut">${esc(x.type)}${c.br?' · '+esc(c.br):''} · ${esc(x.t.slice(11,16))}${x.n>1?` · 같은 재료 ${x.n}건`:''}</span>${react?` <span class="cx">${rx(x,!c.h.includes(x.name))}</span>`:''}</p>`};
   const pr=x=>(x.tags.includes('신선')?2:0)+(x.tags.includes('확장')?1:0);
@@ -1699,7 +1699,7 @@ function catView(){catLoad();const el=$('#catBody');
   const card=([n,L])=>{const o=catOpen[n],G=grp(L),k=isPC?4:3,sh=o?G:G.slice(0,k),rest=G.slice(sh.length).reduce((a,g)=>a+g.length,0);
     return`<section class="card catc"><h2>${esc(n)} <span class="sm mut">${L.length}건</span></h2><ul class="catl">${sh.map(row).join('')}</ul>${rest||o?`<button type="button" class="catm" data-more="${esc(n)}">${o?'접기':`+${rest}건 더 보기`}</button>`:''}</section>`};
   const show=catSec?S.filter(([n])=>n===catSec):S;
-  el.innerHTML=`<div class="card catsum"><div class="ctgs"><b>재료 성격</b>${tagB}</div><p class="sm mut ctlg">신선: 최근 3거래일엔 없던 재료 · 연속: 그전에도 나온 재료 · 확장: 같은 재료 3건 이상이거나 확대·증액·추가<br>등락률은 ${CAT.final?'오늘 장 마감 기준':'지금 시세 기준'}이고, 제목을 누르면 그 기사 검색 결과로 갑니다.</p><div class="csecs">${secB}</div></div>${show.length?show.map(card).join(''):'<p class="mut">조건에 맞는 재료가 없습니다.</p>'}
+  el.innerHTML=`<div class="card catsum"><div class="ctgs"><b>재료 성격</b>${tagB}</div><p class="sm mut ctlg">신선: 최근 3거래일엔 없던 재료 · 연속: 그전에도 나온 재료 · 확장: 같은 재료 3건 이상이거나 확대·증액·추가<br>${isTd(CAT.date)?`등락률은 ${CAT.final?'오늘 장 마감 기준':'지금 시세 기준'}이고`:'이 날은 휴장이라 등락률이 없고'}, 제목을 누르면 그 기사 검색 결과로 갑니다.</p><div class="csecs">${secB}</div></div>${show.length?show.map(card).join(''):'<p class="mut">조건에 맞는 재료가 없습니다.</p>'}
    <p class="sm mut">LS증권 종목뉴스 실시간 수신분에서 수주·계약, 실적, 임상·허가, 기술·특허, 협력, 투자·증설, 지분·M&A, 주주환원, 신제품, 리포트, 정책 기사만 골랐습니다. 같은 종목·같은 종류 기사는 하나로 묶고 금액이 들어간 제목을 대표로 보여 줍니다. ETF 괴리율·시세 나열·인사 같은 기사는 뺐습니다. 섹터는 마킨뷰 섹터맵, 없으면 LS 종목 테마를 씁니다. 신선·연속 비교 기간: ${CAT.compareDays.slice(-1)[0]}~${CAT.compareDays[0]}.</p>`}
 $('#catBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tag!=null){catTag=catTag===b.dataset.tag?'':b.dataset.tag;catSec=''}else if(b.dataset.sec!=null)catSec=b.dataset.sec;else if(b.dataset.more!=null)catOpen[b.dataset.more]=!catOpen[b.dataset.more];else return;catView()});
@@ -2276,7 +2276,7 @@ function ivTop(){const box=$('#ivTop');if(!box)return;const T=LXT;
 document.addEventListener('click',e=>{const b=e.target.closest('#ivPer button');if(!b||b.disabled)return;ivP=b.dataset.v;store.set('pulse.iv.p',ivP);ivTop()});
 function flows(){ivTop();
   const lvOn=liveState==='live',wt=LIVE_HOST&&!lvOn;$('#v-flows').classList.toggle('lvwait',wt);liveNote();
-  $('#fwMeta').textContent=lvOn?(fmode==='intra'?'투자자 수급 · 장중은 KRX 기준 · 일별은 KRX+NXT 통합 · 단위 억원':'투자자 수급 · KRX+NXT 통합 · 단위 억원'):'투자자 수급 · 샘플 데이터 · 단위 억원';
+  $('#fwMeta').textContent=lvOn?(fmode==='intra'?(fScope()==='KRX+NXT 통합'?'투자자 수급 · 장중·일별 모두 KRX+NXT 통합 · 단위 억원':'투자자 수급 · 장중은 KRX 기준 · 일별은 KRX+NXT 통합 · 단위 억원'):'투자자 수급 · KRX+NXT 통합 · 단위 억원'):'투자자 수급 · 샘플 데이터 · 단위 억원';
   if(wt){$('#fwTitle').textContent=liveState==='loading'?'투자자 수급 불러오는 중':'투자자 수급 · 수집 대기';$('#fwSub').innerHTML='';return}
   const intraBtn=$('#fwMode button[data-v="intra"]');intraBtn.hidden=lvOn&&!LXI;if(lvOn&&!LXI&&fmode==='intra')fmode='cum';
   if(lvOn)$$('#fwPer button').forEach(x=>{x.hidden=+x.dataset.v>MK[fm].dl.length;if(x.hidden&&fper===+x.dataset.v)fper=20});
@@ -2290,7 +2290,7 @@ function flows(){ivTop();
     ser=INV.map(v=>({n:v.n,c:v.c,ys:pts.map(p=>p[v.k])}));idx=pts.map(p=>p.x);
     figs=[...INV.map(v=>[v.n,L[v.k],v.c,null,v.k]),['프로그램 비차익',L.pg,''],[`${m.n} 지수`,null,'',L.x,'x']];
     $('#fwTitle').textContent=`${m.n} 장중: 외국인 ${Math.abs(L.f).toLocaleString('ko-KR')}억 ${L.f<0?'순매도':'순매수'}, 개인 ${Math.abs(L.p).toLocaleString('ko-KR')}억 ${L.p<0?'순매도':'순매수'}`;
-    $('#fwSub').innerHTML=`<b class="${L.x>=0?'up':'dn'}">지수 ${L.x>=0?'+':''}${L.x.toFixed(2)}%</b> · ${s.live?esc(lab.at(-1))+' 기준, 5분마다 갱신':'장 마감 기준'} · 직전 거래일까지 외국인 ${st}거래일 연속 ${sg<0?'순매도':'순매수'}`;
+    $('#fwSub').innerHTML=`<b class="${L.x>=0?'up':'dn'}">지수 ${L.x>=0?'+':''}${L.x.toFixed(2)}%</b> · ${s.live?esc(lab.at(-1))+' 기준, 5분마다 갱신':'장 마감 기준'} · ${st>1?`직전 거래일까지 외국인 ${st}거래일 연속`:'직전 거래일 외국인'} ${sg<0?'순매도':'순매수'}`;
     $('#fwNote').textContent=(isPC?'점선은 전일 종가 대비 지수 등락률(오른쪽 눈금). ':'점선은 전일 종가 대비 지수 등락률(오른쪽 눈금 없음, 모양만 비교). ')+'선 끝의 숫자가 지금까지의 누적 순매수입니다. '+(fScope()==='KRX+NXT 통합'?'장중 값과 일별 수급표 모두 KRX+NXT 통합 기준입니다. 장중 값은 잠정치라 확정값과 조금 다를 수 있습니다.':'장중 값은 KRX 장내 기준(장 마감 뒤 종가·시간외 종가 포함)이고, 일별 수급표는 NXT 거래를 더한 KRX+NXT 확정값이라 조금 다를 수 있습니다.');
   }else{const d=m.dl.slice(-fper);lab=d.map(x=>md(x.dt));idx=d.map(x=>x.ix);
     if(fmode==='cum'){ser=INV.map(v=>{let a=0;return{n:v.n,c:v.c,ys:d.map(x=>a+=x[v.k])}})}else{ser=INV.map(v=>({n:v.n,c:v.c,ys:d.map(x=>x[v.k])}));bars=true}
@@ -2298,7 +2298,7 @@ function flows(){ivTop();
     figs=[...INV.map((v,k)=>[v.n+` ${fper}일 합계`,sums[k],v.c,null,v.k]),[`${m.n} ${fper}일 등락`,null,'',ch,'x']];
     const big=INV[sums.map(Math.abs).indexOf(Math.max(...sums.map(Math.abs)))],bs=sums[INV.indexOf(big)];
     $('#fwTitle').textContent=`${m.n} ${fper}일: ${big.n} ${Math.abs(bs).toLocaleString('ko-KR')}억 ${bs<0?'순매도':'순매수'}가 가장 컸습니다`;
-    $('#fwSub').innerHTML=`<b class="${ch>=0?'up':'dn'}">지수 ${ch>=0?'+':''}${ch.toFixed(2)}%</b> · ${esc(md(d[0].dt))}~${esc(md(d.at(-1).dt))} · 직전 거래일까지 외국인 ${st}거래일 연속 ${sg<0?'순매도':'순매수'}`;
+    $('#fwSub').innerHTML=`<b class="${ch>=0?'up':'dn'}">지수 ${ch>=0?'+':''}${ch.toFixed(2)}%</b> · ${esc(md(d[0].dt))}~${esc(md(d.at(-1).dt))} · ${st>1?`직전 거래일까지 외국인 ${st}거래일 연속`:'직전 거래일 외국인'} ${sg<0?'순매도':'순매수'}`;
     $('#fwNote').textContent=fmode==='cum'?'선택 기간 첫날부터 일별 순매수를 더한 값입니다. 점선은 지수 종가 흐름입니다.':'막대는 날마다의 순매수, 흐린 막대는 순매도입니다. 점선은 지수 종가 흐름입니다.';
   }
   fs.innerHTML=figs.map(f=>{const tg=f[4]?`button type="button" class="fgt" data-fk="${f[4]}" aria-pressed="${!fHide.has(f[4])}" title="눌러서 차트에서 숨기기/보이기"`:'div';return`<${tg}><span class="sm" style="${f[2]?`color:${f[2]};font-weight:600`:'color:var(--mut)'}">${f[4]?`<i class="fdot" style="background:${f[2]||'var(--mut)'}"></i>`:''}${esc(f[0])}</span><b class="${(f[1]??f[3])>=0?'up':'dn'}">${f[1]==null?(f[3]>=0?'+':'')+f[3].toFixed(2)+'%':esc(eok(f[1]))}</b></${f[4]?'button':'div'}>`}).join('');
@@ -3062,7 +3062,7 @@ function backtest(){const S_=lxBT()||SIG,N=S_.n,onset=f=>{const o=[];for(let i=1
   const R=[['20일선 아래 종목 80% 돌파',onset(i=>S_.below[i]>=80)],['20일선 아래 종목 20% 이하',onset(i=>S_.below[i]<=20)],['RSI 35 이하 + 연기금 1,000억',onset(i=>S_.rsi[i]!=null&&S_.rsi[i]<=35&&S_.pen[i]>=1000)],['외국인 풋 3일 연속 순매수',onset(fs)],['개인 상관 -0.5 이하',onset(i=>S_.corr[i]!=null&&S_.corr[i]<=-.5)]];
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,cell=v=>v==null?'<td class="r mut">–</td>':`<td class="r ${v>=0?'up':'dn'}">${pct(v,1)}</td>`;
   const rows=R.map(([n,ix])=>{const f5=ix.map(i=>S_.fwd(i,5)).filter(v=>v!=null),f20=ix.map(i=>S_.fwd(i,20)).filter(v=>v!=null);return{n,c:ix.length,a5:avg(f5),a20:avg(f20),w:f20.length?f20.filter(v=>v>0).length/f20.length*100:null,last:ix.at(-1)}});
-  const base=avg(S_.ix.map((v,i)=>S_.fwd(i,20)).filter(v=>v!=null)),best=rows.filter(r=>r.a20!=null).sort((a,b)=>b.a20-a.a20)[0];
+  const base=avg(S_.ix.map((v,i)=>S_.fwd(i,20)).filter(v=>v!=null)),best=rows.filter(r=>r.a20!=null&&r.c>=5).sort((a,b)=>b.a20-a.a20)[0];
   $('#btTitle').textContent=best?`${best.n} 뒤 20일 평균 ${pct(best.a20,1)}, 아무 날이나 산 경우 ${pct(base,1)}`:'검산할 신호가 없습니다';
   $('#btTable').innerHTML='<thead><tr><th>신호</th><th class="r">발생</th><th class="r">5일 뒤 평균</th><th class="r">20일 뒤 평균</th><th class="r">20일 뒤 상승 확률</th><th>마지막 발생</th></tr></thead><tbody>'+rows.map(r=>`<tr><td><b>${esc(r.n)}</b></td><td class="r">${r.c}회</td>${cell(r.a5)}${cell(r.a20)}<td class="r">${r.w==null?'–':r.w.toFixed(0)+'%'}</td><td>${r.last!=null?esc(md(S_.d[r.last].dt)):'–'}</td></tr>`).join('')+`<tr><td class="mut">비교: 아무 날이나 산 경우</td><td class="r mut">${N-20}일</td><td class="r mut">–</td>${cell(base)}<td class="r mut">–</td><td></td></tr></tbody>`}
 
@@ -4149,7 +4149,7 @@ function lxUS(){const L=['SPX','IXIC','DJI','SOX','NQF','US10Y','USDKRW','WTI','
   $('#us-side').innerHTML=`<h3>미국장 시간 (한국 시간)</h3><ul class="list sm" style="margin-top:6px">${usHours().map(([n,t])=>`<li style="grid-template-columns:minmax(0,1fr) auto"><span>${n}</span><b class="num">${t}</b></li>`).join('')}</ul><p class="sm">지금: <b>${usState()[0]}</b> · 서머타임에 맞춰 자동으로 바뀝니다.</p>`}
 function lxLabels(){if(liveState!=='live')return;$$('[data-live]').forEach(e=>e.textContent=e.dataset.live.replace('신용잔고·환율·채권·신고가 지표는 아직 수집하지 않아 4개 지표만 씁니다.',FGMISS?`${FGMISS} 지표는 아직 수집하지 않아 ${FGN}개 지표만 씁니다.`:`${FGN}개 지표를 모두 씁니다.`).replace('4개 점수의',`${FGN}개 점수의`));
   $('#ftNote').innerHTML='<b style="color:var(--ink)">마킨뷰</b> · 시세·수급·뉴스·일정은 마켓노트 서버(LS증권·KRX·네이버·Yahoo Finance 등)에서 받은 실데이터입니다. 리포트와 자동매매 성과는 아직 연결된 소스가 없습니다. 투자 권유가 아닙니다.';
-  $('#btMeta').textContent='전략 · 전략 검증 · 실데이터';if(LIVE&&LIVE.sl)$('#btNote').textContent=`시장 신호가 처음 켜진 날 코스피를 샀다면 어땠는지, ${LIVE.sl.NL.toLocaleString()}거래일 실제 코스피로 검산합니다. 연기금 값은 최근 자료만 있어 그 신호는 아직 거의 잡히지 않습니다.`;
+  $('#btMeta').textContent='전략 · 전략 검증 · 실데이터';if(LIVE&&LIVE.sl)$('#btNote').textContent=`시장 신호가 처음 켜진 날 코스피를 샀다면 어땠는지, ${LIVE.sl.NL.toLocaleString()}거래일 실제 코스피로 검산합니다. 발생이 5회보다 적은 신호는 우연일 수 있어 맨 위 제목에서는 뺐습니다.`;
   if(LXSE){$('#roNote').textContent='가로축은 최근 20거래일 코스피200 대비 상대강도(%p), 세로축은 최근 5거래일 상대강도가 20일 평균 속도보다 앞서는 정도입니다. 섹터 ETF 일봉 기준입니다.';
     if($('#roSrc'))$('#roSrc').textContent=`섹터 ETF ${LXSE.rows.length}개 · ${LXSE.source||'LS증권'} · ${LXSE.mode==='INTRADAY'?'장중 ':''}${esc(LXSE.date)} 기준`;
     $$('#rsTabs button').forEach(b=>{b.hidden=false})}}
@@ -4158,9 +4158,11 @@ function lxApply(){lxAssets();lxIntra();lxLists();lxNXT();lxStats();lxFG();lxLab
 const HSRC={ls:['국내 시세 · KRX·NXT (LS증권)',5],krx:['지수·현물 수급 (KRX, LS 경유)',5],naver:['업종 히트맵 (네이버증권)',30],news:['종목 뉴스 (LS증권)',30],briefing:['장전·장중 브리핑 뉴스',60],events:['공식 일정 · 경제지표',60],global:['글로벌 지표 (Yahoo Finance)',30]};
 function healthRows(){if(!HEALTH||!Array.isArray(HEALTH.sources))return null;const k=kstNow(),shut=krClosed(),open=!shut&&k.m>=9*60+10&&k.m<=15*60+40,now=Date.now();
   return HEALTH.sources.map(x=>{const [n,ev]=HSRC[x.id]||[x.label,30],last=x.lastSuccessAt?Date.parse(x.lastSuccessAt):null,age=last?Math.round((now-last)/6e4):null,
-    nwin=k.wd%6&&k.m>=8*60+50&&k.m<=17*60+10,intraday=x.id==='ls'||x.id==='krx',off=shut&&intraday,lim=x.id==='news'&&!nwin?null:intraday?(open?HEALTH.limits?.intradayStaleMinutes||10:null):(HEALTH.limits?.globalStaleMinutes||35)*(ev>=60?3:1),
+    nwin=k.wd%6&&k.m>=8*60+50&&k.m<=17*60+10,hmOff=x.id==='naver'&&!(k.wd%6&&k.m>=9*60+40&&k.m<=20*60),intraday=x.id==='ls'||x.id==='krx',off=shut&&(intraday||x.id==='naver'),lim=x.id==='news'&&!nwin||hmOff?null:intraday?(open?HEALTH.limits?.intradayStaleMinutes||10:null):(HEALTH.limits?.globalStaleMinutes||35)*(ev>=60?3:1),
     bad=!off&&x.outcome==='failure'||(lim!=null&&age!=null&&age>lim&&(intraday||ev<60)),warn=!bad&&lim!=null&&age!=null&&age>lim/2;
     return{n:off?n+' · 휴장':x.id==='news'&&!nwin&&x.outcome!=='failure'?n+' · 수집 시간 08:50–17:00':n,ev,age,last,bad,warn,out:off?'success':x.outcome,reason:off?'':x.reason||x.lastFailureReason,fails:x.failureCount||0,attempt:x.lastAttemptAt}})}
+/* 화면 고르기 메뉴가 휴대폰 화면 밖으로 나가지 않게 왼쪽으로 당깁니다 */
+document.addEventListener('toggle',e=>{const m=e.target.open&&e.target.closest('.modesel')&&e.target.querySelector('.mm');if(!m)return;m.style.left='0px';const over=m.getBoundingClientRect().right-(document.documentElement.clientWidth-8);if(over>0)m.style.left=-Math.ceil(over)+'px'},true);
 function healthBadge(){const R=healthRows();if(!R)return;const nb2=R.filter(x=>x.bad).length;$('#navBad').textContent=nb2||'';$('#navBad').hidden=!nb2}
 const REASON={COLLECTION_FAILED:'수집 실패',SOURCE_UNAVAILABLE:'원본 연결 실패',PARTIAL_DATA:'일부 값 누락',LS_KEYS_REQUIRED:'인증키 필요'};
 addEventListener('hashchange',()=>{if(window.__bkSkip)return;go();scrollTo(0,0)});
