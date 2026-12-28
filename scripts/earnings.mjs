@@ -10,11 +10,12 @@ const get=async(p,as,q={},ms=30000)=>{for(let i=0;;i++){try{const r=await fetch(
 const now=new Date(Date.now()+9*36e5),Y=now.getUTCFullYear(),today=now.toISOString().slice(0,10).replace(/-/g,'');
 // [연도, 보고서 코드, 이름, 상세 유형, 제출 기간]
 const REP=[[Y,'11014',`${Y}년 3분기`,'A003',`${Y}1015`,`${Y}1210`],[Y,'11012',`${Y}년 2분기`,'A002',`${Y}0720`,`${Y}0910`],[Y,'11013',`${Y}년 1분기`,'A003',`${Y}0420`,`${Y}0610`],[Y-1,'11011',`${Y-1}년 연간`,'A001',`${Y}0201`,`${Y}0415`],[Y-1,'11014',`${Y-1}년 3분기`,'A003',`${Y-1}1015`,`${Y-1}1210`]].filter(r=>today>=r[4]);
+const map={};
+// 이미 더 새로운 보고서로 채운 회사는 다시 부르지 않습니다.
 // 회사 번호는 그 보고서를 낸 회사 목록에서 읽습니다. 전체 회사 번호 파일은 커서 해외에서 끝까지 받지 못합니다.
 const filed=async([,,,ty,bgn_de,end_de])=>{const out=new Set();for(const corp_cls of['Y','K']){const pg=p=>get('list.json','json',{bgn_de,end_de,pblntf_detail_ty:ty,corp_cls,page_count:'100',page_no:String(p)}),f=await pg(1);if(f.status==='013')continue;if(f.status!=='000')throw new Error('전자공시 상태 '+f.status);
-  const L=[...f.list];for(let p=2;p<=f.total_page;p+=4)(await Promise.all([0,1,2,3].filter(i=>p+i<=f.total_page).map(i=>pg(p+i)))).forEach(j=>L.push(...(j.list||[])));L.forEach(x=>x.corp_code&&out.add(x.corp_code))}return[...out]};
+  const L=[...f.list];for(let p=2;p<=f.total_page;p+=4)(await Promise.all([0,1,2,3].filter(i=>p+i<=f.total_page).map(i=>pg(p+i)))).forEach(j=>L.push(...(j.list||[])));L.forEach(x=>x.corp_code&&!map[x.stock_code?.trim()]&&out.add(x.corp_code))}return[...out]};
 const num=v=>{const n=Number(String(v??'').replace(/,/g,''));return v==null||v===''||v==='-'||!Number.isFinite(n)?null:Math.round(n/1e8*10)/10};
-const map={};
 for(const rep of REP.slice(0,2)){
  const[y,code,label]=rep,corp=await filed(rep);console.error(label,'corp',corp.length,Math.round(performance.now()/1000)+'s');
  // 해외에서는 큰 응답이 중간에 끊기므로 한 번에 열 곳씩 작게 나눠 받습니다. 일부 묶음을 못 받아도 나머지는 씁니다.

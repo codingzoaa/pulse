@@ -1693,11 +1693,11 @@ function tfIpo(){const m={};CEV.forEach(e=>{if(e.k==='공모'&&e.ipo&&+e.ipo.fin
 function tfModel(D,k){const S=D.stocks,ipo=tfIpo(),day=D.date,trk={},hist=[],lim={},inflowAt={};let prevRank=[];
   const isNew=(s,n,ch)=>ipo[n]&&ipo[n].d===day||/[A-Z]/.test(s)&&ch>30.5,recent=newListed();
   const agg=f=>{const T={},all=f.r.filter(r=>S[r[0]]&&!TFFUND.test(S[r[0]][0])),full={},fch={};all.forEach(r=>{full[r[0]]=r[3];fch[r[0]]=r[2]/100});const rows=all.sort((p,q)=>q[3]-p[3]).slice(0,TFN).map(r=>{const n=S[r[0]][0],ch=r[2]/100,nw=isNew(r[0],n,ch);return{s:r[0],n,mk:S[r[0]][1],th:nw||recent.has(n)?'신규상장':(S[r[0]][2]&&S[r[0]][2]!=='기타'?S[r[0]][2]:'기타'),px:r[1],ch,amt:r[3],nw}});
-    {const TM=THM&&THM.map,O=TM?rows.filter(x=>x.th==='기타'&&Array.isArray(TM[x.s])&&TM[x.s].length):[],w={},c={},SEC=[...new Set(rows.map(x=>x.th))].filter(n=>n!=='기타'&&n!=='신규상장'),key=n=>String(n).replace(/\(.*?\)/g,'').replace(/(관련주|주)$/,'').trim();
+    {const TM=THM&&THM.map,O=TM?rows.filter(x=>x.th==='기타'&&Array.isArray(TM[x.s])&&TM[x.s].length):[],w={},c={},SEC=[...new Set(rows.map(x=>x.th))].filter(n=>!noLead(n)),key=n=>String(n).replace(/\(.*?\)/g,'').replace(/(관련주|주)$/,'').trim();
      O.forEach(x=>TM[x.s].forEach(n=>{w[n]=(w[n]||0)+x.amt;c[n]=(c[n]||0)+1}));
      O.forEach(x=>{const L=TM[x.s],hit=L.map(key).map(k=>k.length>=2&&SEC.find(q=>q.includes(k)||k.includes(q))).find(Boolean);if(hit){x.th=hit;return}const b=L.filter(n=>c[n]>=2).sort((p,q)=>w[q]-w[p])[0];if(b)x.th=key(b)})}// 섹터맵에 없는 종목: LS 종목별 테마가 오늘 섹터 이름과 겹치면 그 섹터로, 아니면 대금 상위 종목 2개 이상이 같이 걸린 LS 테마로 묶습니다
     rows.forEach(x=>{(T[x.th]??={n:x.th,amt:0,st:[]}).amt+=x.amt;T[x.th].st.push(x)});const L=Object.values(T).sort((a,b)=>b.amt-a.amt);L.forEach(t=>t.st.sort((a,b)=>b.amt-a.amt));return{rows,L,full,fch,minAmt:all.length?all.at(-1)[3]:0,tot:rows.reduce((a,x)=>a+x.amt,0)}};
-  const ranked=L=>L.filter(t=>t.n!=='기타'&&t.n!=='신규상장');
+  const ranked=L=>L.filter(t=>!noLead(t.n));
   const A=D.frames.slice(0,k+1).map(f=>({t:f.t,...agg(f)}));A.forEach((a,i)=>tfScore(a,A.slice(0,i).reverse().find(b=>tmn(a.t)-tmn(b.t)>=30)||null));
   A.forEach((a,i)=>{const R=ranked(a.L),rk=R.map(t=>t.n);
     a.rows.forEach(x=>{const o=trk[x.s]??={lo:x.ch,hi:x.ch};o.lo=Math.min(o.lo,x.ch);o.hi=Math.max(o.hi,x.ch);
@@ -1777,11 +1777,11 @@ function tfPaint(html){const v=$('#tfView'),old={};
   run.forEach(([e,f])=>e.animate(f,o))}
 function themeFlow(){tfLoad();newsLoad();thmLoad();const el=$('#tfBody'),D=tfData();
   if(!D){tfStop();$('#tfMeta').textContent='';el.innerHTML=`<p class="mut">${liveState==='loading'||tfBusy?'불러오는 중…':'이 날짜의 거래대금 기록이 없습니다.'}</p>`;return}
-  const n=D.frames.length,k=tfIdx<0||tfIdx>=n?n-1:tfIdx,M=tfModel(D,k),C=M.cur,R=C.L.filter(t=>t.n!=='기타'&&t.n!=='신규상장'),NW=C.L.find(t=>t.n==='신규상장'),col={};{const T=R.slice(0,6).map(t=>t.n);T.forEach(x=>{if(tfCol[x])col[x]=tfCol[x]});const free=TFC.filter(c=>!Object.values(col).includes(c));T.forEach(x=>col[x]??=free.shift());tfCol=col}// 순위가 바뀌어도 6위 안에 남은 테마는 색을 그대로 둡니다
+  const n=D.frames.length,k=tfIdx<0||tfIdx>=n?n-1:tfIdx,M=tfModel(D,k),C=M.cur,R=C.L.filter(t=>!noLead(t.n)),NW=C.L.find(t=>t.n==='신규상장'),col={};{const T=R.slice(0,6).map(t=>t.n);T.forEach(x=>{if(tfCol[x])col[x]=tfCol[x]});const free=TFC.filter(c=>!Object.values(col).includes(c));T.forEach(x=>col[x]??=free.shift());tfCol=col}// 순위가 바뀌어도 6위 안에 남은 테마는 색을 그대로 둡니다
   $('#tfMeta').textContent=`${D.date} · ${C.t} 기준 · KRX+NXT 거래대금 상위 50종목`;
   tfBar(D,n,k);
   // 순위표: 30분 전 순위와 비교해 오르내림을 보여 줍니다
-  const T8=R.slice(0,8),bk=C.back&&M.frames.find(f=>f.t===C.back),was=bk?bk.L.filter(t=>t.n!=='기타'&&t.n!=='신규상장').map(t=>t.n):null,mx=Math.max(...T8.map(t=>t.amt),1);
+  const T8=R.slice(0,8),bk=C.back&&M.frames.find(f=>f.t===C.back),was=bk?bk.L.filter(t=>!noLead(t.n)).map(t=>t.n):null,mx=Math.max(...T8.map(t=>t.amt),1);
   const mv=(n,i)=>{if(!was)return'';const j=was.indexOf(n);return j<0?'<span class="up" title="30분 전에는 없던 테마">신규</span>':j===i?'<span class="mut">-</span>':j>i?`<span class="up">▲${j-i}</span>`:`<span class="dn">▼${i-j}</span>`};
   const lead=t=>[...t.st].sort((a,b)=>(b.ch>0)-(a.ch>0)||b.amt-a.amt)[0];
   const rank=`<div class="card"><div class="tfrw tfrh"><span></span><span title="30분 전 순위와 비교">30분</span><span>테마 · 대장주</span><span class="hm2">거래대금</span><span class="r hm2" title="상위 50종목 거래대금에서 차지하는 비중">비중</span><span class="r">평균</span><span class="r">대금</span><span class="r hm2" title="최근 30분에 새로 들어온 거래대금">30분 새</span><span class="r">상승</span></div><ol class="tfrk8">${T8.map((t,i)=>{const l=lead(t);return`<li data-mv="cr${esc(t.n)}"><button type="button" class="tfrw" data-go="${esc(t.n)}"><span class="n num${i<3?' tp':''}">${i+1}</span><span class="mvr num">${mv(t.n,i)}</span><span class="nm"><b>${esc(t.n)}</b><span>${esc(l.n)} <span class="num ${l.ch>=0?'up':'dn'}" style="display:inline">${limS(l.ch,1,l.s)}</span></span></span><span class="sh"><i data-mv="b${esc(t.n)}" style="width:${t.amt/mx*100}%;background:${col[t.n]||'var(--mut)'}"></i></span><span class="r num hm2">${C.tot?Math.round(t.amt/C.tot*100):0}%</span><span class="r num ${t.wch>=0?'up':'dn'}"><b>${pct(t.wch,1)}</b></span><span class="r num">${amtF(t.amt)}</span><span class="r num hm2">${amtF(t.f30)}</span><span class="r num ct">${t.up}/${t.st.length}</span></button></li>`}).join('')}</ol></div>`;
@@ -2522,7 +2522,7 @@ let NLc=null,NLk='';function newListed(){const k=CEV.length+'|'+TODAY;if(NLc&&NL
   CEV.forEach(e=>{const d=e.k==='공모'&&e.ipo&&e.ipo.listingDate;if(d&&d>=from&&d<=TODAY)m.set(String(e.ipo.name||e.n.split(' · ')[0]),d)});NLk=k;return NLc=m}
 const nlTheme=(n,t)=>newListed().has(n)?'신규상장':t;
 const leadersOf=list=>{const pass=list.filter(x=>x.amt>=ldAmt&&x.ch>=ldCh),g={};pass.forEach(x=>(g[nlTheme(x.n,x.t)]??=[]).push(x));
-  const low=t=>t==='기타'?2:t==='신규상장'?1:0;
+  const low=t=>t==='기타'?2:noLead(t)?1:0;
   return Object.entries(g).map(([t,st])=>({t,st:st.sort((a,b)=>b.amt-a.amt),amt:st.reduce((a,x)=>a+x.amt,0)})).sort((a,b)=>low(a.t)-low(b.t)||b.amt-a.amt)};
 function leaders(){
   $('#ldAmt').value=ldAmt;$('#ldCh').value=ldCh;
@@ -2531,7 +2531,7 @@ function leaders(){
   $('#ldRule').textContent=`거래대금 ${ldAmt.toLocaleString()}억 이상이면서 ${ldCh}% 이상 오른 종목을 주도주로 봅니다. 테마별로 묶어 대금 합계 순으로 정렬합니다.${live?' 당일 값은 장중 집계라 마감 후 바뀔 수 있습니다.':''}`;
   const G=leadersOf(LD[ldDay]);
   $('#ldHead').innerHTML=G.length?`${ldDay==='today'?'당일':'전일'} 주도 테마는 <b>${esc(G[0].t)}</b>, 주도주 ${G.reduce((a,g)=>a+g.st.length,0)}종목 · 대금 합계 ${G.reduce((a,g)=>a+g.amt,0).toLocaleString()}억`:'기준을 넘은 종목이 없습니다. 기준을 낮춰 보세요.';
-  $('#leaders').innerHTML=G.map((g,i)=>`<div><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><h3>${esc(g.t)}${i===0&&g.t!=='기타'&&g.t!=='신규상장'?' <span class="sm up">주도 1</span>':''}</h3><span class="sm mut">${g.st.length}종목 · ${g.amt.toLocaleString()}억</span></div>${g.st.map(x=>`<div class="row"><span>${esc(x.n)}</span><span><span class="up">${limS(x.ch,undefined,x.sym)}</span> <span class="mut">${x.amt.toLocaleString()}억</span></span></div>`).join('')}</div>`).join('');
+  $('#leaders').innerHTML=G.map((g,i)=>`<div><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><h3>${esc(g.t)}${i===0&&!noLead(g.t)?' <span class="sm up">주도 1</span>':''}</h3><span class="sm mut">${g.st.length}종목 · ${g.amt.toLocaleString()}억</span></div>${g.st.map(x=>`<div class="row"><span>${esc(x.n)}</span><span><span class="up">${limS(x.ch,undefined,x.sym)}</span> <span class="mut">${x.amt.toLocaleString()}억</span></span></div>`).join('')}</div>`).join('');
   const near=LD[ldDay].filter(x=>!(x.amt>=ldAmt&&x.ch>=ldCh)&&((x.ch>=ldCh&&x.amt>=ldAmt*.6)||(x.amt>=ldAmt&&x.ch>=ldCh-2&&x.ch>0))).sort((a,b)=>b.amt-a.amt).slice(0,6);
   $('#ldNear').textContent=near.length?'아깝게 빠진 종목: '+near.map(x=>`${x.n} ${pct(x.ch,1)}·${x.amt.toLocaleString()}억`).join(', '):'';
   leadCal();
@@ -2540,7 +2540,7 @@ let leadSel=null;
 const secHue=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))%360;return h};
 function leadCal(){
   const L=LEAD.map(x=>({...x}));const td=new Date();td.setHours(0,0,0,0);
-  [['today',1],['prev',2]].forEach(([k,back])=>{const e=L[L.length-back];if(!e)return;const lg=leadersOf(LD[k]),g=lg.find(x=>x.t!=='기타'&&x.t!=='신규상장')||lg[0];if(g){e.t=g.t;e.st=g.st.slice(0,3).map(x=>[x.n,x.ch,x.amt])}else{e.t='해당 없음';e.st=[]}});
+  [['today',1],['prev',2]].forEach(([k,back])=>{const e=L[L.length-back];if(!e)return;const lg=leadersOf(LD[k]),g=lg.find(x=>!noLead(x.t))||lg[0];if(g){e.t=g.t;e.st=g.st.slice(0,3).map(x=>[x.n,x.ch,x.amt])}else{e.t='해당 없음';e.st=[]}});
   const fr={};L.forEach(l=>{if(l.t!=='해당 없음')fr[l.t]=(fr[l.t]||0)+1});
   {const top=Object.entries(fr).filter(([t])=>t!=='기타').sort((a,b)=>b[1]-a[1])[0];$('#scTitle').textContent=top?`최근 ${L.length}거래일 중 ${top[1]}번, ${top[0]}${jo(top[0],'이','가')} 주도 섹터였습니다`:'강세 섹터 캘린더'}
   $('#leadFreq').innerHTML=Object.entries(fr).sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<span class="chip" style="border-left:4px solid hsl(${secHue(t)} 60% 50%)"><b>${esc(t)}</b> ${c}회</span>`).join('');
@@ -2676,6 +2676,8 @@ const smSkip=x=>/스팩/.test(x.n)||/(\d?우[A-C]?|우\(전환\))$/.test(x.n)||(
 /* 종목 분류는 모든 화면이 data/stock-class.json(테마맵 기준, 배포 때마다 새로 계산)을 씁니다. 항목은 [분류, 근거 종류, 세부, 설명]이고, 여기 없는 종목(ETF 등)만 서버 분류를 씁니다. */
 var TCL=null,tclAt=0,TCLE=[],SV0={};
 async function clsLoad(){if(TCL&&Date.now()-tclAt<36e5)return;const j=await fetch('data/stock-class.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);if(j&&j.map){TCL=j.map;TCLE=j.etc||[];tclAt=Date.now();if(TMD)tmEtc()}}
+/* 함께 움직이는 테마가 아니라 남은 종목을 모은 묶음(신규상장·이슈·실적·업종)은 종목은 보여 주되 주도 1위로 부르지 않습니다. */
+function noLead(t){return t==='기타'||t==='신규상장'||(TCLE||[]).includes(t)}
 const clsNm=c=>c[0]==='업종 분류'?c[2]||'기타':c[0];
 const clsOf=(sym,name,fb)=>SOVR[sym]||SOVR['n:'+name]||(TCL&&TCL[sym]?clsNm(TCL[sym]):fb);
 const secOf=(sym,name,nv,cur)=>clsOf(sym,name,'')||(SMAP&&sym&&SMAP[sym]&&SMAP[sym][1])||cur||NV2P[nv]||'기타';
@@ -2707,7 +2709,7 @@ function secMap(){smapLoad();
   $('#smInfo').innerHTML=`${all?`전 종목 ${src.length.toLocaleString()}개 · 칸 크기는 시가총액${heatNote()?' · '+heatNote():''} · 우선주·스팩·ETF·투자주의환기·거래정지·시총 1,000억 미만 제외${SFLAG?'':' (환기·정지 목록 불러오는 중)'}`:`거래대금 상위 ${src.length}개 · 칸 크기는 거래대금`}${smScope==='all'&&!all?' · 전 종목 자료를 불러오는 중':''}${nO?` · 내가 수정한 분류 ${nO}개 <button type="button" class="xpb" id="smReset">모두 되돌리기</button>`:''}${smEditOn?' · <b>수정 모드</b>: 종목 칸을 누르면 섹터를 바꿀 수 있습니다':''}${all?(THM&&THM.map?`<br>🔥 최근 5거래일 강한 테마: ${THOT.slice(0,8).map(h=>`${esc(h.t)} ${pct(h.v,1)}`).join(' · ')||'없음'} · 종목은 종목 테마맵과 같은 분류로 묶습니다: 최근 가장 부각된 테마, 테마가 없으면 최근 이슈나 실적 · 평일 08:30과 16:40에 다시 분류합니다`:'<br>종목별 테마 자료를 모으는 중입니다. 장 마감 후 순서대로 수집해 며칠 안에 채워지며, 그 전까지 세부 섹터는 업종 기준으로 표시합니다.'):''}`;
   if(!L.length){$('#smTitle').textContent='등락률 섹터맵';$('#smap').innerHTML=`<p class="mut">${smQ?'찾는 종목이 없습니다.':'데이터 없음'}</p>`;return}
   const G=Object.entries(g).map(([t,st])=>{const w=st.reduce((a,x)=>a+(x[key]||0),0)||st.length;return{t,st:st.sort((a,b)=>(b[key]||0)-(a[key]||0)),w,amt:st.reduce((a,x)=>a+(x.amt||0),0),ch:st.reduce((a,x)=>a+x.ch*((x[key]||0)||1),0)/w}}).sort((a,b)=>b.w-a.w);
-  const GG=G.filter(x=>x.st.length>=3).length>=2?G.filter(x=>x.st.length>=3):G,best=[...GG].sort((a,b)=>b.ch-a.ch)[0],worst=[...GG].sort((a,b)=>a.ch-b.ch)[0];
+  const G3=G.filter(x=>x.st.length>=3&&!noLead(x.t)),GG=G3.length>=2?G3:G,best=[...GG].sort((a,b)=>b.ch-a.ch)[0],worst=[...GG].sort((a,b)=>a.ch-b.ch)[0];
   $('#smTitle').textContent=`${key==='cap'?'시총':'거래대금'} 가중 평균 1위 ${best.t} ${pct(best.ch,1)}, 꼴찌 ${worst.t} ${pct(worst.ch,1)}`;
   const mx=Math.max(...L.map(x=>x[key]||0),1),ph=Math.min(innerWidth,480)<760,lim=smQ?200:all?(isPC?15:9):999;
   $('#smap').innerHTML=G.map(s=>{const open=smExp.has(s.t),pick=smSub[s.t],pool=pick?s.st.filter(x=>x.sub===pick):s.st,show=open?pool:pool.slice(0,lim);const subs={};s.st.forEach(x=>{if(x.sub)subs[x.sub]=(subs[x.sub]||0)+1});const sl=Object.entries(subs).filter(([k,v])=>v>=2||k===pick).sort((a,b)=>b[1]-a[1]).slice(0,isPC?12:8);return`<details class="smg" data-t="${esc(s.t)}"${smClosed.has(s.t)&&!smQ?'':' open'}><summary class="smh"><b>${esc(s.t)} <span class="sm mut">${s.st.length}</span></b><span class="sm ${s.ch>=0?'up':'dn'}">${pct(s.ch,1)}${all?` · 시총 ${(s.w/1e4).toFixed(1)}조`:` · ${s.amt.toLocaleString()}억`}</span></summary>${sl.length>1||pick?`<div class="chips smsub">${sl.map(([k,v])=>`<button type="button" class="chip" data-sec="${esc(s.t)}" data-sub="${esc(k)}" aria-pressed="${pick===k}">${esc(k)} <span class="num">${v}</span></button>`).join('')}</div>`:''}<div class="smt">${show.map(x=>{const a=Math.min(Math.abs(x.ch)/10,1),w=Math.round(ph?(48+Math.sqrt((x[key]||0)/mx)*110):(70+Math.sqrt((x[key]||0)/mx)*170)),ed=SOVR[x.s]||SOVR['n:'+x.n];return`<div data-s="${esc(x.s||'')}" data-n="${esc(x.n)}" data-t="${esc(x.t)}" style="flex:${w} 1 ${w}px;background:color-mix(in srgb,${x.ch>=0?'var(--up)':'var(--dn)'} ${Math.round(18+a*70)}%,var(--bg));color:${a>.45?'#fff':'var(--ink)'}"><b>${esc(x.n)}${ed?' ✎':''}${x.hot?' 🔥':''}</b>${x.sub&&isPC&&x.sub!==pick?`<i class="smi">${esc(x.sub)}</i>`:''}<span>${limS(x.ch,1,x.sym)}</span></div>`}).join('')}</div>${pool.length>lim?`<button type="button" class="xpb smmore" data-t="${esc(s.t)}">${open?'접기':`+${pool.length-lim}개 더 보기`}</button>`:''}</details>`}).join('');
@@ -2896,7 +2898,7 @@ function secRank(){const n=+slPer,r=rng(77+n),g={};
   let L=Object.entries(g).filter(([,st])=>st.length>=2).map(([t,st])=>({t,st:st.sort((a,b)=>b.c-a.c),ch:st.reduce((a,x)=>a+x.c,0)/st.length,amt:st.reduce((a,x)=>a+x.amt2,0),up:st.filter(x=>x.c>0).length}));
   const pr=(k)=>{const s=L.map(x=>x[k]).sort((a,b)=>a-b);return v=>s.filter(y=>y<=v).length/s.length};
   const pc=pr('ch'),pa=pr('amt');L.forEach(x=>x.sc=(pc(x.ch)+pa(x.amt))/2);
-  return L.sort((a,b)=>slSort==='ch'?b.ch-a.ch:slSort==='amt'?b.amt-a.amt:b.sc-a.sc)}
+  return L.sort((a,b)=>noLead(a.t)-noLead(b.t)||(slSort==='ch'?b.ch-a.ch:slSort==='amt'?b.amt-a.amt:b.sc-a.sc))}
 function secLead(){const L=secRank(),n=+slPer,mx=Math.max(...L.map(x=>Math.abs(x.ch)),1),ma=Math.max(...L.map(x=>x.amt));
   [['#slPer',slPer],['#slSort',slSort],['#slView',slView]].forEach(([s,v])=>$$(s+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)));
   $('#slMeta').textContent=slLiveRange?`${slLiveRange[0]} ~ ${slLiveRange[1]} · 실데이터(마켓노트 서버, 거래대금 상위 종목) · 섹터 안 종목 등락률의 단순 평균 · 2종목 이상 섹터만${slLiveRange[2]?` · 서버 보관 ${slLiveRange[2]}거래일까지만 계산`:''}`:`${ymdD(TD20[NT-n])} ~ ${ymdD(TD20[NT-1])} · 종가 기준 · 섹터 안 종목 등락률의 단순 평균 · 2종목 이상 섹터만 · 샘플`;
@@ -3382,7 +3384,7 @@ function drawUsSec(){const svg=$('#usSecPath');if(!svg)return;const U=usPath();i
 const usSecSect=(t,fb)=>{const b=usSecBody();return b?sect(t,b.txt,b.body):fb()};
 const NH=(()=>{const r=rng(868);return U.filter(x=>x.amt>=100).map(x=>{const up=x.ch>=29.9,h=r();return{...x,tag:up?'상한가':x.ch>=4&&h<.55?(h<.18?'역사적 신고가':'52주 신고가'):null}}).filter(x=>x.tag)})();
 
-function cgrp(G,item){return`<div class="cg">${G.map((g,i)=>`<div class="cgr"><div class="cgh"><b>${esc(g.t)}</b>${i===0&&g.t!=='기타'&&g.t!=='신규상장'?'<span class="sm up">1위</span>':''}<span class="sm mut num">${g.st.length}종목 · ${g.amt.toLocaleString()}억</span></div><div class="cgi num">${g.st.map(item).join('')}</div></div>`).join('')}</div>`}
+function cgrp(G,item){return`<div class="cg">${G.map((g,i)=>`<div class="cgr"><div class="cgh"><b>${esc(g.t)}</b>${i===0&&!noLead(g.t)?'<span class="sm up">1위</span>':''}<span class="sm mut num">${g.st.length}종목 · ${g.amt.toLocaleString()}억</span></div><div class="cgi num">${g.st.map(item).join('')}</div></div>`).join('')}</div>`}
 const ldItem=x=>`<span><b>${esc(x.n)}</b> <span class="up">${limS(x.ch,undefined,x.sym)}</span> <span class="mut">${x.amt.toLocaleString()}억</span></span>`;
 function nhHTML(){const g={};NH.forEach(x=>(g[x.t]??=[]).push(x));const G=Object.entries(g).map(([t,st])=>({t,st:st.sort((a,b)=>b.amt-a.amt),amt:st.reduce((a,x)=>a+x.amt,0)})).sort((a,b)=>b.amt-a.amt);
   if(!NH.length)return'<p class="sm mut">오늘은 조건에 맞는 종목이 없습니다.</p>';return`<p class="nhrule">거래대금 100억 이상 · ${LXD&&!STS?'상한가':STS?'52주 신고가 또는 상한가':'52주 신고가·역사적 신고가 또는 상한가'}</p>${cgrp(G,x=>`<span><b>${esc(x.n)}</b><i class="bdg${x.tag==='상한가'?' lu':''}">${x.tag==='역사적 신고가'?'역대 신고가':x.tag==='52주 신고가'?'52주':x.tag}</i> <span class="up">${pct(x.ch)}</span> <span class="mut">${x.amt.toLocaleString()}억</span></span>`)}`}
@@ -3473,7 +3475,7 @@ function breadth(){const L=MK.kospi.intra[Math.min(sessionPts().n,MK.kospi.intra
   const mk=(n,id,tot,x,fl)=>{const bb=LXB&&LXB[id.toLowerCase()];if(bb){tot=bb.up+bb.fl+bb.dn;fl=bb.fl}const a=byId(id),c=chg(a),up=bb?bb.up:Math.round(tot*Math.min(.9,Math.max(.1,.5+x/6))),dn=tot-up-fl;
     return`<div class="bd"><div class="hd"><span><b>${n}</b> <span class="num">${fmt(a)}</span></span><b class="num ${c>=0?'up':'dn'}">${pct(c)}</b></div><div class="split"><i style="width:${up/tot*100}%;background:var(--up)"></i><i style="width:${fl/tot*100}%;background:var(--line)"></i><i style="width:${dn/tot*100}%;background:var(--dn)"></i></div><div class="sm num lr"><span class="up">상승 ${up.toLocaleString()}</span><span class="mut">보합 ${fl}</span><span class="dn">하락 ${dn.toLocaleString()}</span></div></div>`};
   return`<div class="grid2">${mk('코스피','KOSPI',948,L.x,61)}${mk('코스닥','KOSDAQ',1792,Q.x,133)}</div>`}
-function ldGroups(day){const G=leadersOf(LD[day]);return G.length?`<div class="ldg">${G.map((g,i)=>`<div><div class="hd"><h3>${esc(g.t)}${i===0&&g.t!=='기타'&&g.t!=='신규상장'?' <span class="sm up">1위</span>':''}</h3><span class="sm mut num">${g.st.length}종목 · ${g.amt.toLocaleString()}억</span></div>${g.st.map(x=>`<div class="row num"><span>${esc(x.n)}</span><span>${chTd(x.ch)} <span class="mut">${x.amt.toLocaleString()}억</span></span></div>`).join('')}</div>`).join('')}</div>`:'<p class="sm mut">기준을 넘은 종목이 없습니다.</p>'}
+function ldGroups(day){const G=leadersOf(LD[day]);return G.length?`<div class="ldg">${G.map((g,i)=>`<div><div class="hd"><h3>${esc(g.t)}${i===0&&!noLead(g.t)?' <span class="sm up">1위</span>':''}</h3><span class="sm mut num">${g.st.length}종목 · ${g.amt.toLocaleString()}억</span></div>${g.st.map(x=>`<div class="row num"><span>${esc(x.n)}</span><span>${chTd(x.ch)} <span class="mut">${x.amt.toLocaleString()}억</span></span></div>`).join('')}</div>`).join('')}</div>`:'<p class="sm mut">기준을 넘은 종목이 없습니다.</p>'}
 function newsList(L){return`<ol class="iss nl">${L.map(i=>`<li><span class="sm mut">${esc(i.m||'국장')} · ${esc(i.at)}${i.src?' · '+esc(i.src):''}</span><h3>${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a>`:esc(i.t)}</h3>${i.chips?`<div class="chips">${i.chips}</div>`:''}</li>`).join('')}</ol>`}
 const issChips=i=>(i.s||[]).map(id=>{const a=byId(id),c=chg(a);return`<span class="chip">${esc(a.n)} <b class="${c>=0?'up':'dn'}">${pct(c)}</b></span>`}).join('')+(i.x||[]).map(([n,c])=>`<span class="chip">${esc(n)} <b class="${c>=0?'up':'dn'}">${pct(c,1)}</b></span>`).join('');
 function flowBlock(){const m=MK[tdFm],s=sessionPts(),pts=m.intra.slice(0,s.n),Lp=pts.at(-1),lab=pts.map(p=>{const t=540+p.t;return`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`});
@@ -3781,7 +3783,7 @@ function moneyOf(k){const R=LIVE&&LIVE.turn&&LIVE.turn[k];if(!R||!R.length)retur
 function afterNote(){const jo_=v=>(v/1e4).toFixed(1)+'조',mk=(n,k)=>{const o=moneyOf(k);return o?`<span class="amk"><b>${n}</b> <b class="num">${jo_(o.v)}</b>${o.x?` <span class="mut">평소</span> <b class="num ${o.x>=1?'up':'dn'}">${o.x.toFixed(1)}배</b>`:''}</span>`:`<span class="amk"><b>${n}</b> <span class="mut">집계 대기</span></span>`};
   const big=REG.length?REG.filter(x=>x.amt>=5000).sort((a,b)=>b.amt-a.amt):null;
   const money=`${mk('코스피','KOSPI')}<span class="amk"> / </span>${mk('코스닥','KOSDAQ')}<span class="amk"> / </span><span class="amk"><b>5000억↑ 종목</b> ${big?`<b class="num">${big.length}개</b>`:'<span class="mut">집계 대기</span>'}</span>${big&&big.length?`<div class="sm mut amn">${big.slice(0,8).map(x=>`${esc(x.n)} <span class="${x.ch>=0?'up':'dn'}">${pct(x.ch,1)}</span>`).join(' · ')}${big.length>8?` 외 ${big.length-8}`:''}</div>`:''}`;
-  const G=leadersOf(LD.today||[]).filter(g=>g.t&&g.t!=='기타'&&g.t!=='신규상장').map(g=>({n:g.t,c:g.st.reduce((a,x)=>a+x.ch,0)/g.st.length,amt:g.amt,st:[...g.st].sort((a,b)=>b.ch-a.ch).slice(0,3)})).slice(0,4);
+  const G=leadersOf(LD.today||[]).filter(g=>g.t&&!noLead(g.t)).map(g=>({n:g.t,c:g.st.reduce((a,x)=>a+x.ch,0)/g.st.length,amt:g.amt,st:[...g.st].sort((a,b)=>b.ch-a.ch).slice(0,3)})).slice(0,4);
   const T=G.length?G:lxSectors().slice(0,20).sort((x,y)=>y.c-x.c).slice(0,4).map(x=>({n:x.n,c:x.c,st:[]}));
   const thm=T.length?`<ol class="ath">${T.map((g,i)=>`<li><span class="rn${i<1?' tp':''}">${i+1}</span><b>${esc(g.n)}</b> <b class="num ${g.c>=0?'up':'dn'}">${pct(g.c,1)}</b>${g.amt?` <span class="num mut">${amtF(g.amt)}</span>`:''}${g.st.length?`<span class="sm mut"> · ${g.st.map(x=>esc(x.n)).join(', ')}</span>`:''}</li>`).join('')}</ol>`:'<p class="sm mut">아직 주도 테마가 없습니다.</p>';
   tfLoad();thmLoad();const H=tfHist();
@@ -3805,7 +3807,7 @@ function brief3(m){
     const s_=sessionPts(),I=MK.kospi.intra||[],L=I[Math.min(s_.n,I.length)-1]||{},fl=(v,n)=>Math.abs(v||0)<100?null:[n,v>0],F=[fl(L.f,'외국인'),fl(L.i,'기관')].filter(Boolean);let sub='';
     if(F.length===2&&F[0][1]===F[1][1])sub=`외국인·기관 동반 순${F[0][1]?'매수':'매도'}`;else if(F.length)sub=F.map(([n,u])=>`${n} 순${u?'매수':'매도'}`).join(', ');
     if(Number.isFinite(L.pg)&&Math.abs(L.pg)>=300)sub+=(sub?' · ':'')+`프로그램 ${L.pg>0?'매수':'매도'} 우위`;
-    const G=leadersOf(LD.today||[]).filter(x=>x.t&&x.t!=='기타'&&x.t!=='신규상장'),S=G.length?G.slice(0,3).map(x=>({n:x.t,c:x.st.reduce((t,y)=>t+y.ch,0)/x.st.length})):THEMES.slice(0,3).map(t=>({n:t.n,c:t.ch}));
+    const G=leadersOf(LD.today||[]).filter(x=>x.t&&!noLead(x.t)),S=G.length?G.slice(0,3).map(x=>({n:x.t,c:x.st.reduce((t,y)=>t+y.ch,0)/x.st.length})):THEMES.slice(0,3).map(t=>({n:t.n,c:t.ch}));
     if(S[0])sub+=(sub?', ':'')+`${S[0].n} 주도`;
     return{h,s:sub||`코스피 ${pct(a)} · 코스닥 ${pct(b)}`,lab:G.length?'주도 섹터':'특징 테마',chips:S}}
   if(m==='kpre'){const left=540-now,P=[...PRE].sort((x,y)=>y.amt-x.amt).slice(0,3);
@@ -4004,7 +4006,7 @@ const pcSect=(k,t,sub,body,extra='')=>sect(t,sub,body,extra).replace('<section c
 function pcCards(m){if(!isPC||VD&&!['live','after'].includes(m))return'';let h='';
   if(m==='after'){const{Lp,live,lab}=flowBlock();const row=(n,v,c,u='억')=>`<div class="pkr"><span>${n}</span><b class="num ${c}">${v}</b></div>`;
     h+=pcSect('flowk','핵심 수급',`${MK[tdFm].n} · ${live?esc(lab.at(-1))+' 기준':'장 마감 기준'} · 누적 순매수`,`<div class="pkg">${INV.map(v=>row(`<i class="fdot" style="background:${v.c}"></i>${v.n}`,esc(eok(Lp[v.k])),Lp[v.k]>=0?'up':'dn')).join('')}${row('비차익 프로그램',esc(eok(Lp.pg)),Lp.pg>=0?'up':'dn')}${row(MK[tdFm].n+' 지수',`${Lp.x>=0?'+':''}${Lp.x.toFixed(2)}%`,Lp.x>=0?'up':'dn')}</div>`,tgl('fm',tdFm,[['kospi','코스피'],['kosdaq','코스닥']]));
-    const G=leadersOf(LD.today||[]).filter(x=>x.t&&x.t!=='기타'&&x.t!=='신규상장').slice(0,5);
+    const G=leadersOf(LD.today||[]).filter(x=>x.t&&!noLead(x.t)).slice(0,5);
     if(G.length&&m!=='after'&&m!=='live')h+=pcSect('lead','주도 섹터',`거래대금 ${ldAmt.toLocaleString()}억 이상 & ${ldCh}% 이상 종목의 섹터별 합계 · <a href="#leaders">자세히</a>`,`<div class="pld">${G.map((g,i)=>{const av=g.st.reduce((t,y)=>t+y.ch,0)/g.st.length;return`<div><span class="rn${i<3?' tp':''}">${i+1}</span><b>${esc(g.t)}</b><span class="num ${av>=0?'up':'dn'}">${pct(av,1)}</span><span class="num mut">${g.amt.toLocaleString()}억</span><span class="sm mut nms">${g.st.slice(0,3).map(x=>esc(x.n)).join(', ')}</span></div>`}).join('')}</div>`)}
   if(m==='live'&&LXSE&&LXSE.rows&&has('KOSPI')){const kc=chg(byId('KOSPI')),R=LXSE.rows.filter(r=>Number.isFinite(r.todayChangePct)).map(r=>({n:r.sector,t:`${kdLab()||'오늘'} ${pct(r.todayChangePct,1)}`,c:r.todayChangePct-kc})).sort((a,b)=>b.c-a.c);
     if(R.length>=4)h+=pcSect('srs','섹터 상대강도',`섹터 ETF ${kdLab()||'오늘'} 등락률 − 코스피(${pct(kc,1)}) · 0보다 크면 시장보다 강함 · <a href="#rotation">자세히</a>`,hbars(R.length>10?[...R.slice(0,6),...R.slice(-4)]:R,1,'%p'))}
@@ -4229,7 +4231,7 @@ function lxLists(){
     U.length=0;LD.today.forEach(x=>U.push(x));NH.length=0;U.filter(x=>x.amt>=100&&x.ch>=29.5).forEach(x=>NH.push({...x,tag:'상한가'}));PRE.length=0;AFT.length=0;
     LEAD.length=0;LTOP.snaps.slice(-20).forEach(q=>{const G=leadersOf(cv(Object.values(q.by)));LEAD.push({d:ymd2D(q.date),t:G[0]?G[0].t:'해당 없음',st:G[0]?G[0].st.slice(0,3).map(x=>[x.n,x.ch,x.amt]):[]})})}
   /* 특징 테마: 거래대금 상위 종목을 테마맵 분류로 묶어 평균 등락률이 높은 순으로 6개 */
-  if(LTOP){const g={};LTOP.L.forEach(x=>{const t=nlTheme(x.n,x.t);if(t&&t!=='기타'&&t!=='신규상장')(g[t]??=[]).push(x)});const av=L=>L.reduce((a,x)=>a+x.ch,0)/L.length,G=Object.entries(g).filter(([,L])=>L.length>1).map(([n,L])=>({n,L:L.sort((a,b)=>b.ch-a.ch),ch:av(L)})).sort((a,b)=>b.ch-a.ch).slice(0,6);
+  if(LTOP){const g={};LTOP.L.forEach(x=>{const t=nlTheme(x.n,x.t);if(t&&!noLead(t))(g[t]??=[]).push(x)});const av=L=>L.reduce((a,x)=>a+x.ch,0)/L.length,G=Object.entries(g).filter(([,L])=>L.length>1).map(([n,L])=>({n,L:L.sort((a,b)=>b.ch-a.ch),ch:av(L)})).sort((a,b)=>b.ch-a.ch).slice(0,6);
     if(G.length){THEMES.length=0;G.forEach(({n,L,ch})=>THEMES.push({n,why:`${L.length}종목 평균 ${pct(ch,1)} · 거래대금 ${amtF(L.reduce((a,x)=>a+x.amt,0))} · ${hm(new Date(LTOP.asOf))} 기준`,st:L.slice(0,4).map(x=>[x.n,x.ch]),sy:L.map(x=>x.sym),ch,cnt:L.length}))}}
   const nw=((LXBR&&LXBR.news)||[]).filter(x=>x&&x.headline&&Number.isFinite(Date.parse(x.published)));
   if(nw.length){const US=/미국|美|뉴욕|나스닥|S&P|다우|연준|파월|FOMC|월가|엔비디아|테슬라|애플|트럼프/;
