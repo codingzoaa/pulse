@@ -12,6 +12,8 @@ const repo=f=>readFile(new URL(`../data/${f}.json`,import.meta.url),'utf8').then
 const old=await Promise.all([repo('catalyst-history'),live_('catalyst-history')]),arc=(await Promise.all([repo('catalyst-archive'),live_('catalyst-archive')])).map(o=>o&&o.days||{});
 // FROM 앞에는 예전에 모은 전자공시만 있었고 지금은 쓰지 않으므로, 사이트에 남아 있어도 버립니다.
 const [saved,live]=old.map(o=>o&&o.days||{}),days=Object.fromEntries(Object.entries({...saved,...live}).filter(([d])=>d>=FROM));
+// 저장소 사본의 재료가 더 많은 날은 그쪽을 씁니다(빠져 있던 기사를 다시 골라 채워 넣은 날).
+for(const[d,v]of Object.entries(saved))if(days[d]&&v.i.length>days[d].i.length)days[d]={i:v.i,w:Object.keys(days[d].w||{}).length?days[d].w:v.w};
 const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10),want=[];
 for(let t=new Date(today+'T12:00:00Z');want.length<KEEP;t.setUTCDate(t.getUTCDate()-1)){const d=t.toISOString().slice(0,10),w=t.getUTCDay();if(d<FROM)break;if(w&&w<6)want.push(d)}
 let failed=0;
