@@ -1684,15 +1684,17 @@ const TFFUND=/^(KODEX|TIGER|KBSTAR|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|KIWOOM
 const TFC=['#d9a400','#2a9d9b','#8a63d2','#3b82f6','#e07b39','#2f9e6b'];
 /* 서버가 장중 1분마다 기록을 쌓으므로, 오늘 장중에는 1분마다 마지막 기록 뒤의 것만 받아 이어 붙입니다. 최근 60분은 1분, 그 전은 5분에 하나만 둡니다(서버와 같은 규칙). */
 const tfFast=d=>{const t=hm(new Date());return d===TODAY&&t>='08:59'&&t<='16:15'};
+/* 테마 기록은 15:20까지 1분마다 쌓이고, 단일가매매가 끝난 뒤 15:30 종가 기록 하나로 끝납니다. 그 사이와 그 뒤에는 1분마다 받지 않습니다. */
+const tfRec=d=>{const t=hm(new Date());return tfFast(d)&&(t<='15:21'||t>='15:31'&&t<='15:41')};
 const tfThin=F=>{const seen=new Set(),end=F.length?tmn(F.at(-1).t):0;return F.filter(f=>{const m=tmn(f.t),k=Math.floor(m/5),first=!seen.has(k);seen.add(k);return first||end-m<=60})};
-function tfLoad(force){const d=viewDate(),had=TF&&TF.date===d&&TF.frames.length?TF:null;if(tfBusy||!force&&TF&&TF.date===d&&Date.now()-tfAt<(tfFast(d)?50e3:4.5*60e3))return;tfBusy=true;
+function tfLoad(force){const d=viewDate(),had=TF&&TF.date===d&&TF.frames.length?TF:null;if(tfBusy||!force&&TF&&TF.date===d&&Date.now()-tfAt<(tfRec(d)?50e3:4.5*60e3))return;tfBusy=true;
   Promise.all([getJ('/api/theme-flow?date='+d+(had?'&since='+had.frames.at(-1).t:''),30000).catch(()=>null),clsLoad()]).then(([j])=>{tfBusy=false;tfAt=Date.now();
     if(j&&Array.isArray(j.frames)){const hold=TF&&TF.date===j.date&&tfIdx>=0;Object.entries(j.stocks||{}).forEach(([k,v])=>{if(v[2]&&v[2]!=='기타')SV0[k]??=v[2];v[2]=clsOf(k,v[0],v[2])});
       if(j.since&&had&&TF===had){const nw=new Set(j.frames.map(f=>f.t)),F=had.frames.filter(f=>!nw.has(f.t)).concat(j.frames);TF={...had,asOf:j.asOf,stocks:{...had.stocks,...j.stocks},frames:hold||tfPlay?F:tfThin(F)}}else if(!j.since)TF=j;if(!hold)tfIdx=-1}if(route==='themes-live')themeFlow();if(route==='today'&&isPC)modePanel()})}
 /* 기록이 아직 없으면(배포 첫날·서버 지연) 지금 받은 최신 상위 목록 하나로 보여 줍니다 */
 function tfData(){if(TF&&TF.date===viewDate()&&TF.frames.length)return TF;
   if(!LTOP||LTOP.date!==viewDate())return null;const st={},r=LTOP.L.map(x=>{st[x.sym]=[x.n,x.mk==='코스닥'?'Q':'K',x.t];return[x.sym,x.price||0,Math.round(x.ch*100),x.amt]});
-  return{date:LTOP.date,asOf:LTOP.asOf,stocks:st,frames:[{t:hm(new Date(LTOP.asOf)).slice(0,4)+'0',r}],fallback:1}}
+  return{date:LTOP.date,asOf:LTOP.asOf,stocks:st,frames:[{t:[hm(new Date(LTOP.asOf)).slice(0,4)+'0','15:30'].sort()[0],r}],fallback:1}}
 function tfIpo(){const m={};CEV.forEach(e=>{if(e.k==='공모'&&e.ipo&&+e.ipo.finalPrice>0)m[e.n.split(' · ')[0]]={p:+e.ipo.finalPrice,d:e.ipo.listingDate||e.day}});return m}
 function tfModel(D,k){const S=D.stocks,ipo=tfIpo(),day=D.date,trk={},hist=[],lim={},inflowAt={};let prevRank=[];
   const isNew=(s,n,ch)=>ipo[n]&&ipo[n].d===day||/[A-Z]/.test(s)&&ch>30.5,recent=newListed();
@@ -1790,7 +1792,7 @@ function tfPaint(html){const v=$('#tfView'),old={};
 function themeFlow(){tfLoad();newsLoad();thmLoad();const el=$('#tfBody'),D=tfData();
   if(!D){tfStop();$('#tfMeta').textContent='';el.innerHTML=`<p class="mut">${liveState==='loading'||tfBusy?'불러오는 중…':'이 날짜의 거래대금 기록이 없습니다.'}</p>`;return}
   const n=D.frames.length,k=tfIdx<0||tfIdx>=n?n-1:tfIdx,M=tfModel(D,k),C=M.cur,R=C.L.filter(t=>tfLead(t.n)),NW=R.slice(8).find(t=>t.n==='신규상장'),col={};{const T=R.slice(0,6).map(t=>t.n);T.forEach(x=>{if(tfCol[x])col[x]=tfCol[x]});const free=TFC.filter(c=>!Object.values(col).includes(c));T.forEach(x=>col[x]??=free.shift());tfCol=col}// 순위가 바뀌어도 6위 안에 남은 테마는 색을 그대로 둡니다
-  $('#tfMeta').textContent=`${D.date} · ${C.t} 기준 · KRX+NXT 거래대금 상위 50종목`;
+  $('#tfMeta').textContent=`${D.date} · ${C.t} ${C.t>='15:30'?'장 마감':'기준'} · KRX+NXT 거래대금 상위 50종목`;
   tfBar(D,n,k);
   // 순위표: 30분 전 순위와 비교해 오르내림을 보여 줍니다
   const T8=R.slice(0,8),bk=C.back&&M.frames.find(f=>f.t===C.back),was=bk?bk.L.filter(t=>tfLead(t.n)).map(t=>t.n):null,mx=Math.max(...T8.map(t=>t.amt),1);
@@ -1803,7 +1805,7 @@ function themeFlow(){tfLoad();newsLoad();thmLoad();const el=$('#tfBody'),D=tfDat
   const full=store.get('pulse.tf.full',false);
   const card=(t,i)=>{const sh3=t.st.slice(0,3);return`<article class="card tfc" data-th="${esc(t.n)}" data-mv="c${esc(t.n)}" style="--k:${col[t.n]||'var(--mut)'}"><div class="tfh"><h3>${esc(t.n)}${i!=null?` <span class="tfrk">${i+1}위</span>`:''}</h3><b class="num tfamt">${amtF(t.amt)}</b></div>${t.sc!=null?`<p class="sm tfsc"><span class="num">${C.back?`30분 새 대금 <b>${amtF(t.f30)}</b>`:`시가부터 대금 <b>${amtF(t.f30)}</b>`}</span> · <span class="num ${t.wch>=0?'up':'dn'}">평균 ${pct(t.wch,1)}</span> · <span class="num">상승 ${t.up}/${t.st.length}</span></p>`:''}<div class="sm mut tfwhy">${tfWhy(t,until)}</div><ul>${sh3.map(x=>tfStock(x,M)).join('')}</ul>${t.st.length>3?`<p class="sm mut">외 ${t.st.length-3}종목 · ${t.st.slice(3,6).map(x=>esc(x.n)).join(', ')}${t.st.length>6?' …':''}</p>`:''}</article>`};
   const cards=T8.map((t,i)=>(full?card:mini)(t,i)).concat(NW?[(full?card:mini)(NW,null)]:[]).join('');
-  tfPaint(`<div class="tftop">${rank}${tfChart(M,R.slice(0,6),col,D)}</div><div class="tfvh"><b>테마별 종목</b><button type="button" id="tfFull" aria-pressed="${full}">${full?'간단히 보기':'자세히 보기'}</button></div><div class="tfgrid">${cards||'<p class="mut">테마를 계산할 종목이 없습니다.</p>'}</div><p class="sm mut tflg">순위: (30분 새 대금 55% + 누적 대금 45%) × 평균 상승률 × 상승 종목 비율 · 테마 안 종목: 상승률 60% + 거래대금 40% · 장중 1분마다 기록 · 종목 테마맵 분류<br><span class="star">★</span> 12시 이전 거래대금 1,500억 이상 + 15% 이상 · <span class="ul">밑줄</span> 9:15 이전 800억 이상 + 15% 이상 · 막대: 회색은 기록된 장중 저가~고가 등락률, 색은 전일 종가 대비 현재(−10%~+30% 범위) · 테마 히스토리는 <a href="#today">오늘의 시장</a> 시장 코멘트에 있습니다</p>`)}
+  tfPaint(`<div class="tftop">${rank}${tfChart(M,R.slice(0,6),col,D)}</div><div class="tfvh"><b>테마별 종목</b><button type="button" id="tfFull" aria-pressed="${full}">${full?'간단히 보기':'자세히 보기'}</button></div><div class="tfgrid">${cards||'<p class="mut">테마를 계산할 종목이 없습니다.</p>'}</div><p class="sm mut tflg">순위: (30분 새 대금 55% + 누적 대금 45%) × 평균 상승률 × 상승 종목 비율 · 테마 안 종목: 상승률 60% + 거래대금 40% · 15:20까지 1분마다 기록, 마지막은 15:30 종가 · 종목 테마맵 분류<br><span class="star">★</span> 12시 이전 거래대금 1,500억 이상 + 15% 이상 · <span class="ul">밑줄</span> 9:15 이전 800억 이상 + 15% 이상 · 막대: 회색은 기록된 장중 저가~고가 등락률, 색은 전일 종가 대비 현재(−10%~+30% 범위) · 테마 히스토리는 <a href="#today">오늘의 시장</a> 시장 코멘트에 있습니다</p>`)}
 const tfSeek=v=>{const D=tfData();if(!D)return;const n=D.frames.length,k=Math.round(v);tfPos=v;const i=k>=n-1&&!tfPlay?-1:k;if(i!==tfIdx){tfIdx=i;themeFlow()}};
 /* 끄는 동안에는 눈금 없이 손을 그대로 따라가고, 놓으면 가까운 기록 시각에 맞춥니다. 리플레이 중에 끌면 놓은 자리부터 이어서 재생합니다 */
 const tfDrop=()=>{if(!tfDrag)return;tfDrag=false;if(tfPlay)tfPos=Math.max(tfIdx,0);else themeFlow()};
