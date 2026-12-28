@@ -211,6 +211,8 @@ svg.zm{touch-action:pan-y;cursor:grab;user-select:none}
 .lc2{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:54px;padding:6px 7px;border:0;border-left:4px solid hsl(var(--h) 60% 50%);background:color-mix(in srgb,hsl(var(--h) 60% 50%) 10%,var(--bg));font:inherit;color:var(--ink);text-align:left;cursor:pointer;min-width:0}
 .lc2 i{font-style:normal;font-size:12px;color:var(--mut)}.lc2 b{font-size:13px;line-height:1.25;word-break:keep-all;letter-spacing:-.3px}@media(max-width:420px){.lc2{padding:5px 4px 5px 5px;border-left-width:3px}.lc2 b{font-size:12px}}.lc2.empty{background:none;border-left-color:transparent;cursor:default}.lc2 b.t2{display:flex;align-items:baseline;gap:5px}.lc2 b.t2::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:hsl(var(--h) 60% 50%)}@media(max-width:640px){.lc2 b.t2{display:block}.lc2 b.t2::before{display:none}.lc2 b.t2+b.t2{margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}}.lcg .row .nm{margin-right:10px}.lcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 32px}.lc2.sel{outline:2px solid var(--ink);outline-offset:-2px}.lc2.td i{color:var(--acc);font-weight:700}
 .lcd{background:var(--soft);padding:12px 14px;margin-top:10px}.lcd h3{margin:2px 0 6px}
+/* 강세 섹터 캘린더: 넓은 화면은 달력 왼쪽, 고른 날의 주도 섹터 오른쪽 */
+@media(min-width:900px){.sc2{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:16px;align-items:stretch}.sc2 #leadDay{display:flex}.sc2 .lcd{flex:1;min-width:0;margin-top:4px;padding:16px 18px}.sc2 .lcg{display:flex;flex-direction:column;gap:20px}}
 .sldet{background:var(--soft);padding:12px 14px;margin:10px 0}.sldet h3{margin:0 0 6px}.slx{cursor:pointer}
 .roq{font-size:14px;line-height:1.6;margin:0;padding:4px 0;border-bottom:1px solid var(--line)}.roq b{display:inline-block;min-width:36px}
 #roGrid th[data-k]{cursor:pointer;user-select:none}#roGrid th[data-k]:hover{color:var(--ink)}
@@ -874,7 +876,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
     <h1 id="scTitle">강세 섹터 캘린더</h1>
     <p class="sm mut">날마다 주도주 기준(대금·등락률)을 넘은 종목 가운데 거래대금이 가장 많이 몰린 테마와 그 종목들입니다. 등락률이 아니라 돈이 기준이고, 2위 테마에 몰린 돈이 1위의 60% 이상인 날은 둘 다 보여 줍니다.</p>
     <div class="chips" id="leadFreq" style="margin:12px 0"></div>
-    <div class="mg-h lc2h"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span></div><div class="lcal2 num" id="leadCal"></div><div id="leadDay"></div>
+    <div class="sc2"><div><div class="mg-h lc2h"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span></div><div class="lcal2 num" id="leadCal"></div></div><div id="leadDay" aria-live="polite"></div></div>
     <p class="sm mut" data-live="마켓노트 서버의 거래대금 상위 종목 스냅샷으로 계산했습니다." style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
   </div>
 </section>
