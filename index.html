@@ -1683,7 +1683,7 @@ let TF=null,tfAt=0,tfIdx=-1,tfMore=false,tfBusy=false;
 const TFFUND=/^(KODEX|TIGER|KBSTAR|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|KIWOOM|1Q|TIME|WON|BNK|KoAct|TRUSTON|UNICORN|FOCUS|마이티|에셋플러스|히어로즈|파워|TREX|VITA|KTOP|SMART|채권|신한|삼성|미래에셋|N2|QV|TRUE|KB|대신)\s|ETN|ETF|레버리지|인버스|선물/;
 const TFC=['#d9a400','#2a9d9b','#8a63d2','#3b82f6','#e07b39','#2f9e6b'];
 function tfLoad(force){const d=viewDate();if(tfBusy||!force&&TF&&TF.date===d&&Date.now()-tfAt<4.5*60e3)return;tfBusy=true;
-  getJ('/api/theme-flow?date='+d,30000).catch(()=>null).then(j=>{tfBusy=false;tfAt=Date.now();
+  Promise.all([getJ('/api/theme-flow?date='+d,30000).catch(()=>null),clsLoad()]).then(([j])=>{tfBusy=false;tfAt=Date.now();
     if(j&&Array.isArray(j.frames)){const hold=TF&&TF.date===j.date&&tfIdx>=0;Object.entries(j.stocks||{}).forEach(([k,v])=>{if(v[2]&&v[2]!=='기타')SV0[k]??=v[2];v[2]=clsOf(k,v[0],v[2])});TF=j;if(!hold)tfIdx=-1}if(route==='themes-live')themeFlow();if(route==='today'&&isPC)modePanel()})}
 /* 기록이 아직 없으면(배포 첫날·서버 지연) 지금 받은 최신 상위 목록 하나로 보여 줍니다 */
 function tfData(){if(TF&&TF.date===viewDate()&&TF.frames.length)return TF;
@@ -1815,7 +1815,7 @@ function catLoad(force){const d=calDate();if(catBusy||!force&&CAT&&(CAT.date===d
   // 오늘 수집(평일 07:00~20:00) 전이거나 아직 오늘 재료가 없으면 직전 수집일 재료를 대신 보여 줍니다(최대 7일 전까지 한 번씩만 찾음).
   const prevD=(x,n)=>{const t=new Date(x+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-n);return t.toISOString().slice(0,10)};
   const back=async j=>{if(!j||j.count||d!==TODAY)return j;for(let n=1;n<=7;n++){const k=prevD(d,n),w=new Date(k+'T12:00:00Z').getUTCDay();if(w===0||w===6)continue;const p=await getJ('/api/catalysts?date='+k,30000).catch(()=>null);if(p&&p.count)return{...p,fallbackFor:d}}return j};
-  getJ('/api/catalysts?date='+d,30000).catch(()=>null).then(back).then(j=>{catBusy=false;catAt=Date.now();if(j&&Array.isArray(j.items)){j.items.forEach(x=>x.sec=clsOf(x.s,x.name,x.sec));CAT=j}if(route==='catalysts')catView();else if(route==='today'&&$('[data-krf="cat"]'))modePanel()})}
+  Promise.all([getJ('/api/catalysts?date='+d,30000).catch(()=>null).then(back),clsLoad()]).then(([j])=>{catBusy=false;catAt=Date.now();if(j&&Array.isArray(j.items)){j.items.forEach(x=>x.sec=clsOf(x.s,x.name,x.sec));CAT=j}if(route==='catalysts')catView();else if(route==='today'&&$('[data-krf="cat"]'))modePanel()})}
 const CATT={'신선':'오늘 처음 나온 재료(직전 3거래일엔 이 종목 재료 기사 없음)','연속':'직전 3거래일에도 이 종목 재료 기사가 있었음','확장':'같은 재료 기사 3건 이상이거나 확대·증액·추가 같은 말이 들어감'};
 function catReact(s){const l=LTOP&&CAT&&LTOP.date===CAT.date&&LTOP.L.find(x=>x.sym===s);if(l)return{ch:l.ch,amt:l.amt};const t=STS&&CAT&&STS.date===CAT.date&&(STS.stocks||[]).find(x=>x.s===s);return t&&Number.isFinite(t.r1)?{ch:t.r1}:null}
 function catView(){catLoad();const el=$('#catBody');
@@ -2680,7 +2680,9 @@ async function smapLoad(){thmLoad();mwLoad();if(SMAP||SMAPst)return;SMAPst=1;try
 const smSkip=x=>/스팩/.test(x.n)||/(\d?우[A-C]?|우\(전환\))$/.test(x.n)||(x.s&&!/0$/.test(x.s))||/ETN|ETF/.test(x.n)||/^(KODEX|TIGER|ACE|RISE|PLUS|SOL|HANARO|KOSEF|ARIRANG|KBSTAR|TIMEFOLIO|KIWOOM|KoAct|WON|BNK|1Q|UNICORN|히어로즈|파워|마이다스|에셋플러스|TRUSTON|VITA|FOCUS|ITF|DAISHIN343)\s/.test(x.n)||(SFLAG&&SFLAG.set.has(x.n))||(Number.isFinite(x.cap)&&x.cap>0&&x.cap<1000);
 /* 종목 분류는 모든 화면이 data/stock-class.json(테마맵 기준, 배포 때마다 새로 계산)을 씁니다. 항목은 [분류, 근거 종류, 세부, 설명]이고, 여기 없는 종목(ETF 등)만 서버 분류를 씁니다. */
 var TCL=null,tclAt=0,TCLE=[],SV0={};
-async function clsLoad(){if(TCL&&Date.now()-tclAt<36e5)return;const j=await fetch('data/stock-class.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);if(j&&j.map){TCL=j.map;TCLE=j.etc||[];tclAt=Date.now();if(TMD)tmEtc()}}
+let clsP=null;// 동시에 불러도 한 번만 받고, 모두 같은 결과를 기다립니다
+function clsLoad(){if(TCL&&Date.now()-tclAt<36e5)return Promise.resolve();return clsP??=clsGet().finally(()=>clsP=null)}
+async function clsGet(){const j=await fetch('data/stock-class.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);if(j&&j.map){TCL=j.map;TCLE=j.etc||[];tclAt=Date.now();if(TMD)tmEtc()}}
 /* 함께 움직이는 테마가 아니라 남은 종목을 모은 묶음(신규상장·이슈·실적·업종)은 종목은 보여 주되 주도 1위로 부르지 않습니다. */
 function noLead(t){return t==='기타'||t==='신규상장'||(TCLE||[]).includes(t)}
 const clsNm=c=>c[0]==='업종 분류'?c[2]||'기타':c[0];
