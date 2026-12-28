@@ -49,7 +49,8 @@ for(const s of new Set([...Object.keys(hit),...Object.keys(review)])){
 // 재료는 있는데 어느 테마에도 안 걸린 종목은 주요제품(KIND)으로 한 테마만 잡아 둡니다. 부각된 기록은 아니라 점수는 0입니다.
 const VAGUE=new Set(['부동산·리츠','정유·가스','유통·편의점','희토류·비철금속','LNG·강관','전력설비·전선','건설·재건','조선','여름','엔터·콘텐츠','지주사','창투사','증권']);let byProduct=0;
 for(const s of Object.keys(name)){if(map[s]||themes.some(t=>t.ls.some(x=>(LS[s]||[]).includes(x))))continue;const p=P?.map?.[s];if(!p)continue;
- const c=rules.filter(r=>!r.t.dyn&&!VAGUE.has(r.t.n)).map(({t})=>[t.n,(t.kw||[]).filter(k=>new RegExp(word(k)).test(p)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])[0];if(c){map[s]=[name[s],[c[0],0,0,'']];byProduct++}}
+ // 차량용 보안 회사처럼 쓰이는 곳과 하는 일이 다르면, 하는 일(보안 솔루션)을 먼저 봅니다.
+ const c=/보안 ?(?:솔루션|소프트웨어|시스템)/.test(p)?['사이버보안']:rules.filter(r=>!r.t.dyn&&!VAGUE.has(r.t.n)).map(({t})=>[t.n,(t.kw||[]).filter(k=>new RegExp(word(k)).test(p)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])[0];if(c){map[s]=[name[s],[c[0],0,0,'']];byProduct++}}
 const listed=t=>Object.values(map).filter(v=>v[1][0]===t).length,shown=auto.filter(t=>listed(t.n)>=3),drop=Object.keys(V?.extra||{}).filter(n=>!shown.some(t=>t.n===n));
 for(const t of drop)for(const s of Object.keys(map)){map[s]=map[s].filter((x,i)=>!i||x[0]!==t);if(map[s].length<2)delete map[s]}
 const n=Object.keys(map).length;

@@ -696,7 +696,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
 .tfrh{min-height:24px;font-size:12px;color:var(--mut);border:0;cursor:default}.tfrh:hover{background:none}
 .tfvh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}.tfvh button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:5px 12px;font-size:13px;cursor:pointer}
 .tfcc{border-top:3px solid var(--k);padding:8px 12px;min-width:0;scroll-margin-top:120px}.tfcc h3{margin:0;font-size:15px;display:flex;align-items:center;gap:6px}.tfcc h3 span.x{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}.tfcc h3 .tfrk{margin:0}
-.tfcc .w1{margin:3px 0 4px;font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tfcc ul{list-style:none;margin:0;padding:0}
+.tfcc .w1{margin:3px 0 4px;font-size:12.5px;color:var(--mut);line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tfcc ul{list-style:none;margin:0;padding:0}
 .tfs{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(40px,1fr) 62px 60px;gap:8px;align-items:center;min-height:25px;font-size:13.5px;border-top:1px solid var(--line)}.tfs.st{background:light-dark(#fbf3d9,#2a2512)}.tfs .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tfs .tfrng{margin:0}.tfs .r{text-align:right;white-space:nowrap}
 .tfc,.tfcc{scroll-margin-top:120px}.tfhit{outline:2px solid var(--ink);outline-offset:1px}
 @media(min-width:1200px){.tftop{grid-template-columns:minmax(0,43fr) minmax(0,57fr)}.tftop .tfch{display:flex;flex-direction:column;justify-content:space-between}.tfrw{grid-template-columns:20px 28px minmax(0,1.5fr) minmax(60px,1fr) 38px 60px 62px 62px 30px;min-height:37px!important;padding:0;line-height:1.3}.tfrw .sh,.tfrw .hm2{display:block}.tfrw.tfrh{min-height:22px!important}.tfvh{margin:0 0 6px}.tfvh button{min-height:28px;padding:2px 12px}}
@@ -2702,8 +2702,10 @@ var TCL0=null,TDK=null,TDT={};
 const TDNO=/코스피|코스닥|지수|기술적 분석|특징주 ?[A-Z★]|TOP ?PICK|주목!|자금|[다라]면\?|인포스탁|^▶|투자360|저런주식/;
 function clsToday(){if(!TCL0||!TDK||!SNEWS||snDay!==kDay(0))return;const H=heatStocks();if(!Array.isArray(H)||!H.length)return;const by=new Map(H.map(x=>[x.symbol,x])),hit={};
   for(const x of SNEWS){const h=String(x.headline||'');if(TDNO.test(h))continue;const L=TDK.filter(k=>k[1].test(h));if(!L.length)continue;const sy=(x.symbols||[]).filter(s=>s!=='000000'&&by.has(s));
-    for(const s of sy){if(sy.length>6&&!nmIn(h,by.get(s).name))continue;for(const[n]of L){const o=((hit[s]??={})[n]??={c:0,h:'',p:''});o.c++;if(x.published>o.p){o.p=x.published;o.h=h}}}}
-  const T={};for(const s in hit){if(!((by.get(s).changePct??by.get(s).ch)>=3))continue;const[n,o]=Object.entries(hit[s]).sort((a,b)=>b[1].c-a[1].c||b[1].p.localeCompare(a[1].p))[0];T[s]=[n,o.c,o.h]}
+    for(const s of sy){if(sy.length>6&&!nmIn(h,by.get(s).name))continue;for(const[n]of L){const o=((hit[s]??={})[n]??={c:0,h:'',p:'',me:0});o.c++;if(nmIn(h,by.get(s).name))o.me++;if(x.published>o.p){o.p=x.published;o.h=h}}}}
+  const T={};for(const s in hit){if(!((by.get(s).changePct??by.get(s).ch)>=3))continue;const[n,o]=Object.entries(hit[s]).sort((a,b)=>b[1].c-a[1].c||b[1].p.localeCompare(a[1].p))[0];
+    // 이미 부각된 테마가 있는 종목은, 이름이 제목에 나왔거나 같은 테마 기사가 두 건 이상일 때만 옮깁니다(여러 회사를 함께 단 기사 한 건으로 로보티즈가 자동차로 가는 일을 막음)
+    if(TCL0[s]&&TCL0[s][1]==='f'&&TCL0[s][0]!==n&&!o.me&&o.c<2)continue;T[s]=[n,o.c,o.h]}
   const was=JSON.stringify(TDT);TDT=T;TCL={...TCL0};for(const s in T)TCL[s]=TCL0[s]&&TCL0[s][0]===T[s][0]?TCL0[s]:[T[s][0],'f','',T[s][2]];
   if(JSON.stringify(TDT)!==was){if(TF&&TF.stocks)Object.entries(TF.stocks).forEach(([k,v])=>{if(TCL[k]||SV0[k])v[2]=clsOf(k,v[0],SV0[k]||v[2])});if(CAT&&CAT.items)CAT.items.forEach(x=>x.sec=clsOf(x.s,x.name,x.sec));if(route==='sector-map')secMap()}}
 /* 함께 움직이는 테마가 아니라 남은 종목을 모은 묶음(신규상장·스팩)은 종목은 보여 주되 주도 1위로 부르지 않습니다. */
@@ -3452,18 +3454,18 @@ let SNEWS=null,snAt=0,SNP=null,snpAt=0;
 const kDay=o=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date(Date.now()-o*864e5));
 /* 테마 강세 이유: 서버가 관련 뉴스 여러 건을 AI로 종합한 한 문장(20분마다 갱신)을 읽기만 합니다 */
 let TWHY=null,twAt=0;
-function whyLoad(){if(liveState!=='live'||Date.now()-twAt<10*60000)return;twAt=Date.now();
+function whyLoad(){if(liveState!=='live'||Date.now()-twAt<5*60000)return;twAt=Date.now();
   getJ('/api/theme-why?date='+viewDate(),30000).then(r=>{if(r&&r.themes){TWHY=r;if(route==='today')modePanel();if(route==='themes-live')themeFlow();if(route==='sector-lead')kr2()}}).catch(()=>{})}
 /* 서버의 강세 이유는 서버 분류 이름으로 적혀 있어, 이 테마 종목들이 속한 서버 분류 가운데 근거 기사에 이 종목 이름이 실제로 나온 것만 가져옵니다. */
-function whyOf(t,names){whyLoad();const off=offTheme(t.n);const T=TWHY&&TWHY.date===viewDate()&&TWHY.themes;if(!T)return null;const has=w=>w&&w.why&&!/(?:수급|순매수)\.?$|봉사|기부|나눔|사회 ?공헌/.test(w.why)&&!(w.sources||[]).every(x=>off(String(x.headline||'')))&&(w.sources||[]).some(x=>names.some(n=>nmIn(String(x.headline||''),n))),sy=t.sy||(t.st||[]).map(x=>x.s).filter(Boolean);
-  return[t.n,...new Set(sy.map(x=>SV0[x]).filter(Boolean))].map(n=>T[n]).find(has)||null}
+function whyOf(t,names){whyLoad();const off=offTheme(t.n);const T=TWHY&&TWHY.date===viewDate()&&TWHY.themes;if(!T)return null;const has=(w,own)=>w&&w.why&&!/(?:수급|순매수)\.?$|봉사|기부|나눔|사회 ?공헌/.test(w.why)&&!(w.sources||[]).every(x=>off(String(x.headline||'')))&&(own||(w.sources||[]).some(x=>names.some(n=>nmIn(String(x.headline||''),n)))),sy=t.sy||(t.st||[]).map(x=>x.s).filter(Boolean);
+  return[t.n,...new Set(sy.map(x=>SV0[x]).filter(Boolean))].map((n,i)=>has(T[n],!i)?T[n]:null).find(Boolean)||null}
 /* 가장 최신 재료: 오른 테마 종목 이름이 제목에 나온 오늘 기사 가운데 수주·계약·허가·정책처럼 사건이 있는 것만 골라 가장 늦게 나온 것을 씁니다.
    시세 중계·수급·순위·시황 기사는 재료가 아니어서 빼고, 증권사 리포트는 다른 재료가 없을 때만 씁니다. until(HH:MM)을 주면 그 시각까지 나온 기사만 봅니다. */
 const MAT=/수주|계약|납품|공급|낙찰|실적|영업익|영업이익|매출|흑자|어닝|사상 최대|수출|임상|허가|승인|FDA|품목|식약처|인증|특허|기술이전|라이선스|국산화|세계 최초|국내 최초|상용화|MOU|협약|협력|파트너|제휴|공동개발|동맹|투자 ?유치|증설|공장|양산|착공|준공|인수|합병|M&A|지분|매각|유상증자|무상증자|자사주|배당|소각|밸류업|출시|공개|론칭|신제품|정부|정책|규제|법안|예산|수혜|탑재|선정|개발|진출|구축|확대|발사|상장|부각|통제|관세|소식|훈풍/;
 const MATNO=/수급|순매[수도]|거래대금|거래량|상승세|하락세|강세|약세|급등세|급락세|급등락|거래정지|장중|오전장|오후장|마감|개장|특징주 ?모음|시황|코스피|코스닥|주목할|관심주|추천주|투자경고|투자주의|단기과열|공매도|신용|부고|인사\]|\[카드|봉사|기부|나눔|후원|사회공헌|ETF|ETN|매수세|신고가|주가|주식|개미|신규 ?보고|보유 ?보고|[+-]\d+(?:\.\d+)?%|\?$/;
 const MATREP=/목표가|기업가치|모닝 ?리포트|리포트|최선호|커버리지|투자의견|증권사|-\s?\S{2,8}$/;
 /* 주가가 오른 까닭으로 보기 어려운 공시(담보제공, 계약 해제·해지, 사채 만기 전 취득, 조회공시 등) */
-const MATADM=/담보 ?제공|계약 ?(?:의 )?(?:해제|해지|취소)|만기 ?전 ?(?:사채 ?)?취득|조회공시|설 부인|불성실공시|횡령|배임|장내 ?매[도수]|온정|자원봉사/;
+const MATADM=/담보 ?제공|계약 ?(?:의 )?(?:해제|해지|취소)|만기 ?전 ?(?:사채 ?)?취득|조회공시|설 부인|불성실공시|횡령|배임|지분 ?[\d.]+%|신규 ?보유|대량 ?보유|투자주의|투자경고|단기과열|기업설명회|주주명부|기준일|장내 ?매[도수]|온정|자원봉사/;
 /* '희토류주 급등'처럼 다른 테마의 강세를 적은 제목인지 가려냅니다. 이 테마 이름이 함께 나오면 그대로 씁니다. */
 let offC={k:'',m:{}};
 function offTheme(name){if(!TCL)return()=>false;const k=tclAt+'|'+JSON.stringify(TDT||0).length;if(offC.k!==k)offC={k,m:{}};if(offC.m[name])return offC.m[name];
@@ -3485,9 +3487,11 @@ function pastMat(t){const st=(t.st||[]).map(x=>Array.isArray(x)?{n:x[0],ch:x[1],
 /* 기사가 없고 수급만 보이면, 이유라고 하지 않고 수급이라고 밝혀 적습니다. */
 function flowNote(t,until){const st=(t.st||[]).map(x=>Array.isArray(x)?{n:x[0],ch:x[1]}:x).filter(x=>x.ch>0);const x=(SNEWS||[]).filter(x=>/수급포착/.test(x.headline)&&(!until||String(x.published).slice(11,16)<=until)&&st.some(y=>nmLB(x.headline,y.n)&&nmIn(x.headline,y.n))).sort((a,b)=>String(b.published).localeCompare(String(a.published)))[0];
   if(!x)return null;const m=String(x.headline).replace(/^\[[^\]]*\]\s*/,'').replace(/\s*(?:…|\.{2,3})\s*주가.*$/,'');return{t:`뚜렷한 기사 없음 · 수급만 확인: ${m}`,at:nwTime(x),src:[x]}}
-function whyText(t,names,until){const f=[freshMat(t,until),featMat(t,until)].filter(Boolean).sort((a,b)=>String(b.h.published).localeCompare(String(a.h.published)))[0];if(f)return{t:f.h.headline,at:nwTime(f.h),src:f.src};
-  const w=whyOf(t,names);if(w&&!w.recent)return{t:w.why,old:w.recent,src:Array.isArray(w.sources)?w.sources:[]};const{u,old}=newsFor(new Set(t.sy||(t.st||[]).map(x=>x.s).filter(Boolean)),names,String(t.n||'').split(/[·\/ ]/)),h=u.find(x=>names.some(n=>nmIn(x.headline,n))&&!MATNO.test(x.headline)&&!MATADM.test(x.headline)&&!offTheme(t.n)(x.headline)&&!/기업설명회|IR\)? ?개최|게시판|급등세|ESG|봉사|기부|나눔|사회공헌|인기검색|주주총회|\(\w{6}\)/.test(x.headline));
-  if(h&&!old)return{t:`관련 뉴스: ${h.headline}`,old,src:u};const p=SNP&&(freshMat(t,'',SNP)||featMat(t,'',SNP));if(p)return{t:`${nwTime(p.h,1).slice(0,5).replace('/','.')} ${p.h.headline}`,old:true,src:p.src};if(w)return{t:w.why,old:true,src:w.sources||[]};const q=pastMat(t);if(q)return{t:`${q.d.slice(5).replace('-','.')} ${q.i.h}`,old:true,src:[]};const fl=flowNote(t,until);if(fl)return fl;
+/* 이유는 여러 기사를 종합한 한 문장을 먼저 쓰고(지금 화면만, 되돌려 볼 때는 그 시각까지의 기사 제목), 없으면 기사 제목으로 채웁니다. */
+function whyText(t,names,until){const w=until?null:whyOf(t,names);if(w)return{t:w.why,old:!!w.recent,src:Array.isArray(w.sources)?w.sources:[]};
+  const f=[freshMat(t,until),featMat(t,until)].filter(Boolean).sort((a,b)=>String(b.h.published).localeCompare(String(a.h.published)))[0];if(f)return{t:f.h.headline,at:nwTime(f.h),src:f.src};
+  const{u,old}=newsFor(new Set(t.sy||(t.st||[]).map(x=>x.s).filter(Boolean)),names,String(t.n||'').split(/[·\/ ]/)),h=u.find(x=>names.some(n=>nmIn(x.headline,n))&&!MATNO.test(x.headline)&&!MATADM.test(x.headline)&&!offTheme(t.n)(x.headline)&&!/기업설명회|IR\)? ?개최|게시판|급등세|ESG|봉사|기부|나눔|사회공헌|인기검색|주주총회|\(\w{6}\)/.test(x.headline));
+  if(h&&!old)return{t:`관련 뉴스: ${h.headline}`,old,src:u};const p=SNP&&(freshMat(t,'',SNP)||featMat(t,'',SNP));if(p)return{t:`${nwTime(p.h,1).slice(0,5).replace('/','.')} ${p.h.headline}`,old:true,src:p.src};const q=pastMat(t);if(q)return{t:`${q.d.slice(5).replace('-','.')} ${q.i.h}`,old:true,src:[]};const fl=flowNote(t,until);if(fl)return fl;
   return{t:null,nr:!!SNEWS,msg:!SNEWS?'강세 이유를 불러오는 중입니다':'오늘과 최근 3거래일 뉴스에서 뚜렷한 재료를 찾지 못했습니다. 뉴스 없이 수급으로 오른 흐름일 수 있습니다'}}
 /* 실시간 주도 테마를 보는 동안에는 1분마다 새 기사만 받아 이어 붙입니다(늦게 들어오는 기사가 있어 10분 겹쳐 받음) */
 let snDay='';
