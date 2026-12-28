@@ -4,7 +4,7 @@
 // 새로운 날일수록 크게 치고(20거래일마다 절반), 특징주·급등처럼 주가가 움직인 제목은 두 배로 칩니다.
 import {readFile} from 'node:fs/promises';
 const DIR=process.argv[2]||'data',API='https://market-note-ls-api.kby0991.workers.dev/api/stock-themes',SITE='https://codingzoaa.github.io';
-const HALF=20,WINDOW=120,MIN=.25,MIN_OTHER=.8,REVIEW=2,KEEP=5;
+const HALF=20,WINDOW=120,MIN=.25,MIN_OTHER=.8,ONE_OTHER=2.5,OWN=1.6,REVIEW=2,KEEP=5;
 const load=f=>readFile(`${DIR}/${f}.json`,'utf8').then(JSON.parse);
 const [TM,H,N,V,P]=await Promise.all([load('theme-map'),load('catalyst-history'),load('news-history').catch(()=>null),load('theme-days').catch(()=>null),load('kind-products').catch(()=>null)]);
 const LS=(await fetch(API,{headers:{Origin:SITE},signal:AbortSignal.timeout(40000)}).then(r=>{if(!r.ok)throw new Error('stock-themes '+r.status);return r.json()})).map||{};
@@ -21,7 +21,9 @@ for(const x of items){name[x.s]=x.n;byName.set(x.n,x.s)}
 // 신규 상장(ipo)은 제목이 아니라 거래소 상장일로 화면에서 고르므로 뺍니다.
 const rules=themes.filter(t=>!t.ipo).map(t=>({t,re:new RegExp((t.kw||[]).map(word).join('|')||'(?!)'),br:(t.dyn||[]).map(([n,r])=>[n,new RegExp(r)])}));
 for(const x of items){
- const h=x.h.split(x.n).join(' ').replace(/유가증권|최대주주 변경.{0,3}수반/g,' '),w=decay(x.d)*(HOT.test(h)?2:1);
+ // 여러 회사를 묶은 제목은 그 회사 이름이 있을 때만 셉니다.
+ if(/ 外$|TOP's Pick/.test(x.h)&&!x.h.includes(x.n))continue;
+ const h=x.h.split(x.n).join(' ').replace(/유가증권|국방수권법|최대주주 변경.{0,3}수반/g,' '),w=decay(x.d)*(HOT.test(h)?2:1);
  for(const{t,re,br}of rules){if(!re.test(h))continue;add(x.s,t.n,x.d,w,x.h,br.find(([,r])=>r.test(h))?.[0])}
 }
 // 마감 리뷰: 합쳐 둔 날수만 있으므로 마지막 날에 몰아서 셉니다.
@@ -32,10 +34,11 @@ for(const[t,m]of Object.entries(V?.map||{}))rv(t,m);
 const auto=Object.entries(V?.extra||{}).filter(([n])=>!themes.some(t=>t.n===n)).map(([n,m])=>{rv(n,m);return{n,last:Object.values(m).map(v=>v[1]).sort().at(-1)}}).filter(t=>age.get(near(t.last))<30);
 const map={};
 for(const s of new Set([...Object.keys(hit),...Object.keys(review)])){
- const ls=new Set(themes.filter(t=>t.ls.some(x=>(LS[s]||[]).includes(x))).map(t=>t.n)),z={};
+ const ls=new Set(themes.filter(t=>t.ls.some(x=>(LS[s]||[]).includes(x))||(t.br||[]).some(b=>b.st.some(x=>x[0]===s))).map(t=>t.n)),z={};
  for(const[t,m]of Object.entries(hit[s]||{})){const D=Object.keys(m).sort(),last=D.at(-1),top=D.reduce((a,d)=>m[d].w>=m[a].w?d:a);z[t]={v:D.reduce((a,d)=>a+m[d].w,0),n:D.length,last,h:m[top].h,b:m[last].b}}
  for(const[t,{c,last}]of Object.entries(review[s]||{})){const o=z[t]??={v:0,n:0,last};o.v+=REVIEW*c**.7*decay(near(last));o.n=Math.max(o.n,c);if(last>o.last)o.last=last}
- const L=Object.entries(z).filter(([t,o])=>o.v>=(ls.size&&!ls.has(t)?MIN_OTHER:MIN)).sort((a,b)=>b[1].v-a[1].v).slice(0,KEEP);
+ // 원래 속한 테마를 조금 우대하고, 속하지 않은 테마는 하루짜리 제목 하나로는 잡지 않습니다(NAVER 재료에 나온 저축은행 같은 우연을 거릅니다).
+ const own=t=>ls.has(t)?OWN:1,L=Object.entries(z).filter(([t,o])=>ls.size&&!ls.has(t)?o.v>=(o.n<2?ONE_OTHER:MIN_OTHER):o.v>=MIN).sort((a,b)=>b[1].v*own(b[0])-a[1].v*own(a[0])).slice(0,KEEP);
  if(L.length)map[s]=[name[s],...L.map(([t,o],i)=>[t,+o.v.toFixed(2),o.n,o.last,...(o.b||!i&&o.h?[o.b||'']:[]),...(!i&&o.h?[o.h.slice(0,90)]:[])])];
 }
 // 재료는 있는데 어느 테마에도 안 걸린 종목은 주요제품(KIND)으로 한 테마만 잡아 둡니다. 부각된 기록은 아니라 점수는 0입니다.
