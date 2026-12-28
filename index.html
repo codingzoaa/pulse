@@ -1543,11 +1543,12 @@ const tdAdd=(d,n)=>{let t=new Date(d+'T00:00:00Z');const st=n>=0?1:-1;while(n!==
 const MWK={warning:'투자경고',risk:'투자위험',overheat:'단기과열'};
 function mwLoad(){if(MWst===1||(MW&&Date.now()-MWat<30*60e3))return Promise.resolve(MW);MWst=1;
   return getJ('/api/market-warnings').then(j=>{MWat=Date.now();MWst=0;if(j&&j.lists){MW=j;mwFlags();mwBuild();return MW}return null}).catch(()=>{MWst=0;MWat=Date.now();return null})}
-function mwFlags(){if(!MW||!MW.lists)return;
-  /* 서버가 평일 약 3시간마다 받는 KIND 목록이 파일(data/stock-flags.json)보다 새것이면 그것을 씁니다. */
-  const kd=MW.kind,ts=v=>Date.parse(v)||0;if(kd&&kd.hwangi&&kd.halt&&(!SFLAG||!SFLAG.set.size||ts(kd.asOf)>ts(SFLAG.asOf))){SFLAG={asOf:kd.asOf,set:new Set([...kd.hwangi,...kd.halt]),src:'KIND'};if(route==='rs')rsView();if(route==='sector-map')secMap();return}
-  const names=[...(MW.lists.hwangi||[]),...(MW.lists.halt||[])].map(x=>x.name);if(!names.length)return;
-  if(!SFLAG||!SFLAG.set.size){SFLAG={asOf:MW.asOf,set:new Set(names),src:'LS'};if(route==='rs')rsView();if(route==='sector-map')secMap()}}
+function mwFlags(){if(!MW||!MW.lists)return;const ts=v=>Date.parse(v)||0,kd=MW.kind,L=[...(MW.lists.hwangi||[]),...(MW.lists.halt||[])].map(x=>x.name);let ch=false;
+  /* 서버가 받은 KIND 목록이 파일(data/stock-flags.json)보다 새것이면 그것부터 씁니다. */
+  if(kd&&kd.hwangi&&kd.halt&&(!SFLAG||!SFLAG.set.size||ts(kd.asOf)>ts(SFLAG.asOf))){SFLAG={asOf:kd.asOf,set:new Set([...kd.hwangi,...kd.halt]),src:'KIND'};ch=true}
+  /* 평일 3시간마다 받는 LS 목록이 더 새것이면 새로 지정된 종목을 더하고 해제된 종목을 뺍니다. KIND에만 있는 종목(코넥스 등)은 남깁니다. */
+  if(L.length&&(!SFLAG||!SFLAG.set.size||ts(MW.asOf)>ts(SFLAG.asOf))){const now=new Set(L),set=new Set([...(SFLAG?SFLAG.set:[]),...L]);(MW.released||[]).forEach(x=>{if((x.kind==='halt'||x.kind==='hwangi')&&!now.has(x.name))set.delete(x.name)});SFLAG={asOf:MW.asOf,set,src:'LS'};ch=true}
+  if(ch){if(route==='rs')rsView();if(route==='sector-map')secMap()}}
 function mwCheck(x){const K=Array.isArray(x.closes)?x.closes.filter(r=>Array.isArray(r)&&r[1]>0):[];if(K.length<16)return null;const P=K.map(r=>r[1]);
   const c=P.at(-1),c5=P.at(-6),c15=P.at(-16),mx=Math.max(...P.slice(-15,-1)),r5=(c/c5-1)*100,r15=(c/c15-1)*100,hi=c>Math.max(...P.slice(-15,-1)),T=K.at(-1)[0];
   const L14=P.slice(-14),m14=Math.max(...L14),t1=1.6*P.at(-5),t2=2*P.at(-15),th=Math.min(t1,t2,m14);
