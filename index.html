@@ -3539,7 +3539,7 @@ function nqAlign(pts){const r=LXM&&Array.isArray(LXM.rows)&&LXM.rows.find(x=>x.i
   let j=-1;return pts.map(p=>{const at=base+p.t*6e4;while(j+1<S.length&&S[j+1].at<=at)j++;const q=S[j];return q&&at-q.at<=6e5?(q.value/r.previousClose-1)*100:null})}
 // ---------- 외국인 통합 수급 (코스피 현물 × KOSPI200 선물) ----------
 // 원시 장 누적값(foreignFlowHistory)과 선물 5분봉(kospi200Futures)만 쓴다. 결측은 null로 두고 0이나 임의 값으로 채우지 않는다.
-let fgOn=false,fgView='cum',fgHide=new Set(),fgFormula='sf',fgWin=30,fgPrevFm=null,fgKey=null;
+let fgOn=false,fgView='cum',fgHide=new Set(['spot','futures','call','put']),fgFormula='opt',fgWin=30,fgPrevFm=null,fgKey=null;
 const FGK=[['spot','외국인 현물','var(--c2)',''],['futures','선물','var(--nq)','6 3'],['call','콜','var(--fgC)','2 3'],['put','풋','var(--fgP)','8 3 2 3']];
 const fgOm=p=>{const m=/T(\d\d):(\d\d):(\d\d)/.exec(p&&p.observedAt||'');return m?(+m[1])*60+(+m[2])+(+m[3])/60-540:null};
 function fgCalc(ff,kf,o={}){
@@ -3630,7 +3630,7 @@ function fgSect(){const C=fgState(),r=C.tc||C.last,ttl='<button type="button" cl
   return sect(ttl,sub,
     `<div class="cbr">${fx}${fgBtn()}${cbBtn('tdFlow')}</div><svg class="chart" id="tdFlow" role="img" tabindex="0" aria-label="외국인 통합 수급과 KOSPI200 선물 비교. 좌우 화살표로 시각 이동"></svg>`
     +`<div class="fxw">${tgl('gw',fgWin,[[5,'5분'],[15,'15분'],[30,'30분'],[60,'60분']])}<span class="sm">${sm}</span></div>`
-    +`<p class="sm mut">${fgView==='cum'?'면은 외국인 현물+선물'+(C.formula==='opt'?'+옵션 추정':'')+' 합산, 가는 선은 구성별 값':'막대는 5분마다의 합산 변화량'}, 짙은 점선은 KOSPI200 선물 전일비(오른쪽 축)입니다. 매수·매도 신호가 아닙니다.</p>`
+    +`<p class="sm mut">${fgView==='cum'?'면은 외국인 현물+선물'+(C.formula==='opt'?'+옵션 추정':'')+' 합산'+(fgHide.size<FGK.length?', 가는 선은 구성별 값':'')+(fgHide.size?'(위의 흐린 항목을 누르면 선이 보임)':''):'막대는 5분마다의 합산 변화량'}, 짙은 점선은 KOSPI200 선물 전일비(오른쪽 축)입니다. 매수·매도 신호가 아닙니다.</p>`
     +`<details class="sm mut fxd"><summary>산식·출처</summary>현물은 외국인 코스피 KRX+NXT 통합, 선물·콜·풋은 LS t1601 파생 블록의 외국인 순매수 금액(억원, 콜·풋은 프리미엄 원값)입니다. 합산 = 현물 + 선물이며, 선물 금액은 거래대금 단순 합산으로 투자원금이나 델타 노출이 아닙니다. 옵션 반영 = 합산 + (콜−풋)×10으로 비교용 추정이며, (콜+풋)×10 방식과 다릅니다. ${C.base?'09:00 첫 관측값을 차감한 개장 기준 값입니다.':'09:00 기준 관측이 없어 장 누적 원값을 그대로 씁니다.'} ${kfNote} 빈 원은 진행 중인 봉이며, 수급과 봉 종료 시각이 60초 넘게 어긋나면 비교에서 뺍니다.</details>`,
     `<div class="tgs"><span class="fxsc" aria-label="코스피 현물 × KOSPI200 선물">${isPC?'코스피 현물 × KOSPI200 선물':'코스피 × K200선물'}</span>${tgl('gv',fgView,[['cum','누적'],['d5','5분 변화']])}</div>`)}
 const fgBtn=()=>`<button type="button" class="xpb fgtg" data-act="fg" aria-pressed="${fgOn}">${fgOn?'✓ ':''}외국인 통합</button>`;
