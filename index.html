@@ -1848,7 +1848,7 @@ function catView(){catLoad();const el=$('#catBody');
     return`<section class="card catc"><h2>${esc(n)} <span class="sm mut">${L.length}건</span></h2><ul class="catl">${sh.map(row).join('')}</ul>${rest||o?`<button type="button" class="catm" data-more="${esc(n)}">${o?'접기':`+${rest}건 더 보기`}</button>`:''}</section>`};
   const show=catSec?S.filter(([n])=>n===catSec):S;
   el.innerHTML=`<div class="card catsum"><div class="ctgs"><b>재료 성격</b>${tagB}</div><p class="sm mut ctlg">신선: 최근 3거래일엔 없던 재료 · 연속: 그전에도 나온 재료 · 확장: 같은 재료 3건 이상이거나 확대·증액·추가<br>${isTd(CAT.date)?`등락률은 ${CAT.final?'오늘 장 마감 기준':'지금 시세 기준'}이고`:'이 날은 휴장이라 등락률이 없고'}, 제목을 누르면 그 기사 검색 결과로 갑니다.</p><div class="csecs">${secB}</div></div>${show.length?show.map(card).join(''):'<p class="mut">조건에 맞는 재료가 없습니다.</p>'}
-   <p class="sm mut">LS증권 종목뉴스 실시간 수신분에서 수주·계약, 실적, 임상·허가, 기술·특허, 협력, 투자·증설, 지분·M&A, 주주환원, 신제품, 리포트, 정책 기사만 골랐습니다. 같은 종목·같은 종류 기사는 하나로 묶고 금액이 들어간 제목을 대표로 보여 줍니다. ETF 괴리율·시세 나열·인사 같은 기사는 뺐습니다. 섹터는 마킨뷰 섹터맵, 없으면 LS 종목 테마를 씁니다. 신선·연속 비교 기간: ${CAT.compareDays.slice(-1)[0]}~${CAT.compareDays[0]}.</p>`}
+   <p class="sm mut">LS증권 종목뉴스 실시간 수신분에서 수주·계약, 실적, 임상·허가, 기술·특허, 협력, 투자·증설, 지분·M&A, 주주환원, 신제품, 선정·인정, 리포트, 정책 기사와 특징주·관련주 기사만 골랐습니다. 같은 종목·같은 종류 기사는 하나로 묶고 금액이 들어간 제목을 대표로 보여 줍니다. ETF 괴리율·시세 나열·인사 같은 기사는 뺐습니다. 섹터는 마킨뷰 섹터맵, 없으면 LS 종목 테마를 씁니다. 신선·연속 비교 기간: ${CAT.compareDays.slice(-1)[0]}~${CAT.compareDays[0]}.</p>`}
 $('#catBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tag!=null){catTag=catTag===b.dataset.tag?'':b.dataset.tag;catSec=''}else if(b.dataset.sec!=null)catSec=b.dataset.sec;else if(b.dataset.more!=null)catOpen[b.dataset.more]=!catOpen[b.dataset.more];else return;catView()});
 
@@ -2692,7 +2692,20 @@ const smSkip=x=>/스팩/.test(x.n)||/(\d?우[A-C]?|우\(전환\))$/.test(x.n)||(
 var TCL=null,tclAt=0,TCLE=[],TCLA=[],SV0={};
 let clsP=null;// 동시에 불러도 한 번만 받고, 모두 같은 결과를 기다립니다
 function clsLoad(){if(TCL&&Date.now()-tclAt<36e5)return Promise.resolve();return clsP??=clsGet().finally(()=>clsP=null)}
-async function clsGet(){const j=await fetch('data/stock-class.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);if(j&&j.map){TCL=j.map;TCLE=j.etc||[];TCLA=j.add||[];tclAt=Date.now();if(TMD)tmEtc()}}
+async function clsGet(){const j=await fetch('data/stock-class.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);if(j&&j.map){TCL0=TCL=j.map;TCLE=j.etc||[];TCLA=j.add||[];tclAt=Date.now();if(TMD)tmEtc()}
+  if(!TDK){const m=await fetch('data/theme-map.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null),q=k=>{const e=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return/^[\x20-\x7e]+$/.test(k)?`(?<![A-Za-z0-9])${e}(?![A-Za-z0-9])`:e};
+    if(m&&Array.isArray(m.themes))TDK=m.themes.filter(t=>!t.ipo&&(t.kw||[]).length).map(t=>[t.n,new RegExp(`(?:${t.kw.map(q).join('|')})\\s?(?:관련 ?주|테마주|수혜주|대장주|株|주(?![가-힣])|부각)`)])}
+  clsToday();newsLoad()}
+/* 장중 테마 갱신: 분류 파일은 하루 두 번 만들어지므로, 그 사이에는 오늘 기사로 바로잡습니다.
+   '희토류株 강세', '희토류 부각'처럼 테마를 짚은 오늘 기사가 있고 지금 3% 이상 오르는 종목은 그 테마로 먼저 분류합니다(가장 많이 짚은 테마). */
+var TCL0=null,TDK=null,TDT={};
+const TDNO=/코스피|코스닥|지수|기술적 분석|특징주 ?[A-Z★]|TOP ?PICK|주목!|자금|[다라]면\?|인포스탁|^▶|투자360|저런주식/;
+function clsToday(){if(!TCL0||!TDK||!SNEWS||snDay!==kDay(0))return;const H=heatStocks();if(!Array.isArray(H)||!H.length)return;const by=new Map(H.map(x=>[x.symbol,x])),hit={};
+  for(const x of SNEWS){const h=String(x.headline||'');if(TDNO.test(h))continue;const L=TDK.filter(k=>k[1].test(h));if(!L.length)continue;const sy=(x.symbols||[]).filter(s=>s!=='000000'&&by.has(s));
+    for(const s of sy){if(sy.length>6&&!nmIn(h,by.get(s).name))continue;for(const[n]of L){const o=((hit[s]??={})[n]??={c:0,h:'',p:''});o.c++;if(x.published>o.p){o.p=x.published;o.h=h}}}}
+  const T={};for(const s in hit){if(!((by.get(s).changePct??by.get(s).ch)>=3))continue;const[n,o]=Object.entries(hit[s]).sort((a,b)=>b[1].c-a[1].c||b[1].p.localeCompare(a[1].p))[0];T[s]=[n,o.c,o.h]}
+  const was=JSON.stringify(TDT);TDT=T;TCL={...TCL0};for(const s in T)TCL[s]=TCL0[s]&&TCL0[s][0]===T[s][0]?TCL0[s]:[T[s][0],'f','',T[s][2]];
+  if(JSON.stringify(TDT)!==was){if(TF&&TF.stocks)Object.entries(TF.stocks).forEach(([k,v])=>{if(TCL[k]||SV0[k])v[2]=clsOf(k,v[0],SV0[k]||v[2])});if(CAT&&CAT.items)CAT.items.forEach(x=>x.sec=clsOf(x.s,x.name,x.sec));if(route==='sector-map')secMap()}}
 /* 함께 움직이는 테마가 아니라 남은 종목을 모은 묶음(신규상장·스팩)은 종목은 보여 주되 주도 1위로 부르지 않습니다. */
 function noLead(t){return t==='기타'||t==='신규상장'||(TCLE||[]).includes(t)}
 const clsNm=c=>c[0]==='업종 분류'?c[2]||'기타':c[0];
@@ -2780,7 +2793,7 @@ function tmBuild(t,S){if(t.ipo)return tmIpo(t,S);if(t.cls)return tmCls(t,S);cons
   const rest=[...mem].filter(s=>!used.has(s)),etc=rest.filter(s=>t.us||!tmAway(s,t)).map(s=>S[s]),away=rest.filter(s=>!t.us&&tmAway(s,t)).map(s=>S[s]);if(etc.length)br.push({n:br.length?'같이 묶임':'구성 종목',st:etc,etc:br.length>0});if(away.length)br.push({n:'다른 테마로 부각',st:away,etc:true});
   br.forEach((b,i)=>b.c=b.etc?'#7b8794':TMCOL[i%TMCOL.length]);return{br,all:new Set([...mem,...used])}}
 /* 종목의 부각 테마 [테마, 점수, 재료 일수, 마지막 날, 가지, 대표 제목], 점수 높은 순. 점수 0은 부각 기록이 없어 주요제품으로 잡은 것입니다. */
-const tmFoc=s=>(TMF[s]||[]).slice(1);
+const tmFoc=s=>{const L=(TMF[s]||[]).slice(1),t=TDT[s];if(!t)return L;const o=L.find(x=>x[0]===t[0]),d=kDay(0);return[[t[0],Math.max(L[0]?L[0][1]:0,1)+1,(o?o[2]:0)+(o&&o[3]===d?0:1),d,'',t[2]],...L.filter(x=>x!==o)]};
 const tmFocV=(s,n)=>(tmFoc(s).find(x=>x[0]===n)||[0,0])[1];
 const tmAway=(s,t)=>{const x=tmFoc(s)[0];return!!x&&x[1]>=.5&&x[0]!==t.n&&!tmFocV(s,t.n)};
 const tmHotSet=()=>{const h=new Set();tmDays().slice(0,5).forEach(d=>TMC[d].forEach(x=>h.add(x.s)));return h};
@@ -2828,6 +2841,11 @@ const tmSrc=(u,l='근거')=>/^https:/.test(u||'')?`<a class="sm" style="white-sp
 function tmBranch(n){tmBr=n===tmBr&&$('#tmMap .tmm')?'':n;tmNewsN=0;themeMap();const f=[...document.querySelectorAll('#tmMap .tmm [data-br]')].find(x=>x.dataset.br===n);if(f)f.focus({preventScroll:true});
   const y=$('#tmNewsH').getBoundingClientRect().top;if(y<100||y>innerHeight-160)$('#tmNewsH').scrollIntoView({block:'start',behavior:'smooth'})}
 function tmPick(n,top=true){if(![...TMD,...TMU].some(t=>t.n===n))return;tmSel=n;tmBr='';store.set('pulse.tm.sel',n);tmNewsN=0;themeMap();if(top&&$('#smTitle').getBoundingClientRect().top<100)$('#smTitle').scrollIntoView({block:'start',behavior:'smooth'})}
+/* 종목 창의 오늘 뉴스: 서버가 실시간으로 받은 기사 중 이 종목의 기사만 새것부터 보여 주고, 창이 열려 있는 동안 1분마다 새로 고칩니다. 순위·시세 나열·광고는 뺍니다. */
+const TNNO=/상위 ?\d*종목|하위|가격제한폭|순매수,도|순위|기술적 분석|특징주 ?[A-Z★]|체결(?:강도|량|가)|\(\w{6}\).*(?:상승|하락|급등|급락|강세|약세|상한가|[+-]\d)|[+-]\d+(?:\.\d+)?%.*[,·].*[+-]\d+(?:\.\d+)?%|현재 코스|시황|TOP ?PICK|자금|[다라]면\?|인포스탁|^▶/;
+function tmToday(s,n){if(!SNEWS||snDay!==kDay(0))return'';const seen=new Set(),L=SNEWS.filter(x=>{const h=String(x.headline||'');if(TNNO.test(h))return 0;const sy=(x.symbols||[]).filter(c=>c!=='000000'),me=sy.includes(s);return nmLB(h,n)&&nmIn(h,n)||me&&(sy.length===1||sy.length<=6&&/관련 ?주|테마주|株|특징주|부각/.test(h))}).sort((a,b)=>String(b.published).localeCompare(String(a.published))).filter(x=>{const k=x.headline.replace(/\s/g,'').slice(0,18);return!seen.has(k)&&seen.add(k)});
+  if(!L.length)return'';const li=x=>`<li><time>${nwTime(x)}</time><span>${esc(x.headline)}</span></li>`;return`<h3>오늘 뉴스 ${L.length}건 <span class="sm mut">${nwTime(L[0])} 최신</span></h3><ul class="nw">${L.slice(0,5).map(li).join('')}</ul>${L.length>5?`<details class="nwd"><summary>+${L.length-5}건 더 보기</summary><ul class="nw">${L.slice(5).map(li).join('')}</ul></details>`:''}`}
+function tmTodayFill(){document.querySelectorAll('.xpv.tmp [data-tnw]').forEach(e=>{const o=!!e.querySelector('details[open]'),h=tmToday(e.dataset.tnw,e.dataset.n);if(e.dataset.h===h)return;e.dataset.h=h;e.innerHTML=h;const d=e.querySelector('details');if(d&&o)d.open=true})}
 /* 종목 창: 한 줄 설명 → 묶인 날 → 재료 → 연관기업 → 미국 종목 → 테마. 제휴·지분은 근거가 있는 것만 적고, 없으면 같은 분류의 종목을 '같은 분류'로 밝힙니다. */
 function tmPop(s){const S=tmStocks(),x=S[s];if(!x)return;document.querySelectorAll('.xpv.tmp').forEach(xpClose);
   const hot=tmHotSet(),of=L=>L.map(t=>{const b=tmBuild(t,S).br.find(b=>b.st.some(y=>y.s===s));return b&&{t,b,me:b.st.find(y=>y.s===s)}}).filter(Boolean),mine=of(TMD),us=of(TMU),foc=tmFoc(s),top=foc[0]&&foc[0][1]?foc[0]:null,cur=mine.find(a=>a.t.n===tmSel&&!a.b.etc)||mine.find(a=>foc[0]&&a.t.n===foc[0][0])||mine.find(a=>!a.b.etc)||mine[0];mine.sort((a,b)=>tmFocV(s,b.t.n)-tmFocV(s,a.t.n));
@@ -2837,11 +2855,12 @@ function tmPop(s){const S=tmStocks(),x=S[s];if(!x)return;document.querySelectorA
   const rel=TMR.filter(r=>r[0]===s||r[1]===s).map(r=>({s:r[0]===s?r[1]:r[0],k:r[2],w:r[3],u:r[4]})).filter(r=>S[r.s]),peers=cur&&!cur.b.etc?cur.b.st.filter(y=>y.s!==s&&!rel.some(r=>r.s===y.s)).sort((a,b)=>(hot.has(b.s)-hot.has(a.s))||b.cap-a.cap).slice(0,rel.length?4:6):[];
   const v=document.createElement('div');v.className='xpv tmp';v.dataset.stk=s;v.setAttribute('role','dialog');v.setAttribute('aria-label',x.n);
   v.innerHTML=`<header><b>${esc(x.n)} ${x.ch==null?'':`<span class="sm ${x.ch>=0?'up':'dn'}">${pct(x.ch,1)}</span>`}</b><button type="button" data-x aria-label="닫기">✕</button></header><div class="xpc">${one?`<p class="d1">${esc(one)} ${tmSrc(ev.me.url)}</p>`:TMP[s]?`<p class="d1">${esc(TMP[s])}</p>`:''}${TCL&&TCL[s]&&!top?`<p class="dn1">분류 <b>${esc(TCL[s][0]+(TCL[s][2]?' · '+TCL[s][2]:''))}</b>${TCL[s][3]?` <span class="sm">${esc(TCL[s][3])}</span>`:''}</p>`:''}${top?`<p class="dn1">최근 가장 부각된 테마 <b>${esc(top[0])}</b> <span class="sm">재료·리뷰 ${top[2]}일, 마지막 ${esc(D(top[3]))}</span></p>`:''}${g?`<p class="dn1" title="${esc(D(TMG.from))}부터 쌓인 마감 리뷰 ${TMG.days}일 기준">${esc(g.t)}${tmRo(g.t)} 묶인 날 <b>${g.v[0]}일</b>, 최근 ${esc(D(g.v[1]))} <span class="sm">(${esc(D(TMG.from).slice(5))}부터 마감 리뷰 ${TMG.days}일 중)</span></p>`:''}
+  <div data-tnw="${esc(s)}" data-n="${esc(x.n)}"></div>
   <h3>재료${nw.length?` ${nw.length}건 (${tmSpan()})`:''}</h3>${nw.length?`<ul class="nw">${nw.slice(0,5).map(nl).join('')}</ul>${nw.length>5?`<details class="nwd"><summary>+${nw.length-5}건 더 보기</summary><ul class="nw">${nw.slice(5).map(nl).join('')}</ul></details>`:''}`:`<p class="mut sm" style="margin:0">${tmSpan()?tmSpan()+' 안에 잡힌 재료가 없습니다.':'재료 기록을 받지 못했습니다.'}</p>`}
   ${rel.length?`<h3>연관기업</h3><ul class="rl">${rel.map(r=>`<li><i>${esc(r.k)}</i><span><button type="button" data-s="${esc(r.s)}">${esc(S[r.s].n)}</button><small>${esc(r.w)}</small></span>${tmSrc(r.u)}</li>`).join('')}</ul>`:''}${peers.length?`<h3>같은 분류 (${esc(cur.t.n)} · ${esc(cur.b.n)})</h3><div class="tmchips">${peers.map(y=>`<button type="button" data-s="${esc(y.s)}">${esc(y.n)}</button>`).join('')}</div>`:''}
   ${us.length?`<h3>미국 종목</h3><div class="tmchips">${us.map(a=>`<button type="button" data-t="${esc(a.t.n)}">${esc(a.t.n)}</button>`).join('')}</div>`:''}${mine.length?`<h3>테마${top?' (최근 부각된 순)':''}</h3><div class="tmchips">${mine.map(a=>`<button type="button" class="on" data-t="${esc(a.t.n)}">${esc(a.t.n)}</button>`).join('')}</div>`:''}
   <a class="nv" href="https://finance.naver.com/item/fchart.naver?code=${encodeURIComponent(s)}" target="_blank" rel="noopener noreferrer">네이버증권에서 차트 보기</a></div>`;
-  v.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)tmPop(b.dataset.s);else{xpClose(v);if(b.dataset.t)stkTheme(b.dataset.t)}});document.body.appendChild(v);v.querySelector('[data-x]').focus()}
+  v.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)tmPop(b.dataset.s);else{xpClose(v);if(b.dataset.t)stkTheme(b.dataset.t)}});document.body.appendChild(v);tmTodayFill();newsLoad();v.querySelector('[data-x]').focus()}
 /* 종목 창 연동: 어느 화면이든 종목 이름만 따로 적힌 곳을 찾아 표시해 두고, 누르면 테마맵과 같은 종목 창을 엽니다.
    화면마다 따로 붙이지 않으므로 새로 그려진 목록이나 크게 보기 창에도 그대로 적용됩니다. 버튼·링크·표 머리글과 미국 종목 줄은 원래 동작을 지킵니다. */
 let stkH=null,stkNm=new Map(),stkQ=new Set(),stkT=0,stkN=0;
@@ -3452,9 +3471,9 @@ function whyText(t,names,until){const f=freshMat(t,until);if(f)return{t:f.h.head
   return{t:null,nr:!!SNEWS,msg:!SNEWS?'강세 이유를 불러오는 중입니다':'오늘과 최근 3거래일 뉴스에서 뚜렷한 재료를 찾지 못했습니다. 뉴스 없이 수급으로 오른 흐름일 수 있습니다'}}
 /* 실시간 주도 테마를 보는 동안에는 1분마다 새 기사만 받아 이어 붙입니다(늦게 들어오는 기사가 있어 10분 겹쳐 받음) */
 let snDay='';
-function newsLoad(){const live=route==='themes-live'&&tfFast(viewDate());if(liveState!=='live'||Date.now()-snAt<(live?50e3:10*60000))return;snAt=Date.now();
-  const d=KD||kDay(0),had=snDay===d&&SNEWS&&SNEWS.length?SNEWS:null,mx=had?had.reduce((m,x)=>{const t=String(x.published||'').slice(11,16);return t>m?t:m},''):'',mt=mx?tmn(mx)-10:0;
-  getJ('/api/sector-stock-news?date='+d+(mt>0?`&since=${pad2(Math.floor(mt/60))}:${pad2(mt%60)}`:''),30000).then(r=>{if(r&&Array.isArray(r.items)){if(r.since&&had){const ids=new Set(r.items.map(x=>x.id));SNEWS=had.filter(x=>!ids.has(x.id)).concat(r.items)}else if(!r.since)SNEWS=r.items;snDay=d;if(route==='today')modePanel();if(route==='themes-live')themeFlow()}}).catch(()=>{})}
+function newsLoad(){const live=route==='themes-live'&&tfFast(viewDate());const d=KD||kDay(0);if(liveState!=='live'||Date.now()-snAt<(live||snDay===d&&document.querySelector('.xpv.tmp')?50e3:tfFast(d)?110e3:10*60000))return;snAt=Date.now();
+  const had=snDay===d&&SNEWS&&SNEWS.length?SNEWS:null,mx=had?had.reduce((m,x)=>{const t=String(x.published||'').slice(11,16);return t>m?t:m},''):'',mt=mx?tmn(mx)-10:0;
+  getJ('/api/sector-stock-news?date='+d+(mt>0?`&since=${pad2(Math.floor(mt/60))}:${pad2(mt%60)}`:''),30000).then(r=>{if(r&&Array.isArray(r.items)){if(r.since&&had){const ids=new Set(r.items.map(x=>x.id));SNEWS=had.filter(x=>!ids.has(x.id)).concat(r.items)}else if(!r.since)SNEWS=r.items;snDay=d;clsToday();tmTodayFill();if(route==='today')modePanel();if(route==='themes-live')themeFlow()}}).catch(()=>{})}
 /* 오늘 관련 뉴스가 없을 때만 직전 3거래일(주말 제외) 뉴스를 한 번 받습니다 */
 function newsPrev(){if(SNP||snpAt&&Date.now()-snpAt<30*60000||liveState!=='live')return;snpAt=Date.now();const ds=[];for(let o=1;ds.length<3&&o<10;o++){const d=kDay(o),w=new Date(d+'T12:00:00Z').getUTCDay();if(w&&w<6)ds.push(d)}
   Promise.all(ds.map(d=>getJ('/api/sector-stock-news?date='+d,30000).catch(()=>null))).then(rs=>{SNP=rs.flatMap(r=>r&&Array.isArray(r.items)?r.items:[]);if(route==='today')modePanel();if(route==='themes-live')themeFlow()})}
@@ -4462,7 +4481,7 @@ $('#sgSum').addEventListener('click',e=>{const a=e.target.closest('[data-sgj]');
 $('#sgCards').addEventListener('click',e=>{if(!isPC)return;const p=e.target.closest('.sg p.sm.mut');if(p)p.classList.toggle('open')});
 let lw=0;const ro=new ResizeObserver(()=>{const w=innerWidth;if(w===lw)return;lw=w;if(route==='watch')selView(wTab);if(route==='rotation')rotation();if(route==='strategy')strat();if(route==='flows')flows();if(route==='signals')signals();if(route==='funds')funds();if(route==='today')modePanel();if(route==='fear')fearView();if(route==='drawdown')ddDetail()});ro.observe(document.body);
 function tick(){A.forEach(a=>{if(a.fix)return;const x=a.h.at(-1)*(1+(Math.random()-.5)*a.v*2);a.h.push(x);a.h.shift();a.t=Date.now()});tape();if(route==='watch'){watchList(wTab);selView(wTab)}if(route==='today')today()}
-setInterval(tick,3000);setInterval(()=>{if(route==='calendar')cal();if(route==='themes-live')themeFlow();if(route==='catalysts')catView();if(route==='flows')flows();if(route==='today'){market2();modePanel()}if(route==='us')us2()},60000);
+setInterval(tick,3000);setInterval(()=>{newsLoad();if(route==='calendar')cal();if(route==='themes-live')themeFlow();if(route==='catalysts')catView();if(route==='flows')flows();if(route==='today'){market2();modePanel()}if(route==='us')us2()},60000);
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>

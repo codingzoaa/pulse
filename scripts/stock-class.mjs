@@ -46,10 +46,12 @@ const BLANK=/^(기업 ?인수 ?합병|금융 ?지원 ?서비스|지주(회사|�
 const SPAC=/스팩\d*호?$|기업인수목적/;
 const guess=(s,sec)=>{const p=P.map?.[s]||'',use=p&&!BLANK.test(p.trim())?p:'',f=BYSEC[sec],m=use&&PROD.find(x=>x[1].test(use)&&!(x[0]==='AI·소프트웨어'&&/^(건강|생명)/.test(sec)))?.[0];if(/(?<!블)리츠$/.test(NAME[s])||sec==='운송인프라'&&/인프라$/.test(NAME[s]))return['부동산·리츠','업종 기준'];if(FIRM.has(sec)&&f)return[f,'업종 기준'];if(m)return[m,'주요제품 기준'];return/지주/.test(p.slice(0,8))?['지주사','주요제품 기준']:f?[f,'업종 기준']:null};
 const from=new Date(Date.parse(today)-14*864e5).toISOString().slice(0,10),LABEL={'전자장비와기기':'전자장비·기기','섬유,의류,신발,호화품':'섬유·의류','생명과학도구및서비스':'생명과학 도구·서비스','건강관리장비와용품':'의료장비·용품','건강관리업체및서비스':'의료 서비스','건강관리기술':'의료 기술','디스플레이장비및부품':'디스플레이 장비·부품','컴퓨터와주변기기':'컴퓨터·주변기기','방송과엔터테인먼트':'방송·엔터','게임엔터테인먼트':'게임','상업서비스와공급품':'상업 서비스','가정용기기와용품':'가정용 기기','에너지장비및서비스':'에너지 장비','호텔,레스토랑,레저':'호텔·외식·레저','레저용장비와제품':'레저용품','양방향미디어와서비스':'온라인 플랫폼','식품과기본식료품소매':'식료품 유통','종이와목재':'종이·목재','석유와가스':'석유·가스','우주항공과국방':'항공·방산','반도체와반도체장비':'반도체 장비·부품','항공화물운송과물류':'물류','무역회사와판매업체':'무역·유통','다각화된소비자서비스':'소비자 서비스','인터넷과카탈로그소매':'온라인 쇼핑','백화점과일반상점':'백화점·상점','도로와철도운송':'육상 운송'},RAW={},SEC={},NAME={},map={},stat={};
+const OLD=(await readFile(`${DIR}/stock-class.json`,'utf8').then(JSON.parse).catch(()=>null))?.map||{};
 for(const x of S){RAW[x.symbol]=x.sector||'';SEC[x.symbol]=LABEL[x.sector]||x.sector||'기타';NAME[x.symbol]=x.name}
 const one=s=>{const ip=P.ipo?.[s];if(ip&&ip[1]>=from&&ip[1]<=today)return['신규상장','n','',`${ip[1]} 상장`];
-  const f=F.map[s]?.[1];if(f)return f[1]>0?[f[0],'f',f[4]||sub(f[0],s),f[5]||'']:[f[0],'t','','주요제품 기준'];
-  const m=[...(mem[s]||[])].sort((a,b)=>hot(b)-hot(a))[0];if(m)return[m,'t',sub(m,s),''];
+  const f=F.map[s]?.[1];if(f&&(f[1]>0||OLD[s]?.[1]==='t'))return f[1]>0?[f[0],'f',f[4]||sub(f[0],s),f[5]||'']:[f[0],'t','','주요제품 기준'];
+  // 직접 부각된 기사가 없는 종목은 지난 분류가 아직 맞으면 그대로 둡니다. 다른 종목의 기사 때문에 분류가 날마다 바뀌지 않게 합니다.
+  const o=OLD[s],m=o&&o[1]==='t'&&mem[s]?.has(o[0])?o[0]:[...(mem[s]||[])].sort((a,b)=>hot(b)-hot(a))[0];if(m)return[m,'t',sub(m,s),''];
   if(SPAC.test(NAME[s]))return['스팩','u','',''];
   const g=guess(s,RAW[s]);return g?[g[0],'p',SEC[s],g[1]]:['업종 분류','u',SEC[s],'']};
 for(const{symbol:s}of S){let v=one(s);if(!/0$/.test(s)&&SEC[s.slice(0,5)+'0']){const c=one(s.slice(0,5)+'0');if(v[1]!=='f'&&v[1]!=='n')v=c}map[s]=v;stat[v[1]]=(stat[v[1]]||0)+1}
