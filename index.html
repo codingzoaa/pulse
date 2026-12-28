@@ -3576,10 +3576,11 @@ function newsList(L){return`<ol class="iss nl">${L.map(i=>`<li><span class="sm m
 const issChips=i=>(i.s||[]).map(id=>{const a=byId(id),c=chg(a);return`<span class="chip">${esc(a.n)} <b class="${c>=0?'up':'dn'}">${pct(c)}</b></span>`}).join('')+(i.x||[]).map(([n,c])=>`<span class="chip">${esc(n)} <b class="${c>=0?'up':'dn'}">${pct(c,1)}</b></span>`).join('');
 function flowBlock(){const m=MK[tdFm],s=sessionPts(),pts=m.intra.slice(0,s.n),Lp=pts.at(-1),lab=pts.map(p=>{const t=540+p.t;return`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`});
   return{lab,pts,Lp,live:s.live}}
-// 나스닥100 선물(Yahoo 5분 지연 시세)을 수급 차트의 각 시각에 맞춥니다. 그 시각 이전의 마지막 값을 쓰고, 아직 받지 못한 시각은 비워 둡니다.
-function nqAlign(pts){const r=LXM&&Array.isArray(LXM.rows)&&LXM.rows.find(x=>x.id==='nasdaqFutures'),S=r&&Array.isArray(r.series)?r.series:[];
-  if(!pts.length||!(r&&r.previousClose>0)||!S.length)return null;const k=new Date(Date.now()+324e5),base=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate());
-  let j=-1;return pts.map(p=>{const at=base+p.t*6e4;while(j+1<S.length&&S[j+1].at<=at)j++;const q=S[j];return q&&at-q.at<=6e5?(q.value/r.previousClose-1)*100:null})}
+// 나스닥100 선물(Yahoo, 약 10분 지연)을 수급 차트의 각 시각에 맞춥니다. 그 시각 이전의 마지막 값을 쓰고, 아직 받지 못한 시각은 비워 둡니다. 중간에 봉이 빠진 곳은 30분까지 앞 값으로 잇습니다.
+// 서버가 국내 정규장(09:00~15:30)에 맞춰 잘라 준 krSessions를 수급 자료와 같은 날짜로 쓰고, 없으면 하루치 시세선을 씁니다.
+function nqAlign(pts){const r=LXM&&Array.isArray(LXM.rows)&&LXM.rows.find(x=>x.id==='nasdaqFutures'),day=(LXD&&LXD.details&&LXD.details.date)||kstNow().date,K=r&&r.krSessions&&r.krSessions[day],S=K&&Array.isArray(K.series)?K.series:r&&Array.isArray(r.series)?r.series:[],pc=K?K.previousClose:r&&r.previousClose;
+  if(!pts.length||!(pc>0)||!S.length)return null;const base=Date.parse(day+'T09:00:00+09:00');
+  let j=-1;return pts.map(p=>{const at=base+p.t*6e4;while(j+1<S.length&&S[j+1].at<=at)j++;const q=S[j];return q&&at-q.at<=(S[j+1]?18e5:6e5)?(q.value/pc-1)*100:null})}
 // ---------- 외국인 통합 수급 (코스피 현물 × KOSPI200 선물) ----------
 // 원시 장 누적값(foreignFlowHistory)과 선물 5분봉(kospi200Futures)만 쓴다. 결측은 null로 두고 0이나 임의 값으로 채우지 않는다.
 let fgOn=false,fgView='cum',fgHide=new Set(['spot','futures','call','put']),fgFormula='opt',fgWin=30,fgPrevFm=null,fgKey=null;
@@ -4160,7 +4161,7 @@ function modePanel(){
     t=`코스피 ${pct(chg(k))}, 외국인 ${Math.abs(Lp.f).toLocaleString()}억 ${Lp.f<0?'순매도':'순매수'}`;
     h=sect('지수 등락 · 공탐지수',`${live?esc(lab.at(-1))+' 기준':'장 마감 기준'} · 상승·보합·하락 종목 수와 장중 추이`,topRow())
      +(fgOn?fgSect():sect('<button type="button" class="ivbt" title="투자자별 매매동향 보기">수급과 지수 흐름<i>매매동향 ›</i></button>',flowHead(Lp,live?esc(lab.at(-1))+' 기준':'장 마감 기준','x','nq')+'<br>'+INV.map(v=>tdTg(v.k,`<b style="color:${v.c}">${v.n} ${esc(eok(Lp[v.k]))}</b>`)).join(' · '),
-       `<div class="cbr">${fgBtn()}${cbBtn('tdFlow')}</div><svg class="chart" id="tdFlow" role="img" aria-label="투자자별 순매수와 지수 흐름"></svg>${infHTML('flow',`${tdFv==='cum'?'선은 장 시작부터 누적 순매수, 점선은 지수 등락률입니다.':'막대는 5분마다의 순매수 변화량, 점선은 지수 등락률입니다.'} 보라색 선은 나스닥100 선물의 전일 대비 등락률로, 야후 파이낸스 지연 시세라 15~25분쯤 늦게 따라옵니다. 위 줄의 이름을 누르면 그 선을 켜고 끌 수 있습니다. 수급은 ${fScope()} 기준입니다${fScope()==='KRX+NXT 통합'?'':'(NXT 포함 확정값은 투자자 수급의 일별표)'}.`)}`,
+       `<div class="cbr">${fgBtn()}${cbBtn('tdFlow')}</div><svg class="chart" id="tdFlow" role="img" aria-label="투자자별 순매수와 지수 흐름"></svg>${infHTML('flow',`${tdFv==='cum'?'선은 장 시작부터 누적 순매수, 점선은 지수 등락률입니다.':'막대는 5분마다의 순매수 변화량, 점선은 지수 등락률입니다.'} 보라색 선은 나스닥100 선물의 전일 대비 등락률로, 야후 파이낸스 지연 시세라 10~15분쯤 늦게 따라옵니다. 위 줄의 이름을 누르면 그 선을 켜고 끌 수 있습니다. 수급은 ${fScope()} 기준입니다${fScope()==='KRX+NXT 통합'?'':'(NXT 포함 확정값은 투자자 수급의 일별표)'}.`)}`,
        '<div class="tgs">'+tgl('fm',tdFm,[['kospi','코스피'],['kosdaq','코스닥']])+tgl('fv',tdFv,[['cum','누적'],['d5','5분 변화']])+'</div>')).replace('<section class="ph"','<section class="ph" data-cbk="tdFlow"')
      +sect('비차익 프로그램 흐름',flowHead(Lp,live?esc(lab.at(-1))+' 기준':'장 마감 기준','gx','gnq')+'<br>'+tdTg('pg',`<b>비차익 누적</b> <b class="${Lp.pg>=0?'up':'dn'}">${esc(eok(Lp.pg))}</b>`)+` · 외국인 현물과 ${Math.sign(Lp.pg)===Math.sign(Lp.f)?'같은':'반대'} 방향`,`<div class="cbr">${cbBtn('tdProg')}</div><svg class="chart sh" id="tdProg" role="img" aria-label="비차익 프로그램 순매수"></svg>${infHTML('prog',`${tdFv==='cum'?'선은 장 시작부터 누적 비차익 순매수, 점선은 지수 등락률입니다.':'막대는 5분마다의 비차익 순매수 변화량, 점선은 지수 등락률입니다.'} 보라색 선은 나스닥100 선물(지연 시세)입니다. 위 줄의 이름을 누르면 그 선을 켜고 끌 수 있습니다.`)}`,
        '<div class="tgs">'+tgl('fm',tdFm,[['kospi','코스피'],['kosdaq','코스닥']])+tgl('fv',tdFv,[['cum','누적'],['d5','5분 변화']])+'</div>').replace('<section class="ph"','<section class="ph" data-cbk="tdProg"')
