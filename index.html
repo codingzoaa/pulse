@@ -207,9 +207,9 @@ svg.zm{touch-action:pan-y;cursor:grab;user-select:none}
 .iss{list-style:none;margin:0;padding:0}.iss li{padding:14px 0;border-bottom:1px solid var(--line)}
 .chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);padding:4px 10px;font-size:14px}
 .movers{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 24px;margin-top:12px}.movers>div{border-top:3px solid var(--ink);padding:10px 0 14px}
-.lc2h{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px}.lcal2{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.mg-h.lc2h{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px}.lcal2{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .lc2{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:54px;padding:6px 7px;border:0;border-left:4px solid hsl(var(--h) 60% 50%);background:color-mix(in srgb,hsl(var(--h) 60% 50%) 10%,var(--bg));font:inherit;color:var(--ink);text-align:left;cursor:pointer;min-width:0}
-.lc2 i{font-style:normal;font-size:12px;color:var(--mut)}.lc2 b{font-size:13px;line-height:1.25;word-break:keep-all;letter-spacing:-.3px}@media(max-width:420px){.lc2{padding:5px 4px 5px 5px;border-left-width:3px}.lc2 b{font-size:12px}}.lc2.empty{background:none;border-left-color:transparent;cursor:default}.lc2.sel{outline:2px solid var(--ink);outline-offset:-2px}.lc2.td i{color:var(--acc);font-weight:700}
+.lc2 i{font-style:normal;font-size:12px;color:var(--mut)}.lc2 b{font-size:13px;line-height:1.25;word-break:keep-all;letter-spacing:-.3px}@media(max-width:420px){.lc2{padding:5px 4px 5px 5px;border-left-width:3px}.lc2 b{font-size:12px}}.lc2.empty{background:none;border-left-color:transparent;cursor:default}.lc2 b.t2{display:flex;align-items:baseline;gap:5px}.lc2 b.t2::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:hsl(var(--h) 60% 50%)}@media(max-width:640px){.lc2 b.t2{display:block}.lc2 b.t2::before{display:none}.lc2 b.t2+b.t2{margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}}.lcg .row{gap:10px}.lcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 32px}.lc2.sel{outline:2px solid var(--ink);outline-offset:-2px}.lc2.td i{color:var(--acc);font-weight:700}
 .lcd{background:var(--soft);padding:12px 14px;margin-top:10px}.lcd h3{margin:2px 0 6px}
 .sldet{background:var(--soft);padding:12px 14px;margin:10px 0}.sldet h3{margin:0 0 6px}.slx{cursor:pointer}
 .roq{font-size:14px;line-height:1.6;margin:0;padding:4px 0;border-bottom:1px solid var(--line)}.roq b{display:inline-block;min-width:36px}
@@ -872,7 +872,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
   <div class="wrap">
     <p class="mut sm">섹터 · 강세 섹터 캘린더</p>
     <h1 id="scTitle">강세 섹터 캘린더</h1>
-    <p class="sm mut">날마다 주도주 기준(대금·등락률)을 넘은 종목 가운데 거래대금이 가장 많이 몰린 테마와 그 종목들입니다. 등락률이 아니라 돈이 기준입니다.</p>
+    <p class="sm mut">날마다 주도주 기준(대금·등락률)을 넘은 종목 가운데 거래대금이 가장 많이 몰린 테마와 그 종목들입니다. 등락률이 아니라 돈이 기준이고, 2위 테마에 몰린 돈이 1위의 60% 이상인 날은 둘 다 보여 줍니다.</p>
     <div class="chips" id="leadFreq" style="margin:12px 0"></div>
     <div class="mg-h lc2h"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span></div><div class="lcal2 num" id="leadCal"></div><div id="leadDay"></div>
     <p class="sm mut" data-live="마켓노트 서버의 거래대금 상위 종목 스냅샷으로 계산했습니다." style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
@@ -929,7 +929,7 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
         <div class="tabs" id="smView" role="group" aria-label="보기"><button type="button" aria-pressed="true" data-v="theme">테마맵</button><button type="button" aria-pressed="false" data-v="heat">등락률 섹터맵</button></div>
         <div class="tmq" id="tmQBox"><input id="tmQ" type="search" autocomplete="off" placeholder="우주, 로봇, 엔비디아, 종목 이름" aria-label="테마, 미국 종목, 국내 종목 이름 찾기"><div id="tmHit" hidden></div></div>
       </div>
-      <div class="tmsel" id="tmSelBox"><h2>미국 종목으로 찾기</h2><div class="tmchips" id="tmUs"></div><h2>테마</h2><div class="tmchips" id="tmList"></div><h2 id="tmEtcH" hidden>테마가 없는 종목 (이슈·실적·업종)</h2><div class="tmchips" id="tmEtc"></div></div>
+      <div class="tmsel" id="tmSelBox"><h2>미국 종목으로 찾기</h2><div class="tmchips" id="tmUs"></div><h2>테마</h2><div class="tmchips" id="tmList"></div><h2 id="tmEtcH" hidden>사업이 없는 종목</h2><div class="tmchips" id="tmEtc"></div></div>
     </div>
     <div id="tmBox">
       <div class="tm2">
@@ -2550,10 +2550,13 @@ function leaders(){
 }
 let leadSel=null;
 const secHue=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))%360;return h};
+/* 그날의 주도 섹터는 1개나 2개입니다. 2위 테마에 몰린 돈이 1위의 60% 이상일 때만 함께 주도한 것으로 봅니다. */
+const LEAD2=.6;
+function leadPick(G){const L=G.filter(x=>!noLead(x.t)),P=(L.length?L:G).filter((x,i,a)=>!i||i===1&&!noLead(x.t)&&x.amt>=a[0].amt*LEAD2).map(x=>({t:x.t,amt:x.amt,st:x.st.slice(0,3).map(y=>[y.n,y.ch,y.amt])}));return{t:P[0]?P[0].t:'해당 없음',st:P[0]?P[0].st:[],g:P}}
 function leadCal(){
-  const L=LEAD.map(x=>({...x}));const td=new Date();td.setHours(0,0,0,0);
-  [['today',1],['prev',2]].forEach(([k,back])=>{const e=L[L.length-back];if(!e)return;const lg=leadersOf(LD[k]),g=lg.find(x=>!noLead(x.t))||lg[0];if(g){e.t=g.t;e.st=g.st.slice(0,3).map(x=>[x.n,x.ch,x.amt])}else{e.t='해당 없음';e.st=[]}});
-  const fr={};L.forEach(l=>{if(l.t!=='해당 없음')fr[l.t]=(fr[l.t]||0)+1});
+  const L=LEAD.map(x=>({...x,g:x.g||[{t:x.t,st:x.st}]}));const td=new Date();td.setHours(0,0,0,0);
+  [['today',1],['prev',2]].forEach(([k,back])=>{const e=L[L.length-back];if(!e)return;Object.assign(e,leadPick(leadersOf(LD[k])))});
+  const fr={};L.forEach(l=>l.g.forEach(x=>{if(x.t!=='해당 없음')fr[x.t]=(fr[x.t]||0)+1}));
   {const top=Object.entries(fr).filter(([t])=>t!=='기타').sort((a,b)=>b[1]-a[1])[0];$('#scTitle').textContent=top?`최근 ${L.length}거래일 중 ${top[1]}번, ${top[0]}${jo(top[0],'이','가')} 주도 섹터였습니다`:'강세 섹터 캘린더'}
   $('#leadFreq').innerHTML=Object.entries(fr).sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<span class="chip" style="border-left:4px solid hsl(${secHue(t)} 60% 50%)"><b>${esc(t)}</b> ${c}회</span>`).join('');
   if(!L.length){$('#leadCal').innerHTML='<p class="mut">데이터 없음</p>';$('#leadDay').innerHTML='';return}
@@ -2561,10 +2564,10 @@ function leadCal(){
   const cells=[];for(let i=0;i<(L[0].d.getDay()+6)%7;i++)cells.push('<span class="lc2 empty"></span>');
   L.forEach((l,ix)=>{if(ix&&(l.d-L[ix-1].d)>86400000*1.5){let g=new Date(L[ix-1].d);g.setDate(g.getDate()+1);while(g<l.d){if(g.getDay()%6)cells.push(`<span class="lc2 empty"><i>${g.getDate()}</i></span>`);g.setDate(g.getDate()+1)}}
     const k=key(l.d),none=l.t==='해당 없음',isT=l.d.getTime()===td.getTime();
-    cells.push(`<button type="button" class="lc2${k===leadSel?' sel':''}${isT?' td':''}" data-d="${k}" style="--h:${none?0:secHue(l.t)}"><i>${l.d.getMonth()+1}.${l.d.getDate()}</i><b class="${none?'mut':''}">${esc(none?'–':l.t)}</b></button>`)});
+    cells.push(`<button type="button" class="lc2${k===leadSel?' sel':''}${isT?' td':''}" data-d="${k}" style="--h:${none?0:secHue(l.t)}"><i>${l.d.getMonth()+1}.${l.d.getDate()}</i>${none?'<b class="mut">–</b>':l.g.map(x=>`<b${l.g.length>1?` class="t2" style="--h:${secHue(x.t)}"`:''}>${esc(x.t)}</b>`).join('')}</button>`)});
   $('#leadCal').innerHTML=cells.join('');
   const l=L.find(x=>key(x.d)===leadSel),wk=['일','월','화','수','목','금','토'];
-  $('#leadDay').innerHTML=l?`<div class="lcd"><p class="sm mut">${l.d.getMonth()+1}.${l.d.getDate()} (${wk[l.d.getDay()]}) 주도 섹터</p><h3>${esc(l.t)}</h3>${l.st.length?l.st.map(([n,c,a])=>`<div class="row num"><b class="nm">${esc(n)}</b><span><span class="up">${limS(c,1,'')}</span>${a?` <span class="mut">${a.toLocaleString()}억</span>`:''}</span></div>`).join(''):'<p class="sm mut">기준을 넘은 종목이 없습니다.</p>'}</div>`:'';
+  $('#leadDay').innerHTML=l?`<div class="lcd"><p class="sm mut">${l.d.getMonth()+1}.${l.d.getDate()} (${wk[l.d.getDay()]}) 주도 섹터</p>${l.st.length?`<div class="lcg">${l.g.map(x=>`<div><h3>${esc(x.t)}${x.amt?` <span class="sm mut num">${amtF(x.amt)}</span>`:''}</h3>${x.st.map(([n,c,a])=>`<div class="row num"><b class="nm">${esc(n)}</b><span><span class="up">${limS(c,1,'')}</span>${a?` <span class="mut">${a.toLocaleString()}억</span>`:''}</span></div>`).join('')}</div>`).join('')}</div>`:'<h3>해당 없음</h3><p class="sm mut">기준을 넘은 종목이 없습니다.</p>'}</div>`:'';
 }
 $('#leadCal').addEventListener('click',e=>{const b=e.target.closest('button.lc2');if(!b)return;leadSel=b.dataset.d;leadCal()});
 $('#ldTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ldDay=b.dataset.v;leaders()});
@@ -2686,11 +2689,11 @@ const t2s=t=>{for(const[re,x]of T2S)if(re.test(t))return x;return null};
 async function smapLoad(){thmLoad();mwLoad();if(SMAP||SMAPst)return;SMAPst=1;try{const [r,f]=await Promise.all([fetch('data/stock-sectors.json',{cache:'no-cache'}),fetch('data/stock-flags.json',{cache:'no-cache'}).catch(()=>null)]);if(f&&f.ok){const j=await f.json();SFLAG={asOf:j.asOf,set:new Set([...(j.hwangi||[]),...(j.halt||[])])};mwFlags()}if(r.ok){SMAP=(await r.json()).map||{};if(route==='sector-map')secMap()}}catch{}SMAPst=SMAP?2:0}
 const smSkip=x=>/스팩/.test(x.n)||/(\d?우[A-C]?|우\(전환\))$/.test(x.n)||(x.s&&!/0$/.test(x.s))||/ETN|ETF/.test(x.n)||/^(KODEX|TIGER|ACE|RISE|PLUS|SOL|HANARO|KOSEF|ARIRANG|KBSTAR|TIMEFOLIO|KIWOOM|KoAct|WON|BNK|1Q|UNICORN|히어로즈|파워|마이다스|에셋플러스|TRUSTON|VITA|FOCUS|ITF|DAISHIN343)\s/.test(x.n)||(SFLAG&&SFLAG.set.has(x.n))||(Number.isFinite(x.cap)&&x.cap>0&&x.cap<1000);
 /* 종목 분류는 모든 화면이 data/stock-class.json(테마맵 기준, 배포 때마다 새로 계산)을 씁니다. 항목은 [분류, 근거 종류, 세부, 설명]이고, 여기 없는 종목(ETF 등)만 서버 분류를 씁니다. */
-var TCL=null,tclAt=0,TCLE=[],SV0={};
+var TCL=null,tclAt=0,TCLE=[],TCLA=[],SV0={};
 let clsP=null;// 동시에 불러도 한 번만 받고, 모두 같은 결과를 기다립니다
 function clsLoad(){if(TCL&&Date.now()-tclAt<36e5)return Promise.resolve();return clsP??=clsGet().finally(()=>clsP=null)}
-async function clsGet(){const j=await fetch('data/stock-class.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);if(j&&j.map){TCL=j.map;TCLE=j.etc||[];tclAt=Date.now();if(TMD)tmEtc()}}
-/* 함께 움직이는 테마가 아니라 남은 종목을 모은 묶음(신규상장·이슈·실적·업종)은 종목은 보여 주되 주도 1위로 부르지 않습니다. */
+async function clsGet(){const j=await fetch('data/stock-class.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);if(j&&j.map){TCL=j.map;TCLE=j.etc||[];TCLA=j.add||[];tclAt=Date.now();if(TMD)tmEtc()}}
+/* 함께 움직이는 테마가 아니라 남은 종목을 모은 묶음(신규상장·스팩)은 종목은 보여 주되 주도 1위로 부르지 않습니다. */
 function noLead(t){return t==='기타'||t==='신규상장'||(TCLE||[]).includes(t)}
 const clsNm=c=>c[0]==='업종 분류'?c[2]||'기타':c[0];
 const clsOf=(sym,name,fb)=>SOVR[sym]||SOVR['n:'+name]||(TCL&&TCL[sym]?clsNm(TCL[sym]):fb);
@@ -2720,7 +2723,7 @@ function secMap(){smapLoad();
   const all=smScope==='all'?smAll():null,src=all||U.map(x=>({...x,t:secOf(x.s,x.n,'',x.t)})).filter(x=>!smSkip(x)),key=all?'cap':'amt';
   const L=src.filter(x=>(smMk==='all'||x.mk===smMk)&&(!smQ||x.n.toLowerCase().includes(smQ))),g={};L.forEach(x=>(g[x.t]??=[]).push(x));
   const nO=Object.keys(SOVR).length;
-  $('#smInfo').innerHTML=`${all?`전 종목 ${src.length.toLocaleString()}개 · 칸 크기는 시가총액${heatNote()?' · '+heatNote():''} · 우선주·스팩·ETF·투자주의환기·거래정지·시총 1,000억 미만 제외${SFLAG?'':' (환기·정지 목록 불러오는 중)'}`:`거래대금 상위 ${src.length}개 · 칸 크기는 거래대금`}${smScope==='all'&&!all?' · 전 종목 자료를 불러오는 중':''}${nO?` · 내가 수정한 분류 ${nO}개 <button type="button" class="xpb" id="smReset">모두 되돌리기</button>`:''}${smEditOn?' · <b>수정 모드</b>: 종목 칸을 누르면 섹터를 바꿀 수 있습니다':''}${all?(THM&&THM.map?`<br>🔥 최근 5거래일 강한 테마: ${THOT.slice(0,8).map(h=>`${esc(h.t)} ${pct(h.v,1)}`).join(' · ')||'없음'} · 종목은 종목 테마맵과 같은 분류로 묶습니다: 최근 가장 부각된 테마, 테마가 없으면 최근 이슈나 실적 · 평일 08:30과 16:40에 다시 분류합니다`:'<br>종목별 테마 자료를 모으는 중입니다. 장 마감 후 순서대로 수집해 며칠 안에 채워지며, 그 전까지 세부 섹터는 업종 기준으로 표시합니다.'):''}`;
+  $('#smInfo').innerHTML=`${all?`전 종목 ${src.length.toLocaleString()}개 · 칸 크기는 시가총액${heatNote()?' · '+heatNote():''} · 우선주·스팩·ETF·투자주의환기·거래정지·시총 1,000억 미만 제외${SFLAG?'':' (환기·정지 목록 불러오는 중)'}`:`거래대금 상위 ${src.length}개 · 칸 크기는 거래대금`}${smScope==='all'&&!all?' · 전 종목 자료를 불러오는 중':''}${nO?` · 내가 수정한 분류 ${nO}개 <button type="button" class="xpb" id="smReset">모두 되돌리기</button>`:''}${smEditOn?' · <b>수정 모드</b>: 종목 칸을 누르면 섹터를 바꿀 수 있습니다':''}${all?(THM&&THM.map?`<br>🔥 최근 5거래일 강한 테마: ${THOT.slice(0,8).map(h=>`${esc(h.t)} ${pct(h.v,1)}`).join(' · ')||'없음'} · 종목은 종목 테마맵과 같은 분류로 묶습니다: 최근 가장 부각된 테마, 부각된 적이 없으면 그 종목이 가진 테마나 주요제품으로 본 테마 · 평일 08:30과 16:40에 다시 분류합니다`:'<br>종목별 테마 자료를 모으는 중입니다. 장 마감 후 순서대로 수집해 며칠 안에 채워지며, 그 전까지 세부 섹터는 업종 기준으로 표시합니다.'):''}`;
   if(!L.length){$('#smTitle').textContent='등락률 섹터맵';$('#smap').innerHTML=`<p class="mut">${smQ?'찾는 종목이 없습니다.':'데이터 없음'}</p>`;return}
   const G=Object.entries(g).map(([t,st])=>{const w=st.reduce((a,x)=>a+(x[key]||0),0)||st.length;return{t,st:st.sort((a,b)=>(b[key]||0)-(a[key]||0)),w,amt:st.reduce((a,x)=>a+(x.amt||0),0),ch:st.reduce((a,x)=>a+x.ch*((x[key]||0)||1),0)/w}}).sort((a,b)=>b.w-a.w);
   const G3=G.filter(x=>x.st.length>=3&&!noLead(x.t)),GG=G3.length>=2?G3:G,best=[...GG].sort((a,b)=>b.ch-a.ch)[0],worst=[...GG].sort((a,b)=>a.ch-b.ch)[0];
@@ -2762,8 +2765,8 @@ function tmStocks(){const H=heatStocks(),o={};(Array.isArray(H)?H:[]).forEach(x=
 /* 신규 상장 테마: 거래소(KIND) 상장일이 최근 t.ipo일 안인 종목만, 상장일별 가지로 나눕니다. */
 function tmIpo(t,S){const v=calDate(),from=new Date(Date.parse(v+'T00:00:00Z')-t.ipo*864e5).toISOString().slice(0,10),g={};Object.entries(TMI).forEach(([s,[,d]])=>{if(S[s]&&d>=from&&d<=v)(g[d]??=[]).push(S[s])});
   const br=Object.keys(g).sort().reverse().map((d,i)=>({n:d.slice(5).replace('-','.')+' 상장',st:g[d],c:TMCOL[i%TMCOL.length]}));return{br,all:new Set(br.flatMap(b=>b.st.map(x=>x.s)))}}
-/* 테마에 속하지 않는 종목은 최근 이슈·실적·업종으로 나눈 묶음(cls)에 넣습니다. */
-function tmEtc(){for(let i=TMD.length-1;i>=0;i--)if(TMD[i].cls)TMD.splice(i,1);TCLE.forEach(n=>{if(!TMD.some(t=>t.n===n))TMD.push({n,ls:[],kw:[],cls:1})})}
+/* 테마맵에 없던 테마(add)는 새 테마로 넣고, 사업이 없어 테마를 정할 수 없는 종목(스팩)만 따로 묶습니다(cls). */
+function tmEtc(){for(let i=TMD.length-1;i>=0;i--)if(TMD[i].cls||TMD[i].add)TMD.splice(i,1);TCLA.forEach(n=>{if(!TMD.some(t=>t.n===n))TMD.push({n,ls:[],kw:[n],add:1})});TCLE.forEach(n=>{if(!TMD.some(t=>t.n===n))TMD.push({n,ls:[],kw:[],cls:1})})}
 function tmCls(t,S){const g={};Object.entries(TCL||{}).forEach(([s,c])=>{if(c[0]===t.n&&S[s])(g[c[2]||'종목']??=[]).push({...S[s],why:c[3]||''})});let L=Object.entries(g).sort((a,b)=>b[1].length-a[1].length);
   if(L.length>12){const r=L.slice(11).flatMap(x=>x[1]);L=[...L.slice(0,11),['그 밖의 업종',r]]}const br=L.map(([n,st],i)=>({n,st,c:TMCOL[i%TMCOL.length]}));return{br,all:new Set(br.flatMap(b=>b.st.map(x=>x.s)))}}
 function tmBuild(t,S){if(t.ipo)return tmIpo(t,S);if(t.cls)return tmCls(t,S);const M=THM&&THM.map||{},mem=new Set(Object.keys(M).filter(s=>S[s]&&M[s].some(x=>t.ls.includes(x)))),used=new Set(),br=[];
@@ -2772,7 +2775,8 @@ function tmBuild(t,S){if(t.ipo)return tmIpo(t,S);if(t.cls)return tmCls(t,S);cons
   /* 최근 부각 테마(stock-theme.json): 이 테마로 가장 부각된 종목은 LS증권 분류에 없어도 넣고, 다른 테마로 부각됐고 이 테마 재료가 없는 종목은 맨 아래 가지로 옮깁니다. */
   if(!t.us){const f=s=>tmFoc(s)[0];br.forEach(b=>{b.st=b.st.filter(x=>x.why||!tmAway(x.s,t)||void used.delete(x.s))});br.splice(0,br.length,...br.filter(b=>b.st.length));
     const g={};Object.keys(TMF).forEach(s=>{const x=f(s);if(S[s]&&!used.has(s)&&!mem.has(s)&&x&&x[0]===t.n){(g[x[1]?t.dyn?x[4]||'그 밖의 종목':'최근 부각':'주요제품 기준']??=[]).push(S[s]);used.add(s)}});Object.entries(g).sort((a,b)=>b[1].length-a[1].length).forEach(([n,st])=>br.push({n:br.length||t.dyn&&t.dyn.length?n:'종목',st}))}
-  if(!t.us&&TCL)Object.keys(TCL).forEach(s=>{if(S[s]&&TCL[s][0]===t.n)mem.add(s)});
+  /* 증권사 테마에도 최근 재료에도 없어 주요제품이나 업종으로 정한 종목. 새 테마는 업종별 가지로 나누고, 원래 있던 테마에서는 한 가지로 모읍니다. */
+  if(!t.us&&TCL){const g={};Object.keys(TCL).forEach(s=>{const c=TCL[s];if(!S[s]||c[0]!==t.n)return;if(c[1]==='p'&&!used.has(s)){(g[t.add?c[2]||'종목':'주요제품 기준']??=[]).push(S[s]);used.add(s)}mem.add(s)});if(t.add)Object.keys(g).forEach(k=>{if(g[k].length<3&&k!=='그 밖의 종목'){(g['그 밖의 종목']??=[]).push(...g[k]);delete g[k]}});Object.entries(g).sort((a,b)=>b[1].length-a[1].length).forEach(([n,st])=>{const b=br.find(b=>b.n===n);b?b.st.push(...st):br.push({n,st})})}
   const rest=[...mem].filter(s=>!used.has(s)),etc=rest.filter(s=>t.us||!tmAway(s,t)).map(s=>S[s]),away=rest.filter(s=>!t.us&&tmAway(s,t)).map(s=>S[s]);if(etc.length)br.push({n:br.length?'같이 묶임':'구성 종목',st:etc,etc:br.length>0});if(away.length)br.push({n:'다른 테마로 부각',st:away,etc:true});
   br.forEach((b,i)=>b.c=b.etc?'#7b8794':TMCOL[i%TMCOL.length]);return{br,all:new Set([...mem,...used])}}
 /* 종목의 부각 테마 [테마, 점수, 재료 일수, 마지막 날, 가지, 대표 제목], 점수 높은 순. 점수 0은 부각 기록이 없어 주요제품으로 잡은 것입니다. */
@@ -4278,7 +4282,7 @@ function lxIntra(){demoClear();const D=LXD&&LXD.details;LXB=null;if(!D)return;
 function lxLists(){
   if(LTOP){const cv=L=>L.map(x=>({n:x.n,t:x.t,ch:x.ch,amt:x.amt,mk:x.mk,s:x.sym}));LD.today=cv(LTOP.L);const ps=LTOP.snaps.at(-2);LD.prev=ps?cv(Object.values(ps.by)):[];
     U.length=0;LD.today.forEach(x=>U.push(x));NH.length=0;U.filter(x=>x.amt>=100&&x.ch>=29.5).forEach(x=>NH.push({...x,tag:'상한가'}));PRE.length=0;AFT.length=0;
-    LEAD.length=0;LTOP.snaps.slice(-20).forEach(q=>{const G=leadersOf(cv(Object.values(q.by)));LEAD.push({d:ymd2D(q.date),t:G[0]?G[0].t:'해당 없음',st:G[0]?G[0].st.slice(0,3).map(x=>[x.n,x.ch,x.amt]):[]})})}
+    LEAD.length=0;LTOP.snaps.slice(-20).forEach(q=>{const G=leadersOf(cv(Object.values(q.by)));LEAD.push({d:ymd2D(q.date),...leadPick(G)})})}
   /* 특징 테마: 거래대금 상위 종목을 테마맵 분류로 묶어 평균 등락률이 높은 순으로 6개 */
   if(LTOP){const g={};LTOP.L.forEach(x=>{const t=nlTheme(x.n,x.t);if(t&&!noLead(t))(g[t]??=[]).push(x)});const av=L=>L.reduce((a,x)=>a+x.ch,0)/L.length,G=Object.entries(g).filter(([,L])=>L.length>1).map(([n,L])=>({n,L:L.sort((a,b)=>b.ch-a.ch),ch:av(L)})).sort((a,b)=>b.ch-a.ch).slice(0,6);
     if(G.length){THEMES.length=0;G.forEach(({n,L,ch})=>THEMES.push({n,why:`${L.length}종목 평균 ${pct(ch,1)} · 거래대금 ${amtF(L.reduce((a,x)=>a+x.amt,0))} · ${hm(new Date(LTOP.asOf))} 기준`,st:L.slice(0,4).map(x=>[x.n,x.ch]),sy:L.map(x=>x.sym),ch,cnt:L.length}))}}
