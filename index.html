@@ -666,6 +666,9 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
 .ucw li{padding:8px 0;border-top:1px solid var(--line)}.ucw p{margin:0}.ucm{display:flex;gap:8px;color:var(--mut)}.ucm b{color:var(--ink)}.ucm b.up{color:var(--up)}.ucm b.dn{color:var(--dn)}.uct{font-weight:600;font-size:14.5px;line-height:1.4;word-break:keep-all}.uct a{color:inherit;text-decoration:none}.uct a:hover{text-decoration:underline}.ucb{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .kctb{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr)}.uctr[data-deck=kr] .card{background:var(--bg);border-radius:10px}.uctr[data-deck=kr] .ucf{word-break:keep-all}
 .uctr[data-deck=kr] .trow{flex:1;grid-template-rows:minmax(0,350px) auto;align-content:start}.uctr[data-deck=kr] .ic{display:flex;flex-direction:column;min-width:0}.uctr[data-deck=kr] .isp{flex:1 1 40px;min-height:40px;height:auto}.uctr[data-deck=kr] .ic .lr{white-space:nowrap;letter-spacing:-.03em;font-size:11px}.uctr[data-deck=kr] .ic{padding:10px 8px}.uctr[data-deck=kr] .fgk{flex-wrap:wrap}.uctr[data-deck=kr] .fgl{flex:1 1 180px}.uctr[data-deck=kr] .fgb{flex:0 1 auto;margin-left:auto}
+html[data-bf] body>*:not(:has(#modePanel)),html[data-bf] :has(#modePanel)>*:not(:has(#modePanel)):not(#modePanel),html[data-bf] #modePanel>*:not([data-k=krclose]):not([data-k=usclose]),html[data-bf] #modePanel section>*:not(.uctr){display:none!important}
+html[data-bf] #modePanel{display:block!important}html[data-bf] .uctr{display:block;overflow:visible}html[data-bf] .ucc{margin:0 0 24px;padding:20px;border-radius:0}html[data-bf] .uhb{flex:none;min-height:0;overflow:visible}html[data-bf] .uhb h4{position:static!important}html[data-bf] .ucb{-webkit-line-clamp:3}html[data-bf] .ucc .uck::after{content:var(--bf,"");margin-left:auto;color:var(--mut);font-weight:500}
+html[data-bf] .ucc .whysrc,html[data-bf] .fgb{display:none!important}html[data-bf] .ucc a{text-decoration:none}
 .kfl{flex:1;display:flex;flex-direction:column}.kfl>div{flex:1;max-height:130px;display:grid;grid-template-columns:5.2em repeat(2,minmax(0,1fr));gap:14px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600;word-break:keep-all}.kfl>.kfh{flex:none;border:0;padding:0 0 6px;font-size:13px;color:var(--mut)}
 .kfc b{display:block;font-size:17px;white-space:nowrap}.kfc i{display:block;position:relative;height:8px;margin-top:5px;border-radius:4px;background:linear-gradient(var(--mut),var(--mut)) 50%/1px 100% no-repeat,var(--line)}.kfc u{position:absolute;top:0;bottom:0}.kfc .u{left:50%;background:var(--up);border-radius:0 4px 4px 0}.kfc .d{right:50%;background:var(--dn);border-radius:4px 0 0 4px}
 .khm{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:3px}.khm>div{min-width:0;padding:4px 7px;line-height:1.35;border-radius:5px;display:flex;flex-direction:column}.khm b{font-size:12.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.khm .kp{font-size:15px;font-weight:800}.khm .ks{font-size:11.5px;white-space:nowrap}
@@ -3484,7 +3487,18 @@ $('#fgPer').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#fgK').addEventListener('change',e=>{fgK=e.target.checked;store.set('pulse.fg.k',fgK);fgTrend()});
 
 /* ---------- 시간대 메인 화면 ---------- */
-let modeSel=store.get('pulse.mode2','auto');
+/* 텔레그램 발송용 그림: ?brief=kr 또는 us 로 열면 그 마감 브리핑 카드만 세로로 폅니다. 서버(market-mood-desk worker/close-briefs.mjs)가 카드를 한 장씩 찍습니다.
+   d=날짜가 화면의 거래일과 같고 자료가 다 들어왔을 때만 html[data-bf=ready]가 되어, 덜 채워진 카드는 찍히지 않습니다. */
+const BF=(()=>{const q=new URLSearchParams(location.search),k=q.get('brief');return k==='kr'||k==='us'?{k,d:q.get('d')||'',at:0}:null})();
+if(BF){const h=document.documentElement;h.dataset.bf='wait';h.dataset.theme='light'}
+/* 그림에서는 누를 수 없으니 링크와 '누르면' 안내를 뺍니다. */
+const bfFoot=f=>BF?f.replace(/ · <a .*?<\/a>/g,'').replace(/ ?[^.]*누르면[^.]*\./g,'').trim():f;
+function bfCheck(){if(!BF)return;const h=document.documentElement,E=LXQ&&LXQ.etfClose,kr=BF.k==='kr',date=kr?viewDate():E&&E.date,n=$$('.uctr>.ucc').length,
+    ok=route==='today'&&liveState==='live'&&!STALE&&(!BF.d||date===BF.d)&&(kr?n===KCT.length&&LXI>1&&!!SNEWS&&LTOP&&LTOP.date===date:n===UCT.length&&E.final&&!!ucVal()['^GSPC']&&!!USL);
+  if(!ok){BF.at=0;h.dataset.bf='wait';return}
+  h.style.setProperty('--bf',`"마킨뷰 · ${kr?'국내':'미국'} 마감 ${+date.slice(5,7)}/${+date.slice(8)}"`);BF.at=BF.at||Date.now();if(Date.now()-BF.at>1500)h.dataset.bf='ready'}
+if(BF)setInterval(bfCheck,300);
+let modeSel=BF?(BF.k==='kr'?'after':'pre'):store.get('pulse.mode2','auto');
 const MODES={pre:['미장 장후&장전','06–08시 · 미장 마감 요약'],kpre:['프리장','08–09시 · NXT 프리마켓'],live:['정규장','09–16시'],after:['애프터장','16–20시 · NXT 애프터마켓'],uspre:['미장 개장 전',''],uslive:['미장 장중','']};
 function usOpenKst(){const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
   const o=new Date(wall(+p.year,p.month-1,+p.day,9,30,'America/New_York'));return(+kst(o,{hour:'numeric',hourCycle:'h23'}).replace(/\D/g,''))*60+(+kst(o,{minute:'numeric'}).replace(/\D/g,''))}
@@ -3896,7 +3910,7 @@ function usCloseHTML(){const E=LXQ&&LXQ.etfClose;if(!E||!Array.isArray(E.rows)||
   if(!S.length||!th.length)return'';
   const b=(n,c)=>`<b>${esc(n)} <span class="${ucCl(c)}">${pct(c)}</span></b>`,none=t=>`<p class="sm mut">${t}</p>`;
   const upS=up===S.length?`${S.length}개 모두 상승`:up?`${S.length}개 중 ${up}개 상승`:`${S.length}개 중 상승 없음`;
-  const card=(i,h,body,foot='')=>`<article class="ucc" id="ucc${i}" role="group" aria-label="${i+1}/${UCT.length} ${UCT[i]}"><p class="uck"><b>${i+1}</b>${['지수 등락','오늘 시장 요약','섹터 요약','신고가 종목','금리 · 달러 · 원자재','지표 및 일정','속보 및 주요 뉴스','개별 기업 뉴스'][i]}</p><h3>${h}</h3>${body}${foot?`<p class="sm mut ucf">${foot}</p>`:''}</article>`;
+  const card=(i,h,body,foot='')=>`<article class="ucc" id="ucc${i}" role="group" aria-label="${i+1}/${UCT.length} ${UCT[i]}"><p class="uck"><b>${i+1}</b>${['지수 등락','오늘 시장 요약','섹터 요약','신고가 종목','금리 · 달러 · 원자재','지표 및 일정','속보 및 주요 뉴스','개별 기업 뉴스'][i]}</p><h3>${h}</h3>${body}${(foot=bfFoot(foot))?`<p class="sm mut ucf">${foot}</p>`:''}</article>`;
   // 1. 지수
   const IX=[['S&P 500','^GSPC'],['다우존스','^DJI'],['나스닥100','^NDX'],['필라델피아 반도체','^SOX']].map(([n,k])=>({n,k,x:V[k]})),I=IX.filter(i=>i.x),vx=V['^VIX'],hi=[...I].sort((a,b)=>b.x.c-a.x.c)[0],lo=[...I].sort((a,b)=>a.x.c-b.x.c)[0],sn=n=>n==='필라델피아 반도체'?'반도체':n,ga=n=>sn(n)+(/0$/.test(n)?'이':'가'),
     au=I.length&&I.every(i=>i.x.c>0),ad=I.length&&I.every(i=>i.x.c<0),h1=!I.length?'지수 마감 값을 받는 중입니다':au?`모두 상승, ${esc(ga(hi.n))} 가장 강했습니다`:ad?`모두 하락, ${esc(ga(lo.n))} 가장 약했습니다`:`${esc(sn(hi.n))} 강세, ${esc(sn(lo.n))} 약세로 엇갈렸습니다`;
@@ -3944,7 +3958,7 @@ let uhY=0,khY=0;document.addEventListener('scroll',e=>{const c=e.target.classLis
    모두 이 화면이 이미 받은 자료로 계산합니다. 섹터 등락률은 '주도 섹터' 화면(하루)과 같은 값이고, 5번 카드도 같은 순위를 써서 3번과 어긋나지 않습니다. */
 const KCT=['지수','수급','섹터','종목','강한 이유'];
 function krCloseHTML(){const D=viewDate(),{live,lab}=flowBlock(),at=live&&lab.length?lab.at(-1):'',none=t=>`<p class="sm mut">${t}</p>`,cw=v=>v>0?'up':v<0?'dn':'mut',N=KCT.length;
-  const card=(i,h,body,foot='')=>`<article class="ucc" role="group" aria-label="${i+1}/${N} ${KCT[i]}"><p class="uck"><b>${i+1}</b>${['지수 등락 · 공탐지수','핵심 수급','주도 섹터','신고가 · 상한가 · 당일 주도주','강세 섹터와 강한 이유'][i]}</p><h3>${h}</h3>${body}${foot?`<p class="sm mut ucf">${foot}</p>`:''}</article>`;
+  const card=(i,h,body,foot='')=>`<article class="ucc" role="group" aria-label="${i+1}/${N} ${KCT[i]}"><p class="uck"><b>${i+1}</b>${['지수 등락 · 공탐지수','핵심 수급','주도 섹터','신고가 · 상한가 · 당일 주도주','강세 섹터와 강한 이유'][i]}</p><h3>${h}</h3>${body}${(foot=bfFoot(foot))?`<p class="sm mut ucf">${foot}</p>`:''}</article>`;
   const last=k=>MK[k].intra.slice(0,sessionPts().n).at(-1),K=last('kospi'),Q=last('kosdaq'),ok=liveState!=='live'||LXI>1;
   // 1. 지수: 지난 날짜를 볼 때는 공탐지수도 그날 값을 씁니다
   let gi=FG.N-1;if(liveState==='live')while(gi>5&&fD(FG.dts[gi])>D)gi--;
