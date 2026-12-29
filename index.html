@@ -102,6 +102,7 @@ article.reader{border-top:3px solid var(--ink);padding-top:16px}
 .pnc{margin:8px 0 0;padding-left:18px}.pnc li{margin:6px 0;line-height:1.6}.pnm{font-weight:700}.pnm.up{color:var(--up)}.pnm.down{color:var(--dn)}.pnm.flat{color:var(--mut)}
 #nM{margin:4px 0 0}
 article.reader p{max-width:68ch}
+.tagrow.psr{grid-template-columns:minmax(0,210px) minmax(0,1fr) 40px}.psr>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tagrow{display:grid;grid-template-columns:110px minmax(0,1fr) 30px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
 form.j{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end}
 form.j label{font-size:13px;color:var(--mut);display:grid;gap:4px}
@@ -296,7 +297,7 @@ button{min-height:40px;padding:0 14px}
   .iss li{padding:10px 0}.iss h3{font-size:16px!important}
   .ev{gap:4px;padding:10px 0}
   .flowrow{grid-template-columns:48px minmax(0,1fr) 84px;font-size:14px;margin:6px 0}
-  .tagrow{grid-template-columns:90px minmax(0,1fr) 40px}
+  .tagrow{grid-template-columns:90px minmax(0,1fr) 40px}.tagrow.psr{grid-template-columns:minmax(0,150px) minmax(0,1fr) 40px}
   .smt>div{min-height:52px;padding:6px;font-size:13px}
   table{font-size:13px}
   th,td{padding:6px 8px 6px 0}
@@ -991,7 +992,8 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
     <p class="sm mut" id="ldNear"></p>
     </div><div>
     <h2 style="margin-top:26px" class="pc2t">주도주 지속성</h2>
-    <p class="sm mut">최근 강세 섹터 캘린더에 주도주로 이름을 올린 횟수입니다. 여러 번 반복해 나오는 종목이 시장의 진짜 주도주일 가능성이 큽니다.</p>
+    <div class="tabs" id="psTabs" role="group" aria-label="집계 기간" style="margin:8px 0"></div>
+    <p class="sm mut" id="psNote"></p>
     <div id="ldPersist" style="margin-top:10px"></div>
     </div></div>
     <p class="sm mut" data-live="마켓노트 서버의 정규장 자료입니다. 테마는 종목 테마맵 분류를 따릅니다." style="margin-top:24px">이 화면의 숫자는 샘플입니다.</p>
@@ -2648,7 +2650,7 @@ function leadCal(){
 }
 $('#leadCal').addEventListener('click',e=>{const b=e.target.closest('button.lc2');if(!b)return;leadSel=b.dataset.d;leadCal()});
 $('#ldTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ldDay=b.dataset.v;leaders()});
-['ldAmt','ldCh'].forEach(id=>$('#'+id).addEventListener('change',()=>{const a=+$('#ldAmt').value,c=+$('#ldCh').value;if(a>=0)ldAmt=a;if(!isNaN(c))ldCh=c;store.set('pulse.ld.amt',ldAmt);store.set('pulse.ld.ch',ldCh);leaders()}));
+['ldAmt','ldCh'].forEach(id=>$('#'+id).addEventListener('change',()=>{const a=+$('#ldAmt').value,c=+$('#ldCh').value;if(a>=0)ldAmt=a;if(!isNaN(c))ldCh=c;store.set('pulse.ld.amt',ldAmt);store.set('pulse.ld.ch',ldCh);leaders();persist()}));
 
 /* ---------- 섹터 상대강도 ---------- */
 const ETF=(()=>{const r=rng(411),k=MK.kospi.d.slice(-40).map(x=>x.ch);
@@ -3345,9 +3347,30 @@ function drawdown(){ddFootSet();
 ['#ddSort','#ddSec'].forEach(s=>$(s).addEventListener('change',drawdown));
 
 /* ---------- 주도주 지속성, 섹터 캘린더 요약 ---------- */
-function persist(){const c={};LEAD.forEach(l=>l.st.forEach(([n])=>c[n]=(c[n]||0)+1));
-  const L=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,10),mx=L[0]?.[1]||1;
-  $('#ldPersist').innerHTML=L.map(([n,v])=>`<div class="tagrow" style="grid-template-columns:150px minmax(0,1fr) 50px"><span>${esc(n)}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><span class="num">${v}회</span></div>`).join('')}
+/* 날마다 주도주 기준(거래대금·등락률)을 넘은 모든 종목을 세어 기간 안에 나온 횟수를 보여 줍니다. 서버의 하루치 기록은 2026-10-19부터 있고 365일 동안 남습니다.
+   서버는 한 번에 28일치를 주므로, 모자란 구간은 끝 날짜를 28일씩 당겨 더 받습니다. */
+const PS0='2026-10-19',PSD={},PSW={};let psSel='recent',psErr=0;
+const psAdd=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const psMonAgo=d=>{const[y,m,x]=d.split('-').map(Number),t=new Date(Date.UTC(y,m-2,1)),e=new Date(Date.UTC(y,m-1,0)).getUTCDate();t.setUTCDate(Math.min(x,e));return t.toISOString().slice(0,10)};
+function psRange(k,last){if(k==='recent')return[psAdd(psMonAgo(last),1),last];const[y,m]=k.split('-').map(Number),e=new Date(Date.UTC(y,m,0)).toISOString().slice(0,10);return[k+'-01',e<last?e:last]}
+function psFetch(end){return PSW[end]??=(async()=>{const r=await fetch(API+'/api/dashboard?date='+end,{signal:AbortSignal.timeout(40000)});if(!r.ok)throw new Error('DASH '+r.status);
+  ((await r.json()).snapshots||[]).forEach(q=>{PSD[q.date]=topConv(q)});PSW[end]=true})().catch(e=>{delete PSW[end];throw e})}
+function persist(){const box=$('#ldPersist'),note=$('#psNote');
+  if(!LTOP){$('#psTabs').innerHTML='';note.textContent='';box.innerHTML='<p class="mut">불러오는 중입니다.</p>';return}
+  const last=LTOP.date,first=[PS0,psAdd(last,-364)].sort()[1],ms=[];for(let m=last.slice(0,7);m>=first.slice(0,7);m=psAdd(m+'-01',-1).slice(0,7))ms.push(m);
+  if(psSel!=='recent'&&!ms.includes(psSel))psSel='recent';
+  $('#psTabs').innerHTML=[['recent','최근 한 달'],...ms.map(m=>[m,(m.slice(0,4)!==last.slice(0,4)?m.slice(2,4)+'년 ':'')+ +m.slice(5)+'월'])].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${k===psSel}">${l}</button>`).join('');
+  LTOP.snaps.forEach(q=>{PSD[q.date]=Object.values(q.by)});
+  const k=psSel,[a0,b]=psRange(k,last),a=a0<first?first:a0,need=[];for(let e=b;e>=a;e=psAdd(e,-28))if(e!==last&&PSW[e]!==true)need.push(e);
+  if(need.length&&!psErr){note.textContent='';box.innerHTML='<p class="mut">불러오는 중입니다.</p>';
+    Promise.all(need.map(psFetch)).catch(()=>{psErr=1}).then(()=>{if(psSel===k&&route==='leaders')persist();psErr=0});return}
+  if(need.length){note.textContent='';box.innerHTML='<p class="mut">이 기간의 기록을 받지 못했습니다. 기간을 다시 눌러 주세요.</p>';return}
+  const ds=Object.keys(PSD).filter(d=>d>=a&&d<=b).sort(),c={};
+  ds.forEach(d=>PSD[d].forEach(x=>{if(x.amt>=ldAmt&&x.ch>=ldCh){const o=c[x.sym]??={v:0,amt:0};o.v++;o.amt+=x.amt;o.n=x.n;o.t=x.t}}));
+  const L=Object.values(c).sort((x,y)=>y.v-x.v||y.amt-x.amt),mx=L[0]?.v||1,f=d=>+d.slice(5,7)+'.'+ +d.slice(8);
+  note.textContent=ds.length?`${f(ds[0])}~${f(ds.at(-1))} ${ds.length}거래일 동안 주도주에 오른 횟수입니다. 하루에 거래대금 ${ldAmt.toLocaleString()}억 이상이면서 ${ldCh}% 이상 오르면 1회로 세고, 횟수가 같으면 그날들의 거래대금 합이 큰 순입니다.${k!=='recent'&&a>a0?` ${+a.slice(5,7)}월 기록은 ${+a.slice(8)}일부터 있습니다.`:''}`:'';
+  box.innerHTML=L.length?L.slice(0,20).map(x=>`<div class="tagrow psr"><span><b>${esc(x.n)}</b> <span class="sm mut">${esc(x.t)}</span></span><div class="bar"><i style="width:${x.v/mx*100}%"></i></div><span class="num">${x.v}회</span></div>`).join('')+(L.length>20?`<p class="sm mut">한 번이라도 오른 ${L.length}종목 중 상위 20종목입니다.</p>`:''):'<p class="mut">기준을 넘은 종목이 없습니다.</p>'}
+$('#psTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;psSel=b.dataset.v;persist()});
 
 /* ---------- 신호 백테스트 ---------- */
 function backtest(){const S_=lxBT()||SIG,N=S_.n,onset=f=>{const o=[];for(let i=1;i<N;i++)if(f(i)&&!f(i-1))o.push(i);return o};
@@ -4328,9 +4351,9 @@ function go(keep){route=R.includes(location.hash.slice(1))?location.hash.slice(1
 /* ---------- 실데이터 연동 (마켓노트 서버) ---------- */
 const API='https://market-note-ls-api.kby0991.workers.dev',LIVE_HOST=location.hostname==='codingzoaa.github.io';
 let LIVE=null,liveState='loading',liveAt=null,LTOP=null,SYM={'코스피':'KOSPI','코스닥':'KOSDAQ'};const DDL={};
-function buildTop(dash){const sn=(dash&&dash.snapshots)||[];if(!sn.length)return null;
-  const FUND=/^(KODEX|TIGER|KBSTAR|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|KIWOOM|1Q|TIME|WON|BNK|KoAct|TRUSTON|UNICORN|FOCUS|마이티|에셋플러스|히어로즈|파워|TREX|VITA|KTOP|SMART|채권|신한|삼성|미래에셋|N2|QV|TRUE|KB|대신)\s|ETN|ETF|레버리지|인버스|선물/;
-  const conv=x=>{const es=new Set((x.etfs||[]).map(e=>e.symbol));(x.stocks||[]).forEach(t=>{if(t.themes&&t.themes[0])SV0[t.symbol]=t.themes[0]});return(x.stocks||[]).filter(t=>!es.has(t.symbol)&&!FUND.test(t.name)&&t.turnoverKRW>0&&Number.isFinite(t.changePct)).map(t=>({n:t.name,sym:t.symbol,t:clsOf(t.symbol,t.name,(t.themes&&t.themes[0])||'기타'),ch:t.changePct,amt:Math.round(t.turnoverKRW/1e8),mk:t.market==='KOSDAQ'?'코스닥':'코스피',price:t.price}))};
+const TOPF=/^(KODEX|TIGER|KBSTAR|RISE|ACE|SOL|HANARO|KOSEF|ARIRANG|PLUS|KIWOOM|1Q|TIME|WON|BNK|KoAct|TRUSTON|UNICORN|FOCUS|마이티|에셋플러스|히어로즈|파워|TREX|VITA|KTOP|SMART|채권|신한|삼성|미래에셋|N2|QV|TRUE|KB|대신)\s|ETN|ETF|레버리지|인버스|선물/;
+const topConv=x=>{const es=new Set((x.etfs||[]).map(e=>e.symbol));(x.stocks||[]).forEach(t=>{if(t.themes&&t.themes[0])SV0[t.symbol]=t.themes[0]});return(x.stocks||[]).filter(t=>!es.has(t.symbol)&&!TOPF.test(t.name)&&t.turnoverKRW>0&&Number.isFinite(t.changePct)).map(t=>({n:t.name,sym:t.symbol,t:clsOf(t.symbol,t.name,(t.themes&&t.themes[0])||'기타'),ch:t.changePct,amt:Math.round(t.turnoverKRW/1e8),mk:t.market==='KOSDAQ'?'코스닥':'코스피',price:t.price}))};
+function buildTop(dash){const conv=topConv;const sn=(dash&&dash.snapshots)||[];if(!sn.length)return null;
   const cur=sn.at(-1),prev=sn.length>1?sn.at(-2):null,L=conv(cur);L.forEach(t=>SYM[t.n]=t.sym);sn.forEach(x=>(x.stocks||[]).forEach(t=>{if(!SYM[t.name])SYM[t.name]=t.symbol}));
   const pr={};if(prev){const P_=conv(prev);['amt','ch'].forEach(k=>{pr[k]={};[...P_].sort((a,b)=>b[k]-a[k]).forEach((x,i)=>pr[k][x.n]=i+1)})}
   const snaps=sn.map(x=>({date:x.date,by:Object.fromEntries(conv(x).map(t=>[t.sym,t]))}));
