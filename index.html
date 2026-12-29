@@ -2701,18 +2701,20 @@ let clsP=null;// 동시에 불러도 한 번만 받고, 모두 같은 결과를 
 function clsLoad(){if(TCL&&Date.now()-tclAt<36e5)return Promise.resolve();return clsP??=clsGet().finally(()=>clsP=null)}
 async function clsGet(){const j=await fetch('data/stock-class.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);if(j&&j.map){TCL0=TCL=j.map;TCLE=j.etc||[];TCLA=j.add||[];tclAt=Date.now();if(TMD)tmEtc()}
   if(!TDK){const m=await fetch('data/theme-map.json',{cache:'no-cache',signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null),q=k=>{const e=k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return/^[\x20-\x7e]+$/.test(k)?`(?<![A-Za-z0-9])${e}(?![A-Za-z0-9])`:e};
+    if(m&&Array.isArray(m.themes)){TDM={};for(const t of m.themes)TDM[t.n]=new Set((t.br||[]).flatMap(b=>(b.st||[]).map(x=>Array.isArray(x)?x[0]:x)))}
     if(m&&Array.isArray(m.themes))TDK=m.themes.filter(t=>!t.ipo&&(t.kw||[]).length).map(t=>[t.n,new RegExp(`(?:${t.kw.map(q).join('|')})\\s?(?:관련 ?주|테마주|수혜주|대장주|株|주(?![가-힣])|부각)`)])}
   clsToday();newsLoad()}
 /* 장중 테마 갱신: 분류 파일은 하루 두 번 만들어지므로, 그 사이에는 오늘 기사로 바로잡습니다.
    '희토류株 강세', '희토류 부각'처럼 테마를 짚은 오늘 기사가 있고 지금 3% 이상 오르는 종목은 그 테마로 먼저 분류합니다(가장 많이 짚은 테마). */
-var TCL0=null,TDK=null,TDT={};
-const TDNO=/코스피|코스닥|지수|기술적 분석|특징주 ?[A-Z★]|TOP ?PICK|주목!|자금|[다라]면\?|인포스탁|^▶|투자360|저런주식/;
+var TCL0=null,TDK=null,TDM={},TDT={};
+const TDNO=/짚어보기|증시요약|급등종목|코스피|코스닥|지수|기술적 분석|특징주 ?[A-Z★]|TOP ?PICK|주목!|자금|[다라]면\?|인포스탁|^▶|투자360|저런주식/;
 function clsToday(){if(!TCL0||!TDK||!SNEWS||snDay!==kDay(0))return;const H=heatStocks();if(!Array.isArray(H)||!H.length)return;const by=new Map(H.map(x=>[x.symbol,x])),hit={};
   for(const x of SNEWS){const h=String(x.headline||'');if(TDNO.test(h))continue;const L=TDK.filter(k=>k[1].test(h));if(!L.length)continue;const sy=(x.symbols||[]).filter(s=>s!=='000000'&&by.has(s));
     for(const s of sy){if(sy.length>6&&!nmIn(h,by.get(s).name))continue;for(const[n]of L){const o=((hit[s]??={})[n]??={c:0,h:'',p:'',me:0});o.c++;if(nmIn(h,by.get(s).name))o.me++;if(x.published>o.p){o.p=x.published;o.h=h}}}}
   const T={};for(const s in hit){if(!((by.get(s).changePct??by.get(s).ch)>=3))continue;const[n,o]=Object.entries(hit[s]).sort((a,b)=>b[1].c-a[1].c||b[1].p.localeCompare(a[1].p))[0];
     // 이미 부각된 테마가 있는 종목은, 이름이 제목에 나왔거나 같은 테마 기사가 두 건 이상일 때만 옮깁니다(여러 회사를 함께 단 기사 한 건으로 로보티즈가 자동차로 가는 일을 막음)
-    if(TCL0[s]&&TCL0[s][1]==='f'&&TCL0[s][0]!==n&&!o.me&&o.c<2)continue;T[s]=[n,o.c,o.h]}
+    // 갓 상장한 종목은 옮기지 않고, 아직 부각된 적 없는 종목은 그 테마에 원래 속해 있으면 기사 한 건으로도 옮깁니다.
+    const c0=TCL0[s];if(c0&&c0[0]!==n&&(c0[1]==='n'||!o.me&&o.c<2&&(c0[1]==='f'||!TDM[n]?.has(s))))continue;T[s]=[n,o.c,o.h]}
   const was=JSON.stringify(TDT);TDT=T;TCL={...TCL0};for(const s in T)TCL[s]=TCL0[s]&&TCL0[s][0]===T[s][0]?TCL0[s]:[T[s][0],'f','',T[s][2]];
   if(JSON.stringify(TDT)!==was){if(TF&&TF.stocks)Object.entries(TF.stocks).forEach(([k,v])=>{if(TCL[k]||SV0[k])v[2]=clsOf(k,v[0],SV0[k]||v[2])});if(CAT&&CAT.items)CAT.items.forEach(x=>x.sec=clsOf(x.s,x.name,x.sec));if(route==='sector-map')secMap()}}
 /* 함께 움직이는 테마가 아니라 남은 종목을 모은 묶음(신규상장·스팩)은 종목은 보여 주되 주도 1위로 부르지 않습니다. */
@@ -3512,7 +3514,8 @@ function newsPrev(){if(SNP||snpAt&&Date.now()-snpAt<30*60000||liveState!=='live'
   Promise.all(ds.map(d=>getJ('/api/sector-stock-news?date='+d,30000).catch(()=>null))).then(rs=>{SNP=rs.flatMap(r=>r&&Array.isArray(r.items)?r.items:[]);if(route==='today')modePanel();if(route==='themes-live')themeFlow()})}
 /* 종목 이름이 제목에 따로 들어간 뉴스(두산≠두산건설)를 먼저, 종목코드가 걸렸고 테마·업종 이름이 제목에 있는 뉴스를 그다음으로 고릅니다 */
 const nmLB=(h,n)=>{let i=h.indexOf(n);while(i>=0){if(!i||!/[가-힣A-Za-z0-9]/.test(h[i-1]))return true;i=h.indexOf(n,i+1)}return false};// 이름 앞이 글자가 아닐 때만(하이닉스 안의 '이닉스' 같은 오탐 방지)
-const nmIn=(h,n)=>{if(!n||n.length<2)return false;let i=h.indexOf(n);while(i>=0){const c=h[i+n.length]||' ';if(!/[가-힣A-Za-z0-9]/.test(c)||/[은는이가의을를도와과에로만랑처보까]/.test(c))return true;i=h.indexOf(n,i+1)}return false};
+const NMJ=/^(?:(?:에서|에게|으로|까지|부터|보다|처럼|마저|조차|이나|이랑|랑|은|는|이|가|의|을|를|도|와|과|에|로|만){1,2})?(?![가-힣A-Za-z0-9])/;// 이름 뒤에는 조사만: '두산로보틱스'를 두산으로 읽지 않습니다
+const nmIn=(h,n)=>{if(!n||n.length<2)return false;let i=h.indexOf(n);while(i>=0){if(!/[가-힣A-Za-z0-9]/.test(h[i-1]||' ')&&NMJ.test(h.slice(i+n.length)))return true;i=h.indexOf(n,i+1)}return false};
 function newsFor(sy,names,kw){const kws=(kw||[]).filter(k=>k&&k.length>=2);
   const sc=x=>{if(!x||!x.headline||PRICE_LIST.test(x.headline)||NOISE.test(x.headline))return 0;const h=x.headline;if(names.some(n=>nmIn(h,n)))return 2;return(x.symbols||[]).some(c=>sy.has(c))&&kws.some(k=>h.includes(k))?1:0};
   const pick=L=>{const seen=new Set();return(L||[]).map(x=>[sc(x),x]).filter(a=>a[0]).sort((a,b)=>b[0]-a[0]||String(b[1].published).localeCompare(String(a[1].published))).map(a=>a[1]).filter(x=>{const k=x.headline.slice(0,18);if(seen.has(k))return false;seen.add(k);return true}).slice(0,2)};
