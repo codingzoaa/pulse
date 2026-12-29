@@ -30,7 +30,7 @@ for(const x of items){
  if(/ 外$|TOP's Pick/.test(x.h)&&!x.h.includes(x.n))continue;
  // '희토류株 급등…유니온머티리얼 ‘上’·소마젠도 강세'처럼 그날 오른 종목을 한데 모은 기사는, 덧붙인 종목(○○도 강세)이나 이름이 없는 종목의 테마로 세지 않습니다.
  if(/짚어보기/.test(x.h)&&(!x.h.includes(x.n)||x.h.includes(x.n+'도 ')))continue;
- const h=strip(x.h,x.n).replace(/유가증권|국방수권법|유통주식|\S+펀드|\d+개 품목|최대주주 변경.{0,3}수반/g,' '),w=decay(x.d)*(HOT.test(h)?2:1),lab=rules.filter(r=>r.lb.test(h));
+ const h=strip(x.h,x.n).replace(/유가증권|국방수권법|유통주식|유통 ?계약|유통사|유통망|\S+펀드|\d+개 품목|최대주주 변경.{0,3}수반/g,' '),w=decay(x.d)*(HOT.test(h)?2:1),lab=rules.filter(r=>r.lb.test(h));
  for(const{t,re,br}of lab.length?lab:rules){if(!re.test(h))continue;add(x.s,t.n,x.d,lab.length?w*3:w,x.h,br.find(([,r])=>r.test(h))?.[0])}
 }
 // 마감 리뷰: 합쳐 둔 날수만 있으므로 마지막 날에 몰아서 셉니다.
