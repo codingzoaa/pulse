@@ -53,7 +53,12 @@ for(const x of S){RAW[x.symbol]=x.sector||'';SEC[x.symbol]=LABEL[x.sector]||x.se
 // 의료·바이오 회사는 소속 테마 가운데 의료·바이오 테마를 먼저 봅니다(3D 프린터로 로봇에 묶인 재생의료 회사).
 const BIO=new Set(['제약·바이오','의료기기','의료AI·원격진료','백신·진단','비만치료제','탈모 치료','치매','화장품·미용기기','건강기능식품']);
 const homes=s=>{const M=[...(mem[s]||[])],B=/건강|생명|생물|제약/.test(RAW[s])?M.filter(t=>BIO.has(t)||t==='지주사'):[];return B.length?B:M};
-const pickF=s=>{const L=F.map[s]?.slice(1);if(!L)return;const G=SPAC.test(NAME[s])?null:guess(s,RAW[s]),g=G&&!(G[1]==='업종 기준'&&RAW[s]==='전기제품')?G[0]:null,sure=f=>/특징주/.test(f[5]||'')&&f[5].includes(NAME[s]),ok=L.filter(f=>!(f[1]>0)||f[2]>=2||sure(f)||mem[s]?.has(f[0])||!g||g===f[0]||f[1]>=(f[5]?.includes(NAME[s])?1:2.5)),f=ok[0];
+// 최대주주 변경·자사주 소식은 회사가 하는 일이 아니므로, 기사가 두 건 이상이거나 크게 부각됐을 때만 테마로 씁니다.
+const EVT=new Set(['경영권·공개매수','자사주·주주환원']);
+const wdays=(a,b)=>{let n=0;for(let t=Date.parse(a)+864e5;t<=Date.parse(b);t+=864e5)if(new Date(t).getUTCDay()%6)n++;return n},ago=d=>d?wdays(d,F.to):999;
+const pickF=s=>{const L=F.map[s]?.slice(1);if(!L)return;const G=SPAC.test(NAME[s])?null:guess(s,RAW[s]),g=G&&!(G[1]==='업종 기준'&&RAW[s]==='전기제품')?G[0]:null,sure=f=>/특징주/.test(f[5]||'')&&f[5].includes(NAME[s]),ok=L.filter(f=>EVT.has(f[0])&&f[2]<2&&f[1]<2.5&&!sure(f)&&g?false:!(f[1]>0)||f[2]>=2||sure(f)||mem[s]?.has(f[0])||!g||g===f[0]||f[1]>=(f[5]?.includes(NAME[s])?1:2.5)),f=ok[0];
+  // 앞선 테마의 마지막 소식이 열흘 넘게 지났고, 원래 속한 다른 테마가 최근 사흘 안에 부각됐으면 최근 테마로 옮깁니다(스마트폰 부품에서 로봇으로 부각된 KH바텍).
+  if(f&&f[1]>0&&ago(f[3])>=10){const n=ok.filter(x=>x!==f&&mem[s]?.has(x[0])&&x[1]>=.9&&x[1]>=f[1]*.4&&ago(x[3])<=3).sort((a,b)=>b[1]-a[1])[0];if(n)return n}
   // 원래 속하지 않은 테마가 약하게 앞서면(국제유가 기사로 정유에 간 신재생 회사), 부각 기록이 있는 원래 테마를 씁니다.
   if(f&&f[1]>0&&f[1]<2.5&&!sure(f)&&mem[s]?.size&&!mem[s].has(f[0])&&f[0]!==g){const m=ok.find(x=>x[1]>0&&mem[s].has(x[0]));if(m)return m}
   return f&&f[1]>0&&f[1]<1&&f[0]!==g&&!sure(f)&&ok.find(x=>x[0]===g)||f};
