@@ -56,6 +56,11 @@ const homes=s=>{const M=[...(mem[s]||[])],B=/건강|생명|생물|제약/.test(R
 // 최대주주 변경·자사주 소식은 회사가 하는 일이 아니므로, 기사가 두 건 이상이거나 크게 부각됐을 때만 테마로 씁니다.
 const EVT=new Set(['경영권·공개매수','자사주·주주환원']);
 const wdays=(a,b)=>{let n=0;for(let t=Date.parse(a)+864e5;t<=Date.parse(b);t+=864e5)if(new Date(t).getUTCDay()%6)n++;return n},ago=d=>d?wdays(d,F.to):999;
+// 여러 테마에 속한 종목은 증권사 테마표에서 어느 쪽 이름이 훨씬 많은지도 봅니다. 강원에너지는 원전 1개, 2차전지 쪽 4개(장비·소재·리튬)라서 2차전지입니다.
+const tags=(s,t)=>(LS[s]||[]).filter(x=>(ls[x]||[]).includes(t)).length;
+// 다만 주요제품이 지금 테마의 말만 담고 있으면 그대로 둡니다(연성회로기판 회사 인터플렉스는 PCB).
+const makes=(s,t)=>(TM.themes.find(x=>x.n===t)?.kw||[]).some(k=>(P.map?.[s]||'').includes(k));
+const main=(s,t)=>{const m=homes(s).filter(x=>!WIDE.has(x)).sort((a,b)=>tags(s,b)-tags(s,a))[0];return m&&m!==t&&tags(s,m)>=3&&tags(s,m)>=3*tags(s,t)&&!(makes(s,t)&&!makes(s,m))?m:t};
 const pickF=s=>{const L=F.map[s]?.slice(1);if(!L)return;const G=SPAC.test(NAME[s])?null:guess(s,RAW[s]),g=G&&!(G[1]==='업종 기준'&&RAW[s]==='전기제품')?G[0]:null,sure=f=>/특징주/.test(f[5]||'')&&f[5].includes(NAME[s]),ok=L.filter(f=>EVT.has(f[0])&&f[2]<2&&f[1]<2.5&&!sure(f)&&g?false:!(f[1]>0)||f[2]>=2||sure(f)||mem[s]?.has(f[0])||!g||g===f[0]||f[1]>=(f[5]?.includes(NAME[s])?1:2.5)),f=ok[0];
   // 앞선 테마의 마지막 소식이 열흘 넘게 지났고, 원래 속한 다른 테마가 최근 사흘 안에 부각됐으면 최근 테마로 옮깁니다(스마트폰 부품에서 로봇으로 부각된 KH바텍).
   if(f&&f[1]>0&&ago(f[3])>=10){const n=ok.filter(x=>x!==f&&mem[s]?.has(x[0])&&x[1]>=.9&&x[1]>=f[1]*.4&&ago(x[3])<=3).sort((a,b)=>b[1]-a[1])[0];if(n)return n}
@@ -65,7 +70,7 @@ const pickF=s=>{const L=F.map[s]?.slice(1);if(!L)return;const G=SPAC.test(NAME[s
 const one=s=>{const ip=P.ipo?.[s];if(ip&&ip[1]>=from&&ip[1]<=today)return['신규상장','n','',`${ip[1]} 상장`];
   const f=pickF(s);if(f&&(f[1]>0||OLD[s]?.[1]==='t'))return f[1]>0?[f[0],'f',f[4]||sub(f[0],s),f[5]||'']:[f[0],'t','','주요제품 기준'];
   // 직접 부각된 기사가 없는 종목은 지난 분류가 아직 맞으면 그대로 둡니다. 다른 종목의 기사 때문에 분류가 날마다 바뀌지 않게 합니다.
-  const o=OLD[s],m=/^지주/.test(P.map?.[s]||'')&&!/금융지주/.test(NAME[s])&&mem[s]?.has('지주사')?'지주사':o&&o[1]==='t'&&homes(s).includes(o[0])?o[0]:homes(s).sort((a,b)=>hot(b)-hot(a))[0];if(m)return[m,'t',sub(m,s),''];
+  const o=OLD[s],m=/^지주/.test(P.map?.[s]||'')&&!/금융지주/.test(NAME[s])&&mem[s]?.has('지주사')?'지주사':o&&o[1]==='t'&&homes(s).includes(o[0])?o[0]:homes(s).sort((a,b)=>hot(b)-hot(a))[0],M=m&&m!=='지주사'?main(s,m):m;if(M)return[M,'t',sub(M,s),''];
   if(SPAC.test(NAME[s]))return['스팩','u','',''];
   const g=guess(s,RAW[s]);return g?[g[0],'p',SEC[s],g[1]]:['업종 분류','u',SEC[s],'']};
 for(const{symbol:s}of S){let v=one(s);if(!/0$/.test(s)&&SEC[s.slice(0,5)+'0']){const c=one(s.slice(0,5)+'0');if(v[1]!=='f'&&v[1]!=='n')v=c}map[s]=v;stat[v[1]]=(stat[v[1]]||0)+1}
