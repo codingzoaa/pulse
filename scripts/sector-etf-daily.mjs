@@ -1,6 +1,7 @@
 // 섹터마다 시가총액이 가장 큰 국내 ETF의 일봉을 모아 data/sector-etf.json 형태로 출력합니다.
 // 시가총액·당일 거래대금은 네이버 금융, 일봉은 야후 파이낸스(분배금 미반영). 배포 때마다 다시 만듭니다.
 // 막대: [날짜, 시, 고, 저, 종, 거래량, 거래대금(백만원), 거래대금이 실제값이면 1, (고+저+종)/3×거래량으로 계산한 추정값이면 0]
+// 구성 종목 h: {d: 기준일(모르면 ''), full: 전체면 1·상위 10종목이면 0, l: [[이름, 비중%, 코드]…]}. 마켓노트 서버(LS증권 PDF, 전체)를 먼저 쓰고, 서버가 모으지 않는 ETF는 네이버 증권의 상위 10종목을 씁니다.
 // 사용: node scripts/sector-etf-daily.mjs [직전 파일] > data/sector-etf.json
 import {readFileSync} from 'node:fs';
 /* 섹터 분류는 ETF 이름을 보고 나눈 것입니다. 새 ETF가 상장되면 여기에 코드를 더합니다. */
@@ -51,7 +52,14 @@ async function one([s,codes]){
   const day=kst(t*1000).slice(0,10),v=q.volume[i]||0;if(day===today&&!closed)return;// 장중에 배포되면 오늘 봉은 넣지 않습니다(돌파는 종가로 판단)
   let a=actual.get(m.c+day)??null;if(a==null&&day===today&&top&&top.quant>=v*.98)a=top.amonut;
   by.set(day,[day,Math.round(o),Math.round(h),Math.round(l),Math.round(c),v,a??Math.round((h+l+c)/3*v/1e6),a==null?0:1])});
- const b=[...by.values()].sort((x,y)=>x[0]<y[0]?-1:1).slice(-BARS);if(b.length<2)throw Error(m.n+' 일봉 부족');return{...m,b};
+ const b=[...by.values()].sort((x,y)=>x[0]<y[0]?-1:1).slice(-BARS);if(b.length<2)throw Error(m.n+' 일봉 부족');
+ const h=await holdings(m.c).catch(e=>{console.error(m.n,'구성 종목 실패:',e.message);return old?.c===m.c?old.h:undefined});return{...m,h,b};
+}
+const API='https://market-note-ls-api.kby0991.workers.dev/api/etf-holdings?symbol=',okW=l=>{const t=l.reduce((n,x)=>n+x[1],0);return l.length>0&&l.every(x=>x[0]&&Number.isFinite(x[1]))&&t>0&&t<=105};
+async function holdings(c){
+ try{const r=await fetch(API+c,{signal:AbortSignal.timeout(20000)}),j=r.ok?await r.json():null;if(j?.status==='READY'&&j.complete){const l=j.holdings.map(x=>[x.name,x.weight,x.symbol]);if(okW(l))return{d:j.date,full:1,l}}}catch{}
+ const j=await(await get(`https://m.stock.naver.com/api/stock/${c}/etfAnalysis`)).json(),l=(j.etfTop10MajorConstituentAssets||[]).map(x=>[x.itemName,parseFloat(x.etfWeight),x.itemCode||'']);
+ if(!okW(l))throw Error(c+' 구성 종목 형식');return{d:'',full:0,l};
 }
 const out=[];for(let i=0;i<SECTORS.length;i+=4)out.push(...await Promise.all(SECTORS.slice(i,i+4).map(x=>one(x).catch(e=>{console.error(x[0],e.message);return null}))));
 const last=out.filter(Boolean).map(e=>e.b.at(-1)[0]).sort().at(-1);
@@ -59,4 +67,4 @@ const last=out.filter(Boolean).map(e=>e.b.at(-1)[0]).sort().at(-1);
 const ok=out.filter(Boolean).length;if(ok<KEEP_FROM)throw Error(`ETF 일봉 ${ok}/${SECTORS.length}`);
 const etfs=SECTORS.map(([s],i)=>out[i]||prev?.etfs.find(e=>e.s===s)).filter(Boolean);
 process.stdout.write(`{"asOf":"${new Date().toISOString()}","date":"${last}","source":"네이버 금융 · 야후 파이낸스","etfs":[\n${etfs.map(e=>JSON.stringify(e)).join(',\n')}\n]}`);
-console.error('sector-etf',ok+'/'+SECTORS.length,last,'실제 거래대금',etfs.filter(e=>e.b.at(-1)[7]).length);
+console.error('sector-etf',ok+'/'+SECTORS.length,last,'실제 거래대금',etfs.filter(e=>e.b.at(-1)[7]).length,'구성 종목 전체',etfs.filter(e=>e.h?.full).length,'상위 10',etfs.filter(e=>e.h&&!e.h.full).length);
