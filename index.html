@@ -3703,7 +3703,7 @@ function nqAlign(pts){const r=LXM&&Array.isArray(LXM.rows)&&LXM.rows.find(x=>x.i
 // ---------- 외국인 통합 수급 (코스피 현물 × KOSPI200 선물) ----------
 // 원시 장 누적값(foreignFlowHistory)과 선물 5분봉(kospi200Futures)만 쓴다. 결측은 null로 두고 0이나 임의 값으로 채우지 않는다.
 let fgOn=false,fgView='cum',fgHide=new Set(['spot','futures','call','put']),fgFormula='opt',fgWin=30,fgPrevFm=null,fgKey=null;
-const FGK=[['spot','외국인 현물','var(--c2)',''],['futures','선물','var(--nq)','6 3'],['call','콜','var(--fgC)','2 3'],['put','풋','var(--fgP)','8 3 2 3']];
+const FGK=[['spot','외국인 현물','var(--c2)',''],['futures','선물','var(--c3)','6 3'],['call','콜','var(--fgC)','2 3'],['put','풋','var(--fgP)','8 3 2 3']];
 const fgOm=p=>{const m=/T(\d\d):(\d\d):(\d\d)/.exec(p&&p.observedAt||'');return m?(+m[1])*60+(+m[2])+(+m[3])/60-540:null};
 function fgCalc(ff,kf,o={}){
   const fin=Number.isFinite,n=o.n||30,formula=o.formula||'sf';
@@ -3732,7 +3732,7 @@ const fgHM=t=>{const m=540+t;return`${String(Math.floor(m/60)).padStart(2,'0')}:
 function fgState(){const D=LXD&&LXD.details,kf=D&&D.kospi200Futures&&!D.kospi200Futures.error?D.kospi200Futures:null;
   return fgCalc(D&&Array.isArray(D.foreignFlowHistory)?D.foreignFlowHistory:[],kf,{n:fgWin,formula:fgFormula})}
 function fgDrawPlot(svg,C){
-  const W=svg.clientWidth||600,H=svg.clientHeight||300,RX=isPC,L=58,R=RX?112:84,T=14,B=26,mu=css('--mut'),ln=css('--line');
+  const W=svg.clientWidth||600,H=svg.clientHeight||300,RX=isPC,L=58,R=RX?124:90,T=14,B=26,mu=css('--mut'),ln=css('--line');
   const rows=C.rows.filter(r=>r.a!=null),d5=fgView==='d5';
   if(!rows.length){svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="${mu}">외국인 통합 수급 수집 대기</text>`;svg._tip=null;return}
   // 시간축: 실제 시각에 비례(5분 격자). 첫 관측~마지막 관측(또는 선물 봉) 구간.
@@ -3740,13 +3740,16 @@ function fgDrawPlot(svg,C){
   const pw=W-L-R,X=t=>L+(t-t0)/span*pw,bars=C.bars.filter(b=>b.t>=t0&&b.t<=t1);
   const ys=d5?rows.map(r=>r.d5).filter(v=>v!=null):[...rows.map(r=>r.a),...FGK.filter(([k])=>!fgHide.has(k)).flatMap(([k])=>rows.map(r=>r.c[k]))].filter(v=>v!=null);
   const pv=C.prev?bars.map(b=>(b.close/C.prev-1)*100):[];
+  // 나스닥100 선물: K200 선물과 같은 오른쪽 % 축. 09:00부터 5분 격자에 맞추고, 아직 받지 못한 뒤쪽은 비워 둡니다.
+  const ng=[];for(let t=Math.max(0,Math.ceil(t0/5)*5);t<=Math.min(390,t1);t+=5)ng.push({t});
+  const nq=fgHide.has('nq')?[]:(nqAlign(ng)||[]).map((v,i)=>[ng[i].t,v]),nv=nq.map(x=>x[1]).filter(v=>v!=null),pa=[...pv,...nv];
   // 두 축의 0을 같은 높이에: 위·아래 비율 중 큰 쪽에 맞추고 10% 여유.
-  const up=a=>Math.max(0,...a),dn=a=>Math.max(0,...a.map(v=>-v)),fu=up(ys),fd=dn(ys),pu=up(pv),pd=dn(pv);
-  const rf=fu+fd?fu/(fu+fd):.5,rp=pu+pd?pu/(pu+pd):rf,zz=Math.min(.85,Math.max(.15,pv.length?(rf+rp)/2:rf)),h=H-T-B;
+  const up=a=>Math.max(0,...a),dn=a=>Math.max(0,...a.map(v=>-v)),fu=up(ys),fd=dn(ys),pu=up(pa),pd=dn(pa);
+  const rf=fu+fd?fu/(fu+fd):.5,rp=pu+pd?pu/(pu+pd):rf,zz=Math.min(.85,Math.max(.15,pa.length?(rf+rp)/2:rf)),h=H-T-B;
   const kf=(Math.max(fu/zz,fd/(1-zz))||1)*1.1,kp=(Math.max(pu/zz,pd/(1-zz))||.1)*1.1,Y=v=>T+h*zz-v/kf*h,YP=v=>T+h*zz-v/kp*h;
   let g='';const id=svg.id;
   [kf*zz*.9,0,...(1-zz>.12?[-kf*(1-zz)*.9]:[])].forEach(v=>{const y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${ln}"/><text x="${L-6}" y="${y+4}" font-size="12" text-anchor="end" fill="${mu}">${esc(fgE(v))}</text>`;
-    if(pv.length){const p=(T+h*zz-y)/h*kp;g+=`<text x="${W-R+6}" y="${y+4}" font-size="12" fill="${mu}">${esc(fgP(p))}</text>`}});
+    if(pa.length){const p=(T+h*zz-y)/h*kp;g+=`<text x="${W-R+6}" y="${y+4}" font-size="12" fill="${mu}">${esc(fgP(p))}</text>`}});
   if(C.win&&C.win.from>=t0){g+=`<rect x="${X(C.win.from)}" y="${T}" width="${Math.max(0,X(C.win.to)-X(C.win.from))}" height="${h}" fill="${mu}" opacity=".09"/>`}
   const path=(pts,f)=>{let d='',on=0;pts.forEach(([t,v])=>{if(v==null){on=0;return}d+=(on?'L':'M')+X(t).toFixed(1)+' '+f(v).toFixed(1);on=1});return d};
   if(d5){const bw=Math.max(2,pw/(span/5)*.55);rows.forEach(r=>{if(r.d5==null)return;const y=Math.min(Y(r.d5),Y(0)),hh=Math.max(1,Math.abs(Y(r.d5)-Y(0)));g+=`<rect x="${(X(r.om)-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" style="fill:var(--${r.d5>=0?'up':'dn'})"/>`})}
@@ -3763,25 +3766,30 @@ function fgDrawPlot(svg,C){
   // 선물 가격: 확정 봉은 짙은 점선, 진행 중 봉은 빈 원.
   if(pv.length){const fb=bars.filter(b=>b.final);const pp=[];fb.forEach((b,i)=>{if(i&&b.t-fb[i-1].t>5)pp.push([b.t,null]);pp.push([b.t,(b.close/C.prev-1)*100])});g+=`<path d="${path(pp,YP)}" fill="none" style="stroke:var(--ink)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
     bars.filter(b=>!b.final).forEach(b=>{g+=`<circle cx="${X(b.t)}" cy="${YP((b.close/C.prev-1)*100)}" r="3.2" fill="none" style="stroke:var(--ink)" stroke-width="1.4"/>`})}
-  const labs=[];const la=rows.at(-1);labs.push({t:d5?'5분 변화':'합산',y:d5?T+10:Y(la.a),c:`var(--${(d5?1:la.a)>=0?'up':'dn'})`});
+  if(nv.length)g+=`<path d="${path(nq,YP)}" fill="none" style="stroke:var(--nq)" stroke-width="2"/>`;
+  const labs=[];const la=rows.at(-1);labs.push({t:d5?(RX?'5분 변화':'5분'):'합산',y:d5?T+10:Y(la.a),c:`var(--${(d5?1:la.a)>=0?'up':'dn'})`});
   if(!d5)FGK.forEach(([k,n,c])=>{if(!fgHide.has(k)&&la.c[k]!=null)labs.push({t:n.replace('외국인 ',''),y:Y(la.c[k]),c,m:1})});
   if(pv.length){const lb=bars.filter(b=>b.final).at(-1);if(lb)labs.push({t:RX?'K200 선물':'K200',y:YP((lb.close/C.prev-1)*100),c:'var(--ink)',m:1})}
+  if(nv.length)labs.push({t:RX?'나스닥 선물':'나스닥',y:YP(nv.at(-1)),c:'var(--nq)',m:1});
   labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<15)labs[i].y=labs[i-1].y+15;
-  labs.forEach(l=>{g+=`<text x="${W-R+(pv.length?(RX?54:46):8)}" y="${l.y+4}" font-size="12.5" font-weight="${l.m?400:700}" style="fill:${l.c}">${esc(l.t)}</text>`});
+  labs.forEach(l=>{g+=`<text x="${W-R+(pa.length?(RX?54:51):8)}" y="${l.y+4}" font-size="12.5" font-weight="${l.m?400:700}" style="fill:${l.c}">${esc(l.t)}</text>`});
   const tk=[t0,t0+span/2,t0+span];tk.forEach((t,k)=>{const r=Math.round(t/5)*5;g+=`<text x="${X(t)}" y="${H-6}" font-size="12" fill="${mu}" text-anchor="${['start','middle','end'][k]}">${fgHM(Math.min(390,r))}</text>`});
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
-  const slots=[];for(let t=Math.ceil(t0/5)*5;t<=t1;t+=5)slots.push(t);const rowT=new Map(C.rows.map(r=>[r.t,r])),barAll=new Map(bars.map(b=>[b.t,b]));
+  const slots=[];for(let t=Math.ceil(t0/5)*5;t<=t1;t+=5)slots.push(t);const rowT=new Map(C.rows.map(r=>[r.t,r])),nqT=new Map(nq),barAll=new Map(bars.map(b=>[b.t,b]));
   svg._tip={a:0,b:slots.length-1,x0:X(slots[0]),x1:X(slots.at(-1)),t:T,bm:B,row:i=>{const t=slots[i],r=rowT.get(t),b=barAll.get(t);if(!r&&!b)return`<p>${fgHM(t)}</p><p class="sm mut">관측 없음</p>`;
     return`<p>${fgHM(t)} 슬롯</p>`+(r?tipR(C.formula==='opt'?'합산(옵션 반영·추정)':'합산(현물+선물)',fgE(r.a),fgCls(r.a))+(r.d5!=null?tipR('5분 변화',fgE(r.d5),fgCls(r.d5)):'')+FGK.map(([k,n])=>tipR(n,fgE(r.c[k]),fgCls(r.c[k]))).join('')+tipR('수급 관측',esc(r.observedAt.slice(11,19))):'')
       +(b?tipR(`K200 선물 ${esc(C.code||'')}`,`${b.close.toFixed(2)}pt`)+(C.prev?tipR('전일 종가 대비',fgP((b.close/C.prev-1)*100),fgCls(b.close-C.prev)):'')+tipR('봉',b.final?'확정':'진행 중'):'')
+      +(nqT.get(t)!=null?tipR('<i class="fdot" style="background:var(--nq)"></i>나스닥 선물',fgP(nqT.get(t)),fgCls(nqT.get(t))):'')
       +(r?tipR('범위',`현물 ${esc(r.raw.spotScope)} · 파생 ${r.raw.derivativesVenue==='U'?'KRX+NXT 응답':'KRX'}`):'')+tipR('보정',C.base?'09:00 기준 차감':'없음(장 누적 원값)')}};
 }
 function fgSect(){const C=fgState(),r=C.tc||C.last,ttl='<button type="button" class="ivbt" title="투자자별 매매동향 보기">수급과 지수 흐름<i>매매동향 ›</i></button>';
   const basis=C.base?'09:00 대비':'장 누적 · 개장 기준 미확보',kfLab=C.code?`K200 선물`:'K200 선물';
+  const q=(nqAlign(flowBlock().pts)||[]).filter(v=>v!=null).at(-1),hid=FGK.filter(([k])=>fgHide.has(k)).length;
   let sub;
   if(!r)sub=`외국인 통합 수급 <b>수집 대기</b> · 실제 관측값이 쌓이면 표시됩니다`;
   else{const b=C.tc&&C.tc.bar;
     sub=`${fgHM(r.t)} 기준 · 합산 <b class="${fgCls(r.a)}">${fgE(r.a)}</b> <span class="mut">(${basis})</span> · `+(b?`${kfLab} <b>${b.close.toFixed(2)}</b>pt `+(C.prev?`<b class="${fgCls(b.close-C.prev)}">${fgP((b.close/C.prev-1)*100)}</b>`:'<span class="mut">(전일 기준가 미확인)</span>'):`${kfLab} <span class="mut">${C.bars.length?'같은 시각 확정 봉 없음':C.unavail?'시세 미연결':'수집 대기'}</span>`)
+      +(q==null?'':` · <button type="button" class="tdtg" data-act="gl" data-v="nq" aria-pressed="${!fgHide.has('nq')}" title="눌러서 선 켜기/끄기"><span style="color:var(--nq)">나스닥 선물</span> <b class="${fgCls(q)}">${fgP(q)}</b></button>`)
       +'<br>'+FGK.map(([k,n,c])=>`<button type="button" class="tdtg" data-act="gl" data-v="${k}" aria-pressed="${!fgHide.has(k)}" title="눌러서 보조선 켜기/끄기"><span style="color:${c}">${n}</span> <b class="${fgCls(r.c[k])}">${fgE(r.c[k])}</b></button>`).join(' · ')}
   const w=C.win,n=fgWin;let sm;
   if(!C.tc)sm=C.unavail&&!C.bars.length?'비교 불가 · KOSPI200 선물 분봉 시세가 아직 연결되지 않아 수급만 표시합니다':'비교 대기 · 같은 시각의 수급과 선물 확정 봉이 아직 없습니다';
@@ -3791,9 +3799,9 @@ function fgSect(){const C=fgState(),r=C.tc||C.last,ttl='<button type="button" cl
   const fx=`<div class="tabs sm2 fxf" data-act="gf">${[['sf','현물+선물'],['opt','옵션 반영']].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${C.formula===v}"${v==='opt'&&!C.optOk?' disabled title="옵션 수급 결측으로 계산할 수 없습니다"':''}>${t}</button>`).join('')}</div>${C.formula==='opt'?'<span class="sm fxnote">(콜−풋)×10 · 추정</span>':''}`;
   const kfNote=C.unavail&&!C.bars.length?`KOSPI200 선물 ${esc(C.name||'')}${C.code?' ('+esc(C.code)+')':''} 분봉은 LS 선물·옵션 시세 TR 권한이 없어 아직 받지 못합니다.`:C.code?`가격은 LS t8415 KOSPI200 선물 ${esc(C.name||'')} (${esc(C.code)}${C.expiry?' · 만기 '+esc(C.expiry):''}) 5분봉 종가, ${C.prev?'같은 월물 전일 종가 대비':'전일 기준가 미확인으로 % 선 숨김'}입니다.`:C.unavail?`KOSPI200 선물 ${esc(C.name||'')}${C.code?' ('+esc(C.code)+')':''} 분봉은 LS 선물·옵션 시세 TR 권한이 없어 아직 받지 못합니다.`:'KOSPI200 선물 5분봉은 수집 대기입니다.';
   return sect(ttl,sub,
-    `<div class="cbr">${fx}${fgBtn()}${cbBtn('tdFlow')}</div><svg class="chart" id="tdFlow" role="img" tabindex="0" aria-label="외국인 통합 수급과 KOSPI200 선물 비교. 좌우 화살표로 시각 이동"></svg>`
+    `<div class="cbr">${fx}${fgBtn()}${cbBtn('tdFlow')}</div><svg class="chart" id="tdFlow" role="img" tabindex="0" aria-label="외국인 통합 수급과 KOSPI200 선물·나스닥 선물 비교. 좌우 화살표로 시각 이동"></svg>`
     +`<div class="fxw">${tgl('gw',fgWin,[[5,'5분'],[15,'15분'],[30,'30분'],[60,'60분']])}<span class="sm">${sm}</span></div>`
-    +`<p class="sm mut">${fgView==='cum'?'면은 외국인 현물+선물'+(C.formula==='opt'?'+옵션 추정':'')+' 합산'+(fgHide.size<FGK.length?', 가는 선은 구성별 값':'')+(fgHide.size?'(위의 흐린 항목을 누르면 선이 보임)':''):'막대는 5분마다의 합산 변화량'}, 짙은 점선은 KOSPI200 선물 전일비(오른쪽 축)입니다. 매수·매도 신호가 아닙니다.</p>`
+    +`<p class="sm mut">${fgView==='cum'?'면은 외국인 현물+선물'+(C.formula==='opt'?'+옵션 추정':'')+' 합산'+(hid<FGK.length?', 가는 선은 구성별 값':'')+(hid?'(위의 흐린 항목을 누르면 선이 보임)':''):'막대는 5분마다의 합산 변화량'}, 짙은 점선은 KOSPI200 선물 전일비(오른쪽 축)입니다.${q==null?'':' 보라색 선은 나스닥100 선물 전일비(같은 오른쪽 축)로, 야후 지연 시세라 10~15분쯤 늦습니다.'} 매수·매도 신호가 아닙니다.</p>`
     +`<details class="sm mut fxd"><summary>산식·출처</summary>현물은 외국인 코스피 KRX+NXT 통합, 선물·콜·풋은 LS t1601 파생 블록의 외국인 순매수 금액(억원, 콜·풋은 프리미엄 원값)입니다. 합산 = 현물 + 선물이며, 선물 금액은 거래대금 단순 합산으로 투자원금이나 델타 노출이 아닙니다. 옵션 반영 = 합산 + (콜−풋)×10으로 비교용 추정이며, (콜+풋)×10 방식과 다릅니다. ${C.base?'09:00 첫 관측값을 차감한 개장 기준 값입니다.':'09:00 기준 관측이 없어 장 누적 원값을 그대로 씁니다.'} ${kfNote} 빈 원은 진행 중인 봉이며, 수급과 봉 종료 시각이 60초 넘게 어긋나면 비교에서 뺍니다.</details>`,
     `<div class="tgs"><span class="fxsc" aria-label="코스피 현물 × KOSPI200 선물">${isPC?'코스피 현물 × KOSPI200 선물':'코스피 × K200선물'}</span>${tgl('gv',fgView,[['cum','누적'],['d5','5분 변화']])}</div>`)}
 const fgBtn=()=>`<button type="button" class="xpb fgtg" data-act="fg" aria-pressed="${fgOn}">${fgOn?'✓ ':''}외국인 통합</button>`;
