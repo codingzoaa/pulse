@@ -3995,9 +3995,9 @@ function ucNews(end,spx){const B=((USL&&USL.briefs)||[]).map(b=>({...b,t:Date.pa
     isCo=b=>b.co&&b.title.includes(String(b.co).split(' ')[0]);
   // 시장 브리핑이 5건보다 적은 날에는 번역된 시장·금리·지표·정책 기사 제목으로 채웁니다.
   // 개별 기업: 서버가 회사에 실제로 일어난 일만 한 줄로 줄인 것(news)을 씁니다. news가 false면 주가 중계·전망 기사라 뺍니다.
-  // 아직 줄이지 못한 브리핑은 제목만 쓰되, 기간 없는 주가 등락 수치가 든 제목은 옆의 그날 등락률과 어긋나 보여 뺍니다.
-  const one=b=>b.news?{...b,cos:b.news.cos,line:b.news.line,co:b.news.cos[0].ko}:b.news===false||!isCo(b)||/(주가|주식).*\d|\d\s?% ?(급|하락|상승)/.test(b.title)?null:{...b,cos:[{tk:b.tk||{앤트로픽:'ANT',스페이스X:'SPCX'}[b.co],ko:b.co}],line:b.title};
-  const C=B.map(one).filter(Boolean),co=fill(C.filter(b=>b.news),5,true);if(co.length<5)co.push(...fill(C.filter(b=>!b.news&&!co.some(x=>x.co===b.co)),5-co.length,true));const used=new Set(co.map(b=>b.id));
+  // 줄인 것이 하나도 없을 때만 제목을 쓰되, 기간 없는 주가 등락 수치가 든 제목은 옆의 그날 등락률과 어긋나 보여 뺍니다.
+  const one=b=>b.news?{...b,cos:b.news.cos,line:b.news.line,co:b.news.cos.map(c=>c.ko).join('·')}:b.news===false||!isCo(b)||/(주가|주식).*\d|\d\s?% ?(급|하락|상승)/.test(b.title)?null:{...b,cos:[{tk:b.tk||{앤트로픽:'ANT',스페이스X:'SPCX'}[b.co],ko:b.co}],line:b.title};
+  const C=B.map(one).filter(Boolean),co=fill(C.filter(b=>b.news),5,true);if(!co.length)co.push(...fill(C,5,true));const used=new Set(co.map(b=>b.id));
   let mkt=fill(B.filter(b=>!isCo(b)&&!W.includes(b)&&!used.has(b.id)),5);if(mkt.length<5){const seen=new Set([...(wrap?[wrap]:[]),...mkt].flatMap(b=>b.sources.map(x=>x.link))),G=((USL&&USL.groups)||[]).filter(g=>/^(시장 전체|금리·연준|경제지표|정책)$/.test(g.sector||'')&&g.items&&g.items[0]&&g.items[0].headlineKo&&!g.items.some(x=>seen.has(x.link))&&!(g.items[0].card&&g.items[0].card.kind==='company')).map(g=>{const x=g.items[0];return{title:(x.card&&x.card.line)||x.headlineKo,body:'',t:Date.parse(x.published)||0,sources:g.items}}).filter(b=>b.t>=end-234e5&&b.t<=end+864e5*2&&sc(b)>=5);
     mkt=pick([...mkt,...G],5)}
   return{wrap,lk,mkt:late(mkt),co:late(co)}}
@@ -4041,7 +4041,7 @@ function usCloseHTML(){const E=LXQ&&LXQ.etfClose;if(!E||!Array.isArray(E.rows)||
   const cg=LXQ.highs&&LXQ.highs.date===E.date&&LXQ.highs.chg||{},dc=tk=>{if(!tk)return null;const r=bt.find(r=>r.symbol===tk),c=r?r.changePct:cg[tk.replace(/[./]/g,'-')];return Number.isFinite(c)?c:null};
   const coL=L=>`<ul class="ucg">${L.map(x=>`<li><div>${x.cos.map(c=>{const d=dc(c.tk);return`<p><span class="ucgt">${esc(c.tk||'비상장')}</span><span class="ucgn">${esc(c.ko||c.tk)}${d===null?'':` <b class="num ${ucCl(d)}">${pct(d)}</b>`}</span></p>`}).join('')}</div><p class="uct">${lkT({...x,title:x.line})}</p></li>`).join('')}</ul>`;
   const c6=card(6,N.mkt.length?`장 전후 주요 소식 ${N.mkt.length}건`:'주요 뉴스',N.mkt.length?nl(N.mkt):none(wait),'외신을 자동으로 요약했습니다. 제목을 누르면 원문이 열립니다.');
-  const cn=N.co.map(x=>x.co),c7=card(7,cn.length?`${esc(cn.slice(0,3).join(', '))} 소식`:'개별 기업 뉴스',N.co.length?coL(N.co):none(wait),'외신을 자동으로 줄였습니다. 등락률은 이날 정규장 종가 기준이며 투자 권유가 아닙니다.');
+  const cn=[...new Set(N.co.flatMap(x=>x.cos.map(c=>c.ko)))].filter(Boolean),c7=card(7,cn.length?`${esc(cn.slice(0,3).join(', '))} 소식`:'개별 기업 뉴스',N.co.length?coL(N.co):none(wait),'외신을 자동으로 줄였습니다. 등락률은 이날 정규장 종가 기준이며 투자 권유가 아닙니다.');
   return box(`${d} 정규장 마감 · 옆으로 넘겨 보세요`,`<div class="uctb" role="group" aria-label="카드 고르기">${UCT.map((t,i)=>`<button type="button" data-uc="${i}" aria-pressed="${i===ucI}">${t}</button>`).join('')}</div><div class="uctr" tabindex="0" role="region" aria-label="마감 브리핑 카드 ${UCT.length}장">${c1+c2+c3+cH+c4+c5+c6+c7}</div>`,
     `<div class="ucar"><button type="button" data-uc="p" aria-label="이전 카드"${ucI?'':' disabled'}>‹</button><span class="num sm" id="ucNo">${ucI+1}/${UCT.length}</span><button type="button" data-uc="n" aria-label="다음 카드"${ucI<UCT.length-1?'':' disabled'}>›</button></div>`)}
 /* 화면이 1분마다 다시 그려져도 보던 카드를 지킵니다. */
