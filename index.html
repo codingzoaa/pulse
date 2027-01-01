@@ -93,15 +93,6 @@ td.r,th.r{text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:36px;padding:0 12px;border-width:1px;font-weight:400}
 .chips button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
-.note{padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.note[aria-selected=true] h3{color:var(--acc)}
-.note p{margin:4px 0 0}
-article.reader{border-top:3px solid var(--ink);padding-top:16px}
-.pni{border-top:1px solid var(--line);padding:8px 0}.pni p{margin:2px 0}.pni.done{opacity:.85}.pnu{margin:4px 0 0;padding-left:16px}.pnu li{margin:3px 0;line-height:1.55}.pnl{font-size:12px}.pnk{display:flex;gap:8px;flex-wrap:wrap}.pnkv code{word-break:break-all;font-size:12px}
-.pnbox{border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:8px;padding:12px 14px;background:var(--soft)}.pnbox h3{margin:0 0 6px}.pnbox p{margin:6px 0 0}
-.pnc{margin:8px 0 0;padding-left:18px}.pnc li{margin:6px 0;line-height:1.6}.pnm{font-weight:700}.pnm.up{color:var(--up)}.pnm.down{color:var(--dn)}.pnm.flat{color:var(--mut)}
-#nM{margin:4px 0 0}
-article.reader p{max-width:68ch}
 .tagrow.psr{grid-template-columns:minmax(0,210px) minmax(0,1fr) 40px}.psr>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tagrow{display:grid;grid-template-columns:110px minmax(0,1fr) 30px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
 form.j{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end}
@@ -506,7 +497,6 @@ body.cbon{overflow:hidden}.thn{list-style:none;margin:0 0 10px;padding:0}.thn li
 .ddhits{position:absolute;top:100%;left:0;right:0;z-index:30;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.12);max-height:300px;overflow:auto}.ddhits button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:9px 10px;font-size:14px;color:var(--ink)}.ddhits button:hover,.ddhits button:focus{background:var(--soft,rgba(0,0,0,.05))}.ddhits .mut{font-size:12px}
 
 /* v80: 오늘의 시장 3줄 요약 · 데이터 상태 */
-.pnbw{font-size:13px;background:light-dark(#fff6d6,#2c2610);border:1px solid light-dark(#f0d77a,#5a4a14);border-radius:8px;padding:8px 10px;margin:8px 0}.pnk{display:flex;flex-wrap:wrap;gap:6px}
 .tdhd{border:1px solid var(--line);border-radius:14px;padding:12px 16px 14px;background:var(--soft);margin:4px 0 14px}
 .tdm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;color:var(--mut)}.tdm #tdMeta{color:var(--ink);font-weight:600}
 .tdm .dnb{min-width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:16px;line-height:1;cursor:pointer}.tdm .dnb:disabled{opacity:.3;cursor:default}.tdm #dToday{font-size:12px;padding:0 8px;background:var(--brand);color:#fff;border-color:var(--brand)}
@@ -783,6 +773,33 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
 .ivmh{font-size:15px;margin:6px 0 6px}.ivmk>div+div{margin-top:18px}
 .tfch{margin:12px 0}
 .thw2{list-style:none;margin:0 0 8px;padding:0}
+/* 개인노트 (#v-research 안에서만 적용) */
+#v-research{padding-top:0}
+.mpn{--mg:light-dark(#176449,var(--brand));--mh:light-dark(#dfeee6,#1f3a2e);--mht:light-dark(#175f48,var(--acc));--ms:light-dark(#63756d,var(--mut));--ml:light-dark(#e5e8e3,var(--line));--mi:light-dark(#223630,var(--ink));color:var(--mi);font:15px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}
+.mpn [hidden]{display:none!important}
+.mpn button,.mpn input,.mpn select,.mpn textarea{color:inherit;font:inherit;background:transparent;border:0;padding:7px 10px;max-width:100%;min-height:0;width:auto;border-radius:8px}
+.mpn button,.mpn select{cursor:pointer;font-size:14px}.mpn option{background:var(--bg);color:var(--ink)}
+.mpn button:hover,.mpn button.mpn-on{background:var(--mh);color:var(--mht)}.mpn button.mpn-green,.mpn button.mpn-green:hover{background:var(--mg);color:#fff}
+.mpn small,.mpn label{font-size:13px;color:var(--ms)}.mpn small{display:block}
+.mpn-head,.mpn-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mpn-head{padding:14px 18px;border-bottom:1px solid var(--ml)}.mpn-head h1{font:bold 20px/1.7 system-ui,sans-serif;margin-right:auto}#mpn-state{margin-right:auto}
+.mpn-alert{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 18px;font-size:14px;background:light-dark(#fff6d6,#2c2610);border-bottom:1px solid light-dark(#f0d77a,#5a4a14)}.mpn .mpn-alert button{border:1px solid currentColor;padding:4px 10px}
+.mpn-main{display:grid;grid-template-columns:245px minmax(0,1fr) 270px;min-height:90vh}
+.mpn-list,.mpn-edit,.mpn-side{min-width:0;padding:24px 18px}.mpn-list{background:light-dark(#f6f7f4,var(--soft))}.mpn-side{border-left:1px solid var(--ml)}
+.mpn-edit{padding:4vw;max-width:920px;width:100%;margin:0 auto auto}
+.mpn #mpn-query,.mpn #mpn-filter,.mpn #mpn-memo{width:100%;background:var(--bg);border:1px solid var(--ml);margin:5px 0 12px}
+.mpn-list button,.mpn-side button{display:block;width:100%;text-align:left;font-weight:400;margin-bottom:6px;overflow-wrap:anywhere}
+.mpn #mpn-title{width:100%;font-size:clamp(24px,3vw,34px);font-weight:750;padding:12px 0;letter-spacing:-1px}
+.mpn-bar{border-block:1px solid var(--ml);padding:6px 0;margin:12px 0}
+.mpn #mpn-body,.mpn #mpn-preview{display:block;width:100%;min-height:310px;padding:12px 0;font-size:17px;line-height:1.9;border-radius:0}.mpn #mpn-body{resize:vertical}
+#mpn-rail{border-left:2px solid light-dark(#dce9e1,var(--line));margin:20px 5px;padding-left:12px}#mpn-rail button{position:relative}#mpn-rail button::before{content:'';background:light-dark(#368061,var(--acc));border-radius:50%;width:9px;height:9px;position:absolute;left:-17.5px;top:15px}
+.mpn h3{font:bold 18px/1.7 system-ui,sans-serif;margin:0 0 8px}.mpn h2{font:bold 22px/1.7 system-ui,sans-serif;margin:10px 0}
+.mpn blockquote{border-left:3px solid #80ab99;padding-left:14px;margin:8px 0;color:light-dark(#456357,var(--mut))}.mpn-paper{white-space:pre-wrap}
+#mpn-reader{width:min(700px,94vw);border:0;border-radius:16px;padding:26px;color:inherit;background:var(--bg)}#mpn-reader::backdrop{background:#193e3466}.mpn .mpn-x{float:right}.mpn-foot{margin-top:32px}
+@media(max-width:960px){.mpn-main{grid-template-columns:205px minmax(0,1fr)}.mpn-side{grid-column:2}}
+@media(max-width:650px){#v-research{padding-left:0;padding-right:0}.mpn-main{display:block}.mpn-head{padding:14px 16px}.mpn-list,.mpn-side,.mpn-edit{padding:16px}#mpn-notes{max-height:120px;overflow:auto}.mpn #mpn-query,.mpn #mpn-filter{width:49%}.mpn-head h1{width:100%}.mpn #mpn-body{min-height:240px}.mpn #mpn-query,.mpn #mpn-filter,.mpn #mpn-memo,.mpn #mpn-due{font-size:16px}}
+/* 연결 키 관리 (데이터 상태 화면) */
+.okbox{max-width:min(var(--pcw,1240px),1500px);margin:24px auto 0;border-top:1px solid var(--line);padding-top:14px}.okbox p{margin:6px 0}.okb{display:flex;flex-wrap:wrap;gap:6px}.okbox code{word-break:break-all;font-size:12px}
 </style>
 <script>/* v81: 변경이 몰려도 한 프레임에 한 번만 훑습니다(시세 띠가 바뀔 때마다 전체 탐색하던 것을 줄임) */(()=>{let q=0;const run=()=>{q=0;for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};new MutationObserver(ms=>{if(q)return;if(!ms.some(m=>m.target.nodeType===1&&!m.target.closest('#tape,#rkBar')))return;q=requestAnimationFrame(run)}).observe(document,{childList:true,subtree:true})})()</script>
 </head>
@@ -1180,6 +1197,11 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
     <div class="sq" id="dsDays" style="margin-top:10px"></div>
     <p class="sm mut" style="margin-top:20px">소스마다 수집 주기가 다르므로, 주기의 세 배가 넘도록 새 값이 없으면 '지연'으로 표시합니다. 화면 곳곳의 기준 시각도 이 표와 같은 값을 씁니다.</p>
   </div>
+  <div class="okbox" id="ownKey">
+    <h3>연결 키 관리</h3>
+    <p class="sm mut">매매일지의 나무증권 조회와 일정 텔레그램 알림이 함께 쓰는 소유자 키입니다. 개인노트에는 쓰지 않습니다. 이 키가 없으면 다른 기기에서 두 기능을 쓸 수 없으니 안전한 곳에 적어 두세요.</p>
+    <div id="okB"></div><input type="file" id="okFile" accept="application/json,.json" aria-label="이전 백업 파일 선택" hidden>
+  </div>
 </section>
 
 <!-- 전략 -->
@@ -1255,33 +1277,26 @@ ol.mwj{margin:4px 0 6px;padding-left:20px}ol.mwj li{margin:2px 0}ol.mwj li.b{fon
   </div>
 </section>
 
-<!-- 리서치 -->
+<!-- 개인노트: 이 브라우저에만 저장하는 기록·복기 화면. 스타일과 ID는 mpn- 접두사로 격리합니다 -->
 <section class="view band selfdata" id="v-research">
-  <div class="wrap">
-    <p class="mut sm">개인 노트 · 이 브라우저와 내 키로 잠근 서버에 함께 저장</p>
-    <h1>개인 노트</h1>
-    <p class="sm mut" style="margin:8px 0 0">매일 시장을 보며 든 생각을 적어 두세요. 마킨뷰가 노트를 읽고 그날 시장 데이터와 맞춰 코멘트를 붙이고, 쌓인 노트에서 내 생각의 흐름을 정리합니다.</p>
-    <div id="pnSum" class="pnsum" style="margin-top:16px"></div><input type="file" id="pnFile" accept="application/json,.json" hidden>
-    <div class="two" style="margin-top:20px">
-      <div>
-        <form class="j" id="nForm" style="margin-bottom:16px">
-          <label>날짜<input id="nD" type="date" required></label>
-          <div class="w"><span class="sm mut">오늘 내 시장 느낌</span><div class="tabs sm2" id="nM" role="group" aria-label="시장 느낌"><button type="button" data-v="up" aria-pressed="false">낙관</button><button type="button" data-v="flat" aria-pressed="false">중립</button><button type="button" data-v="down" aria-pressed="false">비관</button></div></div>
-          <label class="w">오늘의 생각<textarea id="nB" required rows="6" placeholder="예: 반도체가 너무 많이 올라서 불안하다. 외국인이 계속 팔아서 내일은 쉬어 갈 것 같다."></textarea></label>
-          <label class="w">태그 (선택)<input id="nG" placeholder="쉼표로 구분 · 비워 두면 종목·테마를 자동으로 찾습니다"></label>
-          <div class="w" style="display:flex;gap:8px"><button class="pri" type="submit" id="nSave">노트 저장</button><button type="button" id="nCancel" hidden>수정 취소</button></div>
-        </form>
-        <input id="q" type="search" placeholder="생각, 종목, 태그 검색" aria-label="노트 검색">
-        <div class="chips" id="tagChips" style="margin:12px 0"></div>
-        <div id="notes"></div>
-        <div class="rule">
-          <h3>주제 지도</h3>
-          <p class="sm mut">태그별 노트 수. 누르면 그 주제만 봅니다.</p>
-          <div id="tagMap"></div>
-        </div>
-      </div>
-      <div><article class="reader" id="reader"></article></div>
+  <div class="wrap mpn">
+    <div class="mpn-head"><h1>◩　개인노트</h1><small id="mpn-state" role="status"></small><button type="button" data-do="backup">백업</button><button type="button" data-do="pick">불러오기</button><input type="file" id="mpn-pick" accept=".json" aria-label="백업 파일 선택" hidden><button type="button" class="mpn-green" data-do="new">＋ 새 노트</button></div>
+    <div id="mpn-alert" class="mpn-alert" role="alert" hidden></div>
+    <div class="mpn-main">
+      <div class="mpn-list" role="region" aria-label="노트 목록"><input id="mpn-query" placeholder="기록 검색" aria-label="기록 검색" autocomplete="off">
+        <select id="mpn-filter" aria-label="상태 필터"><option>전체 노트</option><option>복기할 때</option><option>진행 중</option><option>복기 완료</option></select>
+        <div id="mpn-notes"></div>
+        <div class="mpn-foot"><small>이 브라우저에만 저장되며 다른 기기·브라우저와 동기화되지 않습니다. 기기를 옮기기 전에 백업하세요.</small></div></div>
+      <div class="mpn-edit" id="mpn-editor" role="region" aria-label="노트 편집"><small id="mpn-caption"></small><input id="mpn-title" placeholder="제목 없는 결정" aria-label="노트 제목" autocomplete="off">
+        <label>다음 복기일 <input id="mpn-due" type="date"></label>
+        <div class="mpn-bar" role="toolbar" aria-label="서식"><button type="button" data-ins="## ">제목</button><button type="button" data-ins="**" data-end="**" aria-label="굵게"><b>B</b></button><button type="button" data-ins="- ">• 목록</button><button type="button" data-ins="- [ ] ">☐ 할 일</button><button type="button" data-ins="&gt; ">❝ 인용</button><button type="button" id="mpn-toggle" data-do="toggle">미리보기</button></div>
+        <textarea id="mpn-body" aria-label="노트 본문" placeholder="지금 어떤 생각을 하고 있나요?&#10;&#10;결정한 이유, 고민 중인 선택지, 마음이 바뀔 조건 등을 자유롭게 적어보세요."></textarea><div id="mpn-preview" class="mpn-paper" hidden></div>
+        <input id="mpn-memo" placeholder="이번에 달라진 생각이나 복기 내용을 한 줄로 남기기 (선택)" aria-label="한 줄 요약" autocomplete="off">
+        <div class="mpn-bar"><button type="button" class="mpn-green" data-do="save">버전 저장</button><button type="button" data-do="review">복기로 저장</button><small>Ctrl / ⌘ + S</small></div>
+        <small>작성 중인 글은 초안으로 자동 저장됩니다. 버전으로 저장하면 타임라인에 남습니다. 복기 완료 시 다음 복기일을 비워두세요.</small></div>
+      <div class="mpn-side" role="region" aria-label="수정 타임라인"><h3>수정 타임라인</h3><small>기록을 눌러 이전 내용을 확인하세요.</small><div id="mpn-rail"></div></div>
     </div>
+    <dialog id="mpn-reader" aria-labelledby="mpn-oldTitle"><button type="button" class="mpn-x" data-do="close">닫기 ×</button><small id="mpn-when"></small><h2 id="mpn-oldTitle"></h2><blockquote id="mpn-oldMemo"></blockquote><div id="mpn-oldBody" class="mpn-paper"></div><div class="mpn-bar"><button type="button" class="mpn-green" data-do="restore">이 버전 복원</button></div></dialog>
   </div>
 </section>
 
@@ -1694,13 +1709,13 @@ function cal(){cxLoad();if(MW)mwBuild();if(!MW||Date.now()-MWat>30*60e3)mwLoad()
 $('#calSelL').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('.evhis'))return;d.open?calHis.add(d.dataset.h):calHis.delete(d.dataset.h)},true);
 $('#calSer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;calSer=b.dataset.v;cal()});
 $('#calCf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;calCf=calCf.includes(v)?calCf.filter(x=>x!==v):CCF.filter(x=>x===v||calCf.includes(x));store.set('pulse.cal.cf',calCf);cal()});
-/* 텔레그램 사전 알림: 개인 노트 비밀키(서버가 확인하는 소유자 키)가 이 기기에 있을 때만 바꿀 수 있습니다. 받는 대상은 서버 비밀값이라 화면에 나오지 않습니다. */
+/* 텔레그램 사전 알림: 연결 키(서버가 확인하는 소유자 키)가 이 기기에 있을 때만 바꿀 수 있습니다. 받는 대상은 서버 비밀값이라 화면에 나오지 않습니다. */
 let AL=null,alMsg='',alBusy=false;
 const AL_DEF={enabled:false,changesEnabled:false,stages:[7,3,1,0].map(offset=>({offset,on:true,time:'07:00'})),categories:['산업 행사','정부 정책'],confidences:['공식 확정','잠정']};
 async function alReq(method,body){const r=await fetch(API+'/api/calendar-alerts',{method,headers:{Authorization:'Bearer '+pnKey(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'HTTP'+r.status);return j}
-const alErr=e=>({NOTE_KEY_MISMATCH:'이 기기의 개인 노트 비밀키가 서버에 등록된 키와 다릅니다.',OWNER_NOT_SET:'서버에 등록된 소유자 키가 없습니다. 개인 노트를 먼저 동기화해 주세요.',NOT_FOUND:'서버가 아직 알림 기능을 지원하지 않습니다.'}[e.message]||'서버에 연결하지 못했습니다. 저장된 설정은 바뀌지 않았습니다.');
+const alErr=e=>({NOTE_KEY_MISMATCH:'이 기기의 연결 키가 서버에 등록된 키와 다릅니다.',OWNER_NOT_SET:'서버에 등록된 소유자 키가 없습니다. 데이터 상태 화면의 연결 키 관리에서 먼저 등록해 주세요.',NOT_FOUND:'서버가 아직 알림 기능을 지원하지 않습니다.'}[e.message]||'서버에 연결하지 못했습니다. 저장된 설정은 바뀌지 않았습니다.');
 function alView(){const s=AL||AL_DEF,ro=!AL||alBusy,dis=ro?' disabled':'',ck=(n,v,on,t)=>`<label><input type="checkbox" name="${n}" value="${esc(v)}"${on?' checked':''}${dis}>${esc(t)}</label>`,T=Array.from({length:48},(_,i)=>pad2(i>>1)+':'+(i%2?'30':'00'));
-  $('#calAlB').innerHTML=`${!AL?`<p class="sm mut">${esc(alMsg||(pnKey()?'설정을 불러오는 중입니다.':'읽기 전용입니다. 개인 노트 비밀키를 등록한 기기에서만 바꿀 수 있습니다. 아래는 권장 초기값입니다.'))}</p>`:`<p class="sm mut">${AL.paused?'서버 설정으로 모든 일정 알림이 멈춰 있습니다. ':''}${AL.telegramReady?'':'서버에 텔레그램 연결 정보가 없습니다. '}켜고 저장한 뒤부터 발송합니다. 지난 단계는 소급해서 보내지 않습니다.</p>`}
+  $('#calAlB').innerHTML=`${!AL?`<p class="sm mut">${esc(alMsg||(pnKey()?'설정을 불러오는 중입니다.':'읽기 전용입니다. 연결 키를 등록한 기기에서만 바꿀 수 있습니다(데이터 상태 화면의 연결 키 관리). 아래는 권장 초기값입니다.'))}</p>`:`<p class="sm mut">${AL.paused?'서버 설정으로 모든 일정 알림이 멈춰 있습니다. ':''}${AL.telegramReady?'':'서버에 텔레그램 연결 정보가 없습니다. '}켜고 저장한 뒤부터 발송합니다. 지난 단계는 소급해서 보내지 않습니다.</p>`}
   <form class="alf" id="alF"><fieldset><legend>발송</legend>${ck('enabled','1',s.enabled,'사전 알림 켜기')}${ck('changes','1',s.changesEnabled,'변경·연기·취소 즉시 알림')}</fieldset>
   <fieldset><legend>단계와 시각 (한국 시간)</legend>${s.stages.map(x=>`<div>${ck('st'+x.offset,'1',x.on,x.offset?'D-'+x.offset:'당일')}<select name="tm${x.offset}" aria-label="${x.offset?'D-'+x.offset:'당일'} 발송 시각"${dis}>${[...new Set([...T,x.time])].sort().map(t=>`<option${t===x.time?' selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</fieldset>
   <fieldset><legend>일정 종류</legend>${['산업 행사','정부 정책','공모','종목이슈'].map(k=>ck('cat',k,s.categories.includes(k),k)).join('')}</fieldset>
@@ -1964,124 +1979,142 @@ function catView(){catLoad();const el=$('#catBody');
 $('#catBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tag!=null){catTag=catTag===b.dataset.tag?'':b.dataset.tag;catSec=''}else if(b.dataset.sec!=null)catSec=b.dataset.sec;else if(b.dataset.more!=null)catOpen[b.dataset.more]=!catOpen[b.dataset.more];else return;catView()});
 
-/* ---------- 리서치 ---------- */
-const NSEED=new Set(['n1','n2','n3','n4','n5','n6','n7','n8']);
-let N=(store.get('pulse.notes',null)||[]).filter(n=>!NSEED.has(n.id));
-const saveN=()=>store.set('pulse.notes',N);
-let tagF=null,cur=store.get('pulse.note',null),tags=[];
-/* 개인 노트: 하루 생각 + 시장 데이터와 맞춘 자동 코멘트 */
-const PN_UP=/오를|오른다|상승|반등|매수|사고 싶|좋아|기대|돌파|강세|낙관|바닥|저점|싸다|싼|기회|담았|담을|불타|간다/g,PN_DN=/떨어|하락|빠질|빠진|조정|매도|팔고|팔았|손절|불안|걱정|무섭|위험|고점|과열|비싸|약세|비관|쉬어|거품|폭락|경계/g,PN_EMO=/불안|무섭|조급|후회|FOMO|포모|물타|뇌동|멘붕|화나|짜증|패닉|욕심/;
-const PN_ML={up:'낙관',flat:'중립',down:'비관'};
-let nMood='',nEdit=null;
-/* 서버 동기화: 본인 비밀키로 잠근 노트 저장 + 매일 업데이트되는 관찰 포인트 */
-let PNI=[],PNE=null,pnSt='',pnAt=0,pnBusy=false,pnShowKey=false;let PNT=store.get('pulse.notes.del',[]);
-const pnKey=()=>store.get('pulse.pn.key','');
+/* ---------- 연결 키 (소유자 인증) ----------
+   매매일지 나무 조회와 일정 텔레그램 알림이 함께 쓰는 키입니다. 개인노트는 이 키를 쓰지 않습니다.
+   확인은 알림 설정 조회로 하고, 서버에 소유자가 아직 없을 때만 노트 없이(빈 목록) 등록합니다. 이미 소유자가 있으면 쓰기 요청을 보내지 않습니다. */
+let pnSt='',okShow=false,okBusy=false;
+const pnKey=()=>store.get('pulse.pn.key',''),PNKEY=/^[A-Za-z0-9_-]{32,128}$/;
 function pnNewKey(){const b=new Uint8Array(32);crypto.getRandomValues(b);return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-async function pnReq(method,body){const r=await fetch(API+'/api/pnotes',{method,headers:{Authorization:'Bearer '+pnKey(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'HTTP'+r.status),{code:j.error,status:r.status});return j}
-function pnMerge(srv){const all=new Map();[...N,...PNT].forEach(n=>all.set(n.id,n));(srv||[]).forEach(n=>{const o=all.get(n.id);if(!o||(n.at||0)>(o.at||0))all.set(n.id,n)});const L=[...all.values()];N=L.filter(n=>!n.del);PNT=L.filter(n=>n.del).slice(-300);saveN();store.set('pulse.notes.del',PNT)}
-const pnSame=(a,b)=>JSON.stringify((a||[]).map(n=>[n.id,n.at||0,!!n.del]).sort())===JSON.stringify(b.map(n=>[n.id,n.at||0,!!n.del]).sort());
-async function pnSync(force){if(!LIVE_HOST||pnBusy||(!force&&Date.now()-pnAt<60000))return;if(!pnKey()&&!N.length&&!PNT.length)return;pnBusy=true;pnAt=Date.now();
-  try{if(!pnKey())store.set('pulse.pn.key',pnNewKey());let r=await pnReq('GET');pnMerge(r.notes);const mine=[...N,...PNT];
-    if(!r.claimed||!pnSame(r.notes,mine))r=await pnReq('PUT',{notes:mine});PNI=r.items||[];PNE=r.evaluatedFor||null;pnSt='ok'}
-  catch(e){pnSt=e.code==='NOTE_KEY_MISMATCH'?'mismatch':'fail'}pnBusy=false;if(route==='research')research(true)}
-function pnPush(){clearTimeout(pnPush.t);pnPush.t=setTimeout(()=>{pnAt=0;pnSync(true)},800)}
-const PNTL={index:'지수 흐름',level:'가격 돌파',warn:'시장경보 해제',pair:'같이 움직이는지',theme:'테마 강세 지속',stock:'종목 흐름'};
-function pnTitle(i){const w=v=>Math.round(v).toLocaleString('ko-KR')+'원';return i.type==='index'?`${i.market==='KOSDAQ'?'코스닥':'코스피'} 흐름`:i.type==='level'?`${i.names[0]} ${w(i.level)} ${i.dir==='below'?'지지':'돌파'}`:i.type==='warn'?`${i.names[0]} 시장경보 해제${i.hold?'까지 버티는지':''}${i.date?` (${+i.date.slice(5,7)}/${+i.date.slice(8)})`:''}`:i.type==='pair'?`${i.names.join('·')} 같이 움직이는지`:i.type==='theme'?`${i.theme==='보안주'?'보안':i.theme} 테마 강세 지속`:`${i.names[0]} 흐름`}
-const pnMD=d=>`${+d.slice(5,7)}/${+d.slice(8,10)}`;
-function pnItemsHTML(L,full){return L.map(i=>{const U=[...(i.updates||[])].reverse(),last=U[0];return`<div class="pni${i.status==='done'?' done':''}"><p><b>${esc(pnTitle(i))}</b> <span class="sm mut">${pnMD(i.start)} ~ ${pnMD(i.end)} · ${i.status==='done'?'판정 완료':'추적 중'}</span></p>${i.verdict?`<p class="sm"><b>판정</b> ${esc(i.verdict)}</p>`:''}${full?`<ul class="pnu">${U.map(u=>`<li class="sm"><b>${pnMD(u.date)}</b> ${esc(u.text)}</li>`).join('')||'<li class="sm mut">다음 장 마감 뒤(16:35)에 첫 확인을 합니다.</li>'}</ul>`:last?`<p class="sm"><b>${pnMD(last.date)}</b> ${esc(last.text)}</p>`:'<p class="sm mut">다음 장 마감 뒤에 첫 확인을 합니다.</p>'}<p class="sm mut pnl">노트: “${esc(i.line)}”</p></div>`}).join('')}
-function pnSyncHTML(){if(!LIVE_HOST)return'<p class="sm mut">서버 동기화는 마킨뷰 사이트(codingzoaa.github.io/pulse)에서만 켜집니다.</p><div class="pnk"><button type="button" class="sm" id="pnExp">백업 파일 받기</button><button type="button" class="sm" id="pnImp">백업 파일 불러오기</button></div>';
-  const st=pnSt==='ok'?`서버 동기화 켜짐${PNE?` · 마지막 확인 ${pnMD(PNE)} 장`:''}`:pnSt==='mismatch'?'<b class="dn">이 기기의 키가 서버 노트의 키와 다릅니다. 처음 쓴 기기에서 키를 복사해 아래에 넣어 주세요.</b>':pnSt==='fail'?'서버에 연결하지 못했습니다. 노트는 이 브라우저에 저장돼 있습니다.':pnKey()?'동기화 중…':'첫 노트를 저장하면 서버 동기화가 켜집니다.';
-  const bk=store.get('pulse.pn.bk',0),warn=pnKey()&&N.length&&!bk?'<p class="pnbw"><b>키를 아직 백업하지 않았습니다.</b> 휴대폰을 바꾸거나 브라우저 데이터를 지우면 이 키 없이는 서버의 노트를 다시 열 수 없습니다. 아래 <b>백업 파일 받기</b>로 키와 노트를 함께 저장해 두세요.</p>':bk?`<p class="sm mut">마지막 백업 ${esc(new Date(bk).toLocaleDateString('ko-KR'))}</p>`:'';
-  return`<p class="sm">${st}</p>${warn}<div class="pnk"><button type="button" class="sm" id="pnKeyBtn">${pnShowKey?'키 숨기기':'내 노트 키 보기'}</button><button type="button" class="sm" id="pnKeyIn">다른 기기의 키 넣기</button><button type="button" class="sm" id="pnExp">백업 파일 받기</button><button type="button" class="sm" id="pnImp">백업 파일 불러오기</button></div>${pnShowKey&&pnKey()?`<p class="sm">이 키가 있으면 다른 기기에서도 같은 노트를 봅니다. 남에게 알려 주지 마세요.</p><p class="pnkv"><code>${esc(pnKey())}</code> <button type="button" class="sm" id="pnCopy">복사</button></p>`:''}`}
+async function pnCall(path,key,body){const r=await fetch(API+path,{method:body?'PUT':'GET',headers:{Authorization:'Bearer '+key,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});return r.ok?'ok':(await r.json().catch(()=>({}))).error||'HTTP'+r.status}
+async function pnConnect(key){if(!LIVE_HOST)return'local';
+  try{let c=await pnCall('/api/calendar-alerts',key);
+    if(c==='OWNER_NOT_SET'){const was=pnKey();store.set('pulse.pn.key',key);/* 등록 응답이 끊겨도 키를 잃지 않게 먼저 저장 */if(pnKey()!==key)return'store';c=await pnCall('/api/pnotes',key,{notes:[]});if(c==='NOTE_KEY_MISMATCH')store.set('pulse.pn.key',was)}
+    if(c==='ok'){store.set('pulse.pn.key',key);return pnKey()===key?'ok':'store'}
+    return c==='NOTE_KEY_MISMATCH'?'mismatch':'fail'}catch{return'fail'}}
+const OKT={ok:'서버에 연결됐습니다.',mismatch:'키가 서버에 등록된 키와 다릅니다. 처음 쓴 기기의 키를 넣어 주세요.',fail:'서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',local:'연결은 codingzoaa.github.io/pulse 에서만 확인할 수 있습니다.',store:'이 브라우저에 키를 저장하지 못했습니다. 저장 공간을 확인해 주세요.'};
+function okView(){const k=pnKey();$('#okB').innerHTML=`<p class="sm" role="status">${okBusy?'확인하는 중…':`${k?'이 기기에 키가 있습니다.':'이 기기에 키가 없습니다.'} ${OKT[pnSt]||''}`}</p>
+  <div class="okb"><button type="button" class="sm" data-ok="go">${k?'연결 확인':'새 키 만들어 등록'}</button>${k?`<button type="button" class="sm" data-ok="show">${okShow?'키 숨기기':'키 보기'}</button><button type="button" class="sm" data-ok="copy">키 복사</button>`:''}<button type="button" class="sm" data-ok="in">다른 기기의 키 넣기</button><button type="button" class="sm" data-ok="file">이전 백업 파일에서 키 꺼내기</button></div>${okShow&&k?`<p><code>${esc(k)}</code></p>`:''}`}
+async function okUse(key){if(okBusy)return;if(!PNKEY.test(key)){toast('키 모양이 맞지 않습니다');return}okBusy=true;okView();pnSt=await pnConnect(key);okBusy=false;okView();toast(OKT[pnSt])}
+$('#okB').addEventListener('click',async e=>{const b=e.target.closest('[data-ok]');if(!b)return;const a=b.dataset.ok;
+  if(a==='go')okUse(pnKey()||pnNewKey());
+  else if(a==='show'){okShow=!okShow;okView()}
+  else if(a==='copy'){try{await navigator.clipboard.writeText(pnKey());toast('키를 복사했습니다. 안전한 곳에 붙여 두고 남에게 보내지 마세요')}catch{okShow=true;okView();toast('복사하지 못했습니다. 아래 키를 직접 복사해 주세요')}}
+  else if(a==='in'){const k=(prompt('다른 기기에서 복사한 연결 키를 붙여 넣으세요')||'').trim();if(k)okUse(k)}
+  else if(a==='file')$('#okFile').click()});
+/* 예전 마킨뷰 노트 백업에서는 키만 읽습니다. 안에 든 노트는 읽어 들이거나 보내지 않습니다. */
+$('#okFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let k='';try{const d=JSON.parse(await f.text());k=d&&d.app==='markinview-notes'&&typeof d.key==='string'?d.key:''}catch{}e.target.value='';k?okUse(k):toast('키가 들어 있는 이전 백업 파일이 아닙니다')});
 
-/* 백업: 키와 노트를 파일 하나로 받고, 다른 기기에서 불러오면 같은 노트를 씁니다 */
-function pnExport(){const d={app:'markinview-notes',v:1,exportedAt:new Date().toISOString(),key:pnKey()||null,notes:N,deleted:PNT};
-  const u=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`markinview-notes-${pnToday()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-  store.set('pulse.pn.bk',Date.now());research(1);toast(d.key?'백업 파일을 받았습니다. 키가 들어 있으니 남에게 보내지 마세요':'백업 파일을 받았습니다')}
-async function pnImport(f){let d;try{d=JSON.parse(await f.text())}catch{toast('백업 파일을 읽지 못했습니다');return}
-  if(!d||d.app!=='markinview-notes'||!Array.isArray(d.notes)){toast('마킨뷰 노트 백업 파일이 아닙니다');return}
-  const ok=d.notes.filter(n=>n&&typeof n.id==='string'&&Array.isArray(n.b)).map(n=>({...n,at:n.at||Date.now()}));
-  const k=typeof d.key==='string'&&/^[A-Za-z0-9_-]{32,128}$/.test(d.key)?d.key:null;
-  if(k&&pnKey()&&k!==pnKey()&&!confirm('백업 파일의 키가 이 기기의 키와 다릅니다. 백업 파일의 키로 바꿀까요? (서버의 노트도 그 키의 노트로 바뀝니다)'))return;
-  if(k)store.set('pulse.pn.key',k);pnMerge([...ok,...(Array.isArray(d.deleted)?d.deleted.filter(n=>n&&n.del):[])]);store.set('pulse.pn.bk',Date.now());cur=null;pnSt='';pnAt=0;research(1);
-  if(LIVE_HOST)await pnSync(true);toast(`노트 ${ok.length}개를 불러왔습니다`)}
-const pnToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
-const pnTxt=n=>(n.b||[]).join(' ');
-function pnMood(n){if(n.m)return n.m;const t=pnTxt(n),u=(t.match(PN_UP)||[]).length,d=(t.match(PN_DN)||[]).length;return u>d?'up':d>u?'down':'flat'}
-function pnHeat(){const H=LXD&&LXD.details&&LXD.details.heatmap&&LXD.details.heatmap.stocks;return Array.isArray(H)?H.filter(x=>x&&x.name&&x.name.length>=2&&Number.isFinite(x.changePct)):[]}
-function pnStocks(t){const H=pnHeat(),out=[];for(const x of [...H].sort((a,b)=>b.name.length-a.name.length)){if(out.length>=5)break;if(nmIn(t,x.name)&&!out.some(o=>o.name.includes(x.name)))out.push(x)}
-  if(!out.length&&!H.length)U.forEach(x=>{if(out.length<5&&nmIn(t,x.n))out.push({name:x.n,changePct:x.ch,market:x.mk==='코스닥'?'KOSDAQ':'KOSPI'})});return out}
-function pnThemes(t){const L=[];(THEMES||[]).forEach(x=>{if(x&&x.n&&x.n.length>=2&&t.includes(x.n.split(/[·\/]/)[0])&&L.length<3)L.push(x)});
-  const z=new Set(T2S.filter(([re])=>re.test(t)).map(([,x])=>x));z.forEach(x=>{if(L.length<3&&!L.some(y=>y.n===x||t2s(y.n)===x)){const th=(THEMES||[]).find(y=>y.n===x||t2s(y.n)===x);L.push(th||{n:x})}});return L}
-function pnRows(){const d=MK.kospi.d||[];return d.map(r=>({...r,day:r.dt instanceof Date?fD(r.dt):String(r.dt)}))}
-function pnDay(day){const R_=pnRows();let i=R_.findIndex(r=>r.day===day);if(i<0){i=-1;for(let k=0;k<R_.length;k++)if(R_[k].day<=day)i=k}return{R:R_,i,exact:i>=0&&R_[i].day===day}}
-const pnE=v=>`<b class="${v>=0?'up':'dn'}">${v>=0?'+':''}${Math.round(v).toLocaleString()}억</b>`;
-function pnComment(n){if(liveState!=='live')return'<p class="sm mut">시장 데이터를 받으면 이 노트에 맞춘 코멘트가 붙습니다.</p>';
-  const t=pnTxt(n),m=pnMood(n),today=pnToday(),out=[];const{R:R_,i,exact}=pnDay(n.d),isT=n.d>=today||(i===R_.length-1&&exact);
-  let ch=null,fl=null;
-  if(isT){const k=byId('KOSPI');ch=k?chg(k):null;const I=MK.kospi.intra||[],s_=sessionPts(),L=I.slice(0,s_.n).at(-1);if(L)fl={p:L.p,f:L.f,i:L.i};
-    if(ch==null&&i>=0){ch=R_[i].ch*100}}
-  else if(i>=0&&exact){ch=R_[i].ch*100;fl={p:R_[i].p,f:R_[i].f,i:R_[i].i}}
-  if(ch!=null){const ws=fl?[['외국인',fl.f],['기관',fl.i],['개인',fl.p]].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])):[];
-    let s1=`${isT?'오늘':'이날'} 코스피 <b class="${ch>=0?'up':'dn'}">${pct(ch)}</b>${ws.length?`, ${ws[0][0]} ${pnE(ws[0][1])} · ${ws[1][0]} ${pnE(ws[1][1])}`:''}. `;
-    if(m==='up')s1+=ch>=.5?'낙관한 방향과 시장이 같았습니다.':ch<=-.5?'낙관했지만 시장은 밀렸습니다. 무엇을 보고 낙관했는지 다시 짚어 볼 만합니다.':'낙관했지만 시장은 크게 움직이지 않았습니다.';
-    else if(m==='down')s1+=ch<=-.5?'걱정한 대로 시장이 밀렸습니다.':ch>=.5?'걱정과 달리 시장은 올랐습니다. 걱정한 이유가 아직 유효한지 따로 적어 두면 좋습니다.':'걱정했지만 시장은 크게 흔들리지 않았습니다.';
-    else s1+=Math.abs(ch)>=1?`중립으로 봤지만 시장은 ${ch>0?'크게 올랐':'크게 빠졌'}습니다.`:'중립으로 본 대로 큰 움직임은 없었습니다.';
-    out.push(s1)}
-  if(!isT&&i>=0&&i<R_.length-1){const a=R_[i],z=R_.at(-1),af=(z.ix/a.ix-1)*100,nd=R_.length-1-i,nx=R_[i+1]&&R_[i+1].ch*100;
-    out.push(`이 노트 뒤 ${nd}거래일 동안 코스피 <b class="${af>=0?'up':'dn'}">${pct(af)}</b>${nx!=null?` (다음 날 ${pct(nx)})`:''}. ${m==='up'?(af>0?'낙관이 결과적으로 맞았습니다.':'낙관과 반대로 흘렀습니다.'):m==='down'?(af<0?'걱정이 결과적으로 맞았습니다.':'걱정과 달리 시장은 버텼습니다.'):''}`)}
-  const st=pnStocks(t);if(st.length){const kc=ch!=null&&isT?ch:null;
-    out.push(`노트에 나온 종목의 ${isT?'오늘':'최근 거래일'} 흐름: `+st.map(x=>`<b>${esc(x.name)}</b> <span class="${x.changePct>=0?'up':'dn'}">${limS(x.changePct,1,x.symbol)}</span>${kc!=null?` <span class="sm mut">(지수보다 ${x.changePct-kc>=0?'강함':'약함'})</span>`:''}`).join(', ')+'.')}
-  const th=pnThemes(t);if(th.length)out.push('노트에 나온 테마: '+th.map(x=>Number.isFinite(x.ch)?`<b>${esc(x.n)}</b> 평균 <span class="${x.ch>=0?'up':'dn'}">${pct(x.ch,1)}</span>`:`<b>${esc(x.n)}</b> <span class="mut">(오늘 특징 테마에는 없음)</span>`).join(', ')+'.');
-  const emo=t.match(PN_EMO);if(emo)out.push(`‘${esc(emo[0])}’ 같은 감정이 적혀 있습니다. 이런 날은 매매 전에 미리 정한 기준(비중·손절선)을 한 번 더 확인해 보세요.`);
-  return`<ul class="pnc">${out.map(x=>`<li>${x}</li>`).join('')||'<li class="mut">이 노트와 맞춰 볼 시장 자료가 없습니다.</li>'}</ul>`}
-function pnSummary(){const box=$('#pnSum');if(!box)return;const L=[...N].filter(n=>/^\d{4}-\d{2}-\d{2}$/.test(n.d)).sort((a,b)=>b.d.localeCompare(a.d));
-  if(!L.length){box.innerHTML=`<div class="pnbox">${pnSyncHTML()}</div>`;return}
-  const rec=L.slice(0,10),cnt={up:0,flat:0,down:0};rec.forEach(n=>cnt[pnMood(n)]++);
-  const R_=pnRows();let hit=0,tot=0;L.forEach(n=>{const m=pnMood(n);if(m==='flat')return;const{i,exact}=pnDay(n.d);if(!exact||i<0||i>=R_.length-1)return;tot++;if((R_[i+1].ch>0)===(m==='up'))hit++});
-  const mc={};L.forEach(n=>{const t=pnTxt(n);pnStocks(t).forEach(x=>mc[x.name]=(mc[x.name]||0)+1);pnThemes(t).forEach(x=>mc[x.n]=(mc[x.n]||0)+1)});
-  const top=Object.entries(mc).sort((a,b)=>b[1]-a[1]).slice(0,5),H=pnHeat(),now=k=>{const h=H.find(x=>x.name===k);if(h)return h.changePct;const th=(THEMES||[]).find(x=>x.n===k);return th&&Number.isFinite(th.ch)?th.ch:null};
-  const dom=cnt.down>cnt.up?'down':cnt.up>cnt.down?'up':'flat';
-  let wk=null;if(R_.length>5)wk=(R_.at(-1).ix/R_.at(-6).ix-1)*100;
-  let say=`최근 노트 ${rec.length}개 중 낙관 ${cnt.up} · 중립 ${cnt.flat} · 비관 ${cnt.down}. `;
-  if(wk!=null&&liveState==='live')say+=dom==='down'&&wk>1?`요즘 비관 쪽 생각이 많았는데, 최근 5거래일 코스피는 <b class="up">${pct(wk)}</b> 올랐습니다. 걱정이 가격에 앞서 가고 있지는 않은지 볼 때입니다.`:dom==='up'&&wk<-1?`요즘 낙관 쪽 생각이 많았는데, 최근 5거래일 코스피는 <b class="dn">${pct(wk)}</b> 밀렸습니다. 낙관의 근거가 아직 유효한지 점검해 볼 때입니다.`:`최근 5거래일 코스피는 <b class="${wk>=0?'up':'dn'}">${pct(wk)}</b>로, 요즘 생각(${PN_ML[dom]})과 크게 어긋나지 않습니다.`;
-  const act=PNI.filter(i=>i.status==='active'),done=PNI.filter(i=>i.status==='done').slice(-3);
-  box.innerHTML=`<div class="pnbox"><h3>마킨뷰가 읽은 내 생각</h3><p>${say}</p>${act.length||done.length?`<h4 style="margin:12px 0 4px">매일 확인하는 관찰 포인트 · 추적 중 ${act.length}개</h4>${pnItemsHTML([...act.slice(0,8),...done],false)}`:''}<div class="rule" style="margin-top:10px;padding-top:8px">${pnSyncHTML()}</div>${tot?`<p class="sm">낙관·비관을 적은 노트 ${tot}개 중 <b>${hit}개</b>가 다음 거래일 코스피 방향과 맞았습니다(${Math.round(hit/tot*100)}%).</p>`:''}${top.length?`<p class="sm">자주 생각한 종목·테마: ${top.map(([k,c])=>{const v=liveState==='live'?now(k):null;return`<b>${esc(k)}</b> ${c}회${v!=null?` <span class="${v>=0?'up':'dn'}">오늘 ${pct(v,1)}</span>`:''}`}).join(' · ')}</p>`:''}<p class="sm mut">노트의 단어와 마켓노트 서버의 시장 데이터를 규칙에 따라 맞춰 쓴 코멘트입니다. 투자 권유가 아닙니다.</p></div>`}
-function research(fromSync){if(!$('#nD').value)$('#nD').value=pnToday();if(!fromSync)pnSync();
-  N.forEach(n=>{if(!n.g||!n.g.length){const t=pnTxt(n);n.ag=[...pnStocks(t).map(x=>x.name),...pnThemes(t).map(x=>x.n)].slice(0,5)}});
-  const G=n=>(n.g&&n.g.length?n.g:n.ag||[]);
-  tags=[...new Set(N.flatMap(G))].sort((a,b)=>N.filter(n=>G(n).includes(b)).length-N.filter(n=>G(n).includes(a)).length);if(tagF&&!tags.includes(tagF))tagF=null;
-  const q=$('#q').value.trim().toLowerCase();
-  const list=[...N].sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.id).localeCompare(String(a.id))).filter(n=>(!tagF||G(n).includes(tagF))&&(!q||(pnTxt(n)+G(n).join(' ')).toLowerCase().includes(q)));
-  $('#tagChips').innerHTML=`<button aria-pressed="${!tagF}" data-t="">전체</button>`+tags.map(t=>`<button aria-pressed="${t===tagF}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
-  const dl=d=>/^\d{4}-/.test(d)?`${+d.slice(5,7)}월 ${+d.slice(8,10)}일`:d;
-  $('#notes').innerHTML=list.map(n=>`<div class="note" role="button" tabindex="0" data-n="${n.id}" aria-selected="${n.id===cur}"><span class="sm mut">${esc(dl(n.d))} · <span class="pnm ${pnMood(n)}">${PN_ML[pnMood(n)]}</span>${G(n).length?' · '+G(n).map(esc).join(', '):''}</span><p>${esc((n.b||[''])[0].slice(0,90))}</p></div>`).join('')||(N.length?'<p class="mut">검색 결과가 없습니다.</p>':'');
-  const mx=Math.max(1,...tags.map(t=>N.filter(n=>G(n).includes(t)).length));
-  $('#tagMap').innerHTML=tags.map(t=>{const c=N.filter(n=>G(n).includes(t)).length;return`<div class="tagrow"><button class="pick" style="min-height:32px" data-t="${esc(t)}">${esc(t)}</button><div class="bar"><i style="width:${c/mx*100}%;${t===tagF?'background:var(--acc)':''}"></i></div><span class="num">${c}</span></div>`}).join('')||'<p class="sm mut">노트에 종목·테마가 나오거나 태그를 달면 여기에 모입니다.</p>';
-  pnSummary();
-  const n=N.find(x=>x.id===cur)||list[0];if(!n){$('#reader').innerHTML='<p class="mut" style="margin:6px 0">아직 쓴 노트가 없습니다. 위 칸에 첫 노트를 적어 보세요.</p>';return}
-  $('#reader').innerHTML=`<span class="sm mut">${esc(dl(n.d))} · <span class="pnm ${pnMood(n)}">${PN_ML[pnMood(n)]}</span>${n.m?'':' (글에서 추정)'}</span><div style="display:flex;gap:8px;margin:10px 0"><button type="button" class="sm" data-ed="${n.id}">수정</button><button type="button" class="sm" data-del="${n.id}">노트 삭제</button></div>${G(n).length?`<div class="chips">${G(n).map(g=>`<button data-t="${esc(g)}">${esc(g)}</button>`).join('')}</div>`:''}${(n.b||[]).map(p=>`<p>${esc(p)}</p>`).join('')}<div class="rule"><h3>마킨뷰 코멘트</h3>${pnComment(n)}</div>${(()=>{const L=PNI.filter(i=>i.noteId===n.id);return L.length?`<div class="rule"><h3>매일 업데이트</h3><p class="sm mut">노트에서 뽑은 관찰 포인트를 거래일마다 장 마감 뒤(16:35)와 저녁(20:15)에 확인해 쌓습니다. 기한이 지나면 맞았는지 판정합니다.</p>${pnItemsHTML(L,true)}</div>`:LIVE_HOST&&pnSt==='ok'?'<div class="rule"><h3>매일 업데이트</h3><p class="sm mut">이 노트에서는 추적할 종목·가격·테마·지수를 찾지 못했습니다. 종목 이름이나 “126만원”, “12/22”, “다음주까지” 같은 표현을 넣으면 관찰 포인트가 생깁니다.</p></div>':''})()}`;
-}
-$('#pnFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)pnImport(f)});
-$('#nM').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nMood=nMood===b.dataset.v?'':b.dataset.v;$$('#nM button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===nMood))});
-const pnReset=()=>{nEdit=null;nMood='';$('#nForm').reset();$('#nD').value=pnToday();$$('#nM button').forEach(x=>x.setAttribute('aria-pressed','false'));$('#nSave').textContent='노트 저장';$('#nCancel').hidden=true};
-$('#nCancel').addEventListener('click',pnReset);
-$('#pnSum').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='pnKeyBtn'){pnShowKey=!pnShowKey;research(1)}
-  else if(b.id==='pnExp')pnExport();
-  else if(b.id==='pnImp')$('#pnFile').click();
-  else if(b.id==='pnCopy'){try{await navigator.clipboard.writeText(pnKey());store.set('pulse.pn.bk',Date.now());toast('키를 복사했습니다. 메모 앱 등 안전한 곳에 붙여 두세요')}catch{toast('복사하지 못했습니다. 길게 눌러 직접 복사해 주세요')}}
-  else if(b.id==='pnKeyIn'){const k=(prompt('다른 기기에서 복사한 노트 키를 붙여 넣으세요')||'').trim();if(!k)return;if(!/^[A-Za-z0-9_-]{32,128}$/.test(k)){toast('키 모양이 맞지 않습니다');return}store.set('pulse.pn.key',k);pnSt='';pnAt=0;await pnSync(true);toast(pnSt==='ok'?'이 기기도 같은 노트를 씁니다':'키가 맞지 않습니다')}});
-$('#v-research').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),n=e.target.closest('[data-n]'),dl=e.target.closest('[data-del]'),ed=e.target.closest('[data-ed]');
-  if(ed){const o=N.find(x=>x.id===ed.dataset.ed);if(!o)return;nEdit=o.id;$('#nD').value=/^\d{4}-/.test(o.d)?o.d:pnToday();$('#nB').value=(o.b||[]).join('\n');$('#nG').value=(o.g||[]).join(', ');nMood=o.m||'';$$('#nM button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===nMood));$('#nSave').textContent='수정 저장';$('#nCancel').hidden=false;$('#nForm').scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(dl){const old=[...N],id=dl.dataset.del;N=N.filter(x=>x.id!==id);PNT=[...PNT.filter(x=>x.id!==id),{id,del:true,at:Date.now()}];store.set('pulse.notes.del',PNT);saveN();cur=null;research(1);pnPush();toast('삭제했습니다',()=>{N=old;PNT=PNT.filter(x=>x.id!==id);store.set('pulse.notes.del',PNT);const o=N.find(x=>x.id===id);if(o)o.at=Date.now();saveN();research(1);pnPush()});return}
-  if(t){tagF=t.dataset.t&&t.dataset.t!==tagF?t.dataset.t:null;research()}
-  else if(n){cur=n.dataset.n;store.set('pulse.note',cur);research();if(Math.min(innerWidth,480)<860)$('#reader').scrollIntoView({behavior:'smooth'})}});
-$('#v-research').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.n){e.preventDefault();e.target.click()}});
-$('#q').addEventListener('input',research);
-$('#nForm').addEventListener('submit',e=>{e.preventDefault();const b=$('#nB').value.trim(),d=$('#nD').value||pnToday();if(!b)return;
-  const o={id:nEdit||'u'+Date.now(),d,m:nMood,g:$('#nG').value.split(/[,#]+/).map(x=>x.trim()).filter(Boolean).slice(0,6),b:b.split(/\n+/).map(x=>x.trim()).filter(Boolean),at:Date.now()};o.t=o.b[0].slice(0,40);o.s=o.b[0].slice(0,80);
-  if(nEdit)N=N.map(x=>x.id===nEdit?o:x);else N.unshift(o);saveN();pnPush();cur=o.id;store.set('pulse.note',cur);const was=nEdit;pnReset();research();toast(was?'수정했습니다':'저장했습니다');if(Math.min(innerWidth,480)<860)$('#reader').scrollIntoView({behavior:'smooth'})});
+/* ---------- 개인노트 ----------
+   이 브라우저의 localStorage(markinview.personalNote.v2)에만 저장합니다. 서버로 보내지 않고, 예전 노트 키는 읽지 않습니다. */
+const research=(()=>{
+const KEY='markinview.personalNote.v2',DMG=KEY+'.damaged.',FIELDS=['title','body','date','memo','time','kind'];
+const root=$('#v-research'),el=id=>document.getElementById('mpn-'+id);
+const state=el('state'),alertBox=el('alert'),pick=el('pick'),queryBox=el('query'),filterBox=el('filter'),notes=el('notes'),editor=el('editor'),caption=el('caption'),heading=el('title'),due=el('due'),toggle=el('toggle'),bodyText=el('body'),preview=el('preview'),memo=el('memo'),rail=el('rail'),reader=el('reader');
+let items=[],raw=null,current=null,failed='',damaged=false,started=false,composing=false,after=null,shown=null;
+const now=()=>new Date().toISOString(),latest=n=>n.draft||n.history[n.history.length-1];
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
+const dateLabel=v=>{const d=new Date(v.time);return isNaN(d)?'저장 시각 미상':d.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})};
+const mk=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const sig=n=>JSON.stringify([...n.history,n.draft].map(v=>v?FIELDS.map(k=>v[k]):null));
+/* V1(배열의 배열)과 V2를 같은 모양으로 맞추고, 하나라도 형식이 다르면 전체를 거절합니다 */
+function convert(arr){if(!Array.isArray(arr))throw Error();
+  const ver=v=>{if(!v||!FIELDS.every(k=>typeof v[k]==='string'))throw Error();return Object.fromEntries(FIELDS.map(k=>[k,v[k]]))};
+  return arr.map(n=>{
+    if(Array.isArray(n))n={history:n.map(v=>({...v,kind:['최초 결정','수정','복기'][v.kind],body:[v.why,v.expect&&'## 예상과 변경 조건\n'+v.expect,v.memo].filter(Boolean).join('\n\n')}))};
+    if(!n||!Array.isArray(n.history)||!(n.draft||n.history.length))throw Error();
+    return{history:n.history.map(ver),draft:n.draft?ver(n.draft):null}})}
+
+/* 저장: 마지막으로 본 내용과 저장소가 같을 때만 씁니다. 실패하면 화면의 글은 그대로 두고 실패로 표시합니다 */
+function persist(next){
+  try{
+    if(localStorage.getItem(KEY)!==raw)throw'conflict';
+    const text=JSON.stringify(next);
+    if(damaged){localStorage.setItem(DMG+Date.now(),raw);damaged=false}
+    localStorage.setItem(KEY,text);raw=text;failed='';alerts();return true;
+  }catch(e){failed=e==='conflict'?'conflict':'full';status();alerts();return false}}
+function status(){state.textContent=failed?'저장 실패 · 백업 후 다른 탭과 저장 공간 확인':damaged?'저장된 기록을 읽지 못했습니다':!current?'':current.draft?'초안 저장됨':'저장됨'}
+function damagedKeys(){try{return Object.keys(localStorage).filter(k=>k.startsWith(DMG))}catch{return[]}}
+function alerts(){const D=damagedKeys(),btn=(t,a)=>{const b=mk('button',t);b.type='button';b.dataset.do=a;return b};
+  const L=failed==='conflict'?['다른 탭에서 노트가 바뀌어 저장을 멈췄습니다. 지금 화면의 글은 아직 저장되지 않았습니다.',btn('둘 다 남기기','merge')]
+    :failed?['이 브라우저에 저장하지 못했습니다. 백업 파일을 먼저 받아 두세요.',btn('다시 저장','retry')]
+    :damaged||D.length?['읽을 수 없는 이전 기록이 있어 원본을 따로 보관합니다.',btn('원본 받기','dmgGet'),...(damaged?[]:[btn('보관본 지우기','dmgDel')])]:[];
+  alertBox.hidden=!L.length;alertBox.replaceChildren(...L)}
+function load(){let text=null;try{text=localStorage.getItem(KEY)}catch{failed='full'}
+  raw=text;damaged=false;try{items=convert(JSON.parse(text??'[]'))}catch{items=[];damaged=true}}
+/* 다른 탭이 저장한 내용 반영. 이 탭에 저장하지 못한 글이 있으면 덮지 않고 안내만 합니다 */
+function sync(){let text;try{text=localStorage.getItem(KEY)}catch{return}if(text===raw)return;
+  if(failed){failed='conflict';status();alerts();return}
+  const was=current,old=new Set(items.map(sig)),h0=was&&was.history[0]&&JSON.stringify(was.history[0]),ws=was&&sig(was);load();
+  let n=null;if(was){n=items.find(x=>sig(x)===ws)||(h0&&items.find(x=>x.history[0]&&JSON.stringify(x.history[0])===h0));if(!n){const c=items.filter(x=>!old.has(sig(x)));n=c.length===1?c[0]:items[0]||null}}
+  openNote(n);alerts()}
+/* 충돌 해결: 다른 탭의 내용은 그대로 두고, 이 탭에서 바뀐 노트만 별도 노트로 추가합니다 */
+function merge(){const mine=items,cur=current,base=new Set();let hadBase=true;try{convert(JSON.parse(raw??'[]')).forEach(n=>base.add(sig(n)))}catch{hadBase=false}
+  load();const gone=raw===null||damaged,have=new Set(items.map(sig)),keep=mine.filter(n=>!have.has(sig(n))&&(gone||!hadBase||!base.has(sig(n))));
+  items=[...keep,...items];failed='';persist(items);openNote(cur&&(items.includes(cur)?cur:items.find(x=>sig(x)===sig(cur)))||items[0]||null)}
+
+function format(s){return s.split('\n').map(line=>{
+  const t=esc(line).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  if(/^#{1,3} /.test(t))return'<h2>'+t.replace(/^#+ /,'')+'</h2>';
+  if(t.startsWith('&gt; '))return'<blockquote>'+t.slice(5)+'</blockquote>';
+  return t.replace(/^- \[ \] /,'☐ ').replace(/^- \[x\] /i,'☑ ').replace(/^- /,'• ')}).join('\n')}
+function tagOf(n){const v=latest(n);return v.date&&v.date<=today()?'복기할 때':v.kind==='복기'&&!v.date?'복기 완료':'진행 중'}
+function sidebar(){const q=queryBox.value.toLowerCase(),focus=notes.contains(document.activeElement),L=[];
+  for(const n of items){const v=latest(n),tag=tagOf(n);
+    if(filterBox.selectedIndex&&filterBox.value!==tag||![v,...n.history].some(x=>[x.title,x.body,x.memo].join(' ').toLowerCase().includes(q)))continue;
+    const b=mk('button',v.title||'제목 없는 결정',n===current?'mpn-on':'');b.type='button';if(n===current)b.setAttribute('aria-current','true');b.append(mk('small',(n.draft?'초안 · ':'')+tag+' '+v.date));b.onclick=()=>openNote(n);L.push(b)}
+  const top=notes.scrollTop;notes.replaceChildren(...L);if(!L.length)notes.textContent=items.length?'일치하는 노트가 없어요':'첫 결정을 적어보세요.';notes.scrollTop=top;
+  if(focus)notes.querySelector('.mpn-on')?.focus()}
+function switchView(write){bodyText.hidden=!write;preview.hidden=write;toggle.textContent=write?'미리보기':'편집';preview.innerHTML=write?'':format(bodyText.value)}
+const put=(e,v)=>{if(e.value!==v)e.value=v};/* 같은 값이면 건드리지 않아 커서가 움직이지 않습니다 */
+function openNote(n){current=n;const v=n?latest(n):{};if(reader.open)reader.close();
+  put(heading,v.title||'');put(bodyText,v.body||'');put(due,v.date||'');put(memo,n&&n.draft?v.memo:'');
+  caption.textContent=n?'내 노트　/　'+n.history.length+'개 버전':'내 노트　/　새 결정';
+  status();switchView(true);sidebar();rail.replaceChildren();
+  if(!n||!n.history.length)rail.textContent='첫 버전을 저장하면 여기에 표시됩니다.';
+  else n.history.map((x,i)=>{const b=mk('button');b.type='button';b.append(mk('b','v'+(i+1)+'　'+x.kind),mk('small',dateLabel(x)),(x.memo||x.title||x.body).slice(0,80));b.onclick=()=>openOld(n,i);return b}).reverse().forEach(b=>rail.append(b))}
+function openOld(n,i){const x=n.history[i];shown={n,i};
+  el('when').textContent=dateLabel(x)+' · 복기일 '+(x.date||'미지정');el('oldTitle').textContent=x.title;el('oldMemo').textContent=x.memo;el('oldBody').innerHTML=format(x.body);reader.showModal()}
+const typed=()=>({title:heading.value,body:bodyText.value,date:due.value,memo:memo.value,time:now(),kind:'초안'});
+function draft(){if(!current){current={history:[],draft:null};items.unshift(current)}current.draft=typed();persist(items);status();sidebar()}
+/* 노트 하나의 이력을 바꿔 저장합니다. 저장에 실패하면 이력과 초안을 바꾸기 전으로 되돌립니다 */
+function addHistory(n,add,front){const h=n.history,d=n.draft,order=items;n.history=[...h,...add];n.draft=null;if(front)items=[n,...items.filter(x=>x!==n)];
+  if(persist(items)){openNote(n);return}
+  n.history=h;n.draft=d;items=order;status();sidebar()}
+function commitNote(review){if(!(heading.value+bodyText.value).trim())return alert('제목이나 본문을 입력하세요.');
+  draft();if(failed)return;const n=current;addHistory(n,[{...n.draft,kind:review?'복기':n.history.length?'수정':'최초 결정'}],true)}
+function restore(){const{n,i}=shown;if(!confirm('현재 초안도 이력에 남기고 선택한 내용을 새 버전으로 복원할까요?'))return;
+  const x=n.history[i],no=i+1;reader.close();
+  addHistory(n,[...(n.draft?[{...n.draft,kind:'복원 전 초안'}]:[]),{...x,kind:'복원',time:now(),memo:'v'+no+' 복원 · '+x.memo}],false)}
+function insertText(a,b=''){switchView(true);const t=bodyText,r=t.selectionEnd,s0=t.selectionStart;let l=s0;if(!b)l=l?t.value.lastIndexOf('\n',l-1)+1:0;
+  t.setRangeText(a+t.value.slice(l,r)+b,l,r,'end');t.focus();t.setSelectionRange(s0+a.length,r+a.length);draft()}
+/* 한글 조합 중이면 조합을 끝낸 뒤 실행합니다 */
+function settle(fn){if(!composing){fn();return}after=fn;const a=document.activeElement;a.blur();a.focus()}
+function download(text,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+async function importFile(f){let add;try{add=convert(JSON.parse(await f.text()))}catch{alert('백업 파일 형식을 확인하세요.');return}
+  const have=new Set(items.map(sig));add=add.filter(n=>{const s=sig(n);return!have.has(s)&&have.add(s)});
+  if(!add.length){alert('추가할 새 기록이 없습니다.');return}
+  if(!confirm(add.length+'개 노트를 별도로 추가할까요?'))return;
+  const next=add.concat(items);if(persist(next)){items=next;openNote(items[0])}else alert('저장하지 못해 추가하지 않았습니다. 기존 노트는 그대로입니다.')}
+
+const DO={backup:()=>download(JSON.stringify(items),'Markinview_PersonalNote_'+today()+'.json'),pick:()=>pick.click(),new:()=>{openNote(null);heading.focus()},
+  toggle:()=>switchView(bodyText.hidden),save:()=>commitNote(false),review:()=>commitNote(true),close:()=>reader.close(),restore,merge,
+  retry:()=>{if(persist(items))openNote(current)},
+  dmgGet:()=>(damaged?[raw]:damagedKeys().map(k=>localStorage.getItem(k))).forEach((t,i)=>download(t,'Markinview_PersonalNote_damaged_'+(i+1)+'.txt')),
+  dmgDel:()=>{if(confirm('따로 보관한 읽을 수 없는 원본을 지울까요? 받아 두지 않았다면 되돌릴 수 없습니다.')){damagedKeys().forEach(k=>localStorage.removeItem(k));alerts()}}};
+root.addEventListener('click',e=>{const b=e.target.closest('[data-do],[data-ins]');if(!b)return;
+  settle(b.dataset.ins?()=>insertText(b.dataset.ins,b.dataset.end):DO[b.dataset.do])});
+editor.addEventListener('input',draft);queryBox.addEventListener('input',sidebar);filterBox.addEventListener('change',sidebar);
+pick.addEventListener('change',()=>{const f=pick.files[0];if(f)importFile(f).finally(()=>{pick.value=''})});
+root.addEventListener('compositionstart',()=>{composing=true});
+root.addEventListener('compositionend',()=>{composing=false;if(after){const f=after;after=null;setTimeout(f)}});
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||!root.classList.contains('on')||!(e.code==='KeyS'||e.key.toLowerCase()==='s'))return;
+  e.preventDefault();if(!e.repeat&&!reader.open)settle(()=>commitNote(false))});
+addEventListener('storage',e=>{if(started&&(e.key===KEY||e.key===null))sync()});
+document.addEventListener('visibilitychange',()=>{if(started&&!document.hidden)sync()});
+addEventListener('beforeunload',e=>{if(started&&failed&&items.length)e.preventDefault()});
+addEventListener('hashchange',()=>{if(reader.open&&location.hash!=='#research')reader.close()});
+/* 화면을 열 때와 실시간 갱신 때마다 불립니다. 처음 한 번만 그리고, 그 뒤에는 입력 중인 내용을 건드리지 않습니다 */
+return()=>{if(!started){started=true;load();openNote(items[0]||null);alerts();return}sync();sidebar()}})();
 
 /* ---------- 매매일지 ---------- */
 const td=new Date(),ds=k=>{const d=new Date(td);d.setDate(d.getDate()-k);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -2118,7 +2151,7 @@ $('#jTable').addEventListener('click',e=>{const ed=e.target.closest('[data-e]'),
   if(dl){const old=[...J];J=J.filter(x=>x.id!=dl.dataset.d);saveJ();journal();toast('삭제했습니다',()=>{J=old;saveJ();journal()})}});
 $('#jq').addEventListener('input',journal);$('#jHist').open=!!store.get('pulse.jh.open',false);$('#jHist').addEventListener('toggle',()=>store.set('pulse.jh.open',$('#jHist').open));
 /* ---------- 나무증권(NH) 체결 불러오기 · 차트 ----------
-   서버(마켓노트 Worker)가 본인 개인 노트 키를 확인한 뒤 나무 PLUG API로 조회합니다. 앱키는 서버에만 있습니다. */
+   서버(마켓노트 Worker)가 본인 연결 키를 확인한 뒤 나무 PLUG API로 조회합니다. 앱키는 서버에만 있습니다. */
 let NMF=store.get('pulse.namuh.fills',{}),NPL=store.get('pulse.namuh.pnl',{}),nmBusy=false,nmMsg='',jcT=null,jcTf=store.get('pulse.jc.tf','5m');const JCC={};
 const nmDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const nmAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return nmDay(x)};
@@ -2126,9 +2159,9 @@ const nmAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);ret
 let nmQ=Promise.resolve();
 function nmReq(path){const p=nmQ.then(()=>nmReq1(path));nmQ=p.catch(()=>{}).then(()=>new Promise(z=>setTimeout(z,250)));return p}
 async function nmReq1(path){const r=await fetch(API+path,{headers:{Authorization:'Bearer '+pnKey()},cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'HTTP'+r.status),{code:j.error,status:r.status,detail:j.detail});return j}
-const NMERR={NAMUH_HTTP_403:'나무가 접속 IP를 거절했습니다. PC 중계 창에 나온 공인 IP가 nhplug.com 에 등록한 허용 IP와 같은지 확인해 주세요.',NAMUH_RELAY_OFFLINE:'PC 중계 프로그램이 꺼져 있어 나무에서 받지 못했습니다. PC에서 start-namuh-relay.bat 을 실행해 주세요. 이미 받은 체결은 그대로 둡니다.',NAMUH_RELAY_TIMEOUT:'PC 중계가 제때 답하지 않았습니다. PC 창에 오류가 있는지 봐 주세요.',NAMUH_RELAY_NETWORK:'PC에서 나무에 접속하지 못했습니다. PC 인터넷 연결을 확인해 주세요.',NAMUH_NOT_CONFIGURED:'서버에 나무 앱키가 아직 등록되지 않았습니다.',NOTE_KEY_MISMATCH:'이 기기의 개인 노트 키가 서버의 키와 다릅니다. 개인 노트에서 처음 쓴 기기의 키를 넣어 주세요.',OWNER_NOT_SET:'개인 노트 키가 아직 서버에 등록되지 않았습니다.',NAMUH_TOKEN_FAILED:'나무 접근 토큰을 받지 못했습니다. 앱키·시크릿을 확인해 주세요.',NAMUH_NO_ACCOUNT:'조회할 실계좌를 찾지 못했습니다.',NAMUH_RATE_LIMITED:'나무 API 호출 한도에 걸렸습니다. 잠시 뒤 다시 눌러 주세요.',DATE_TOO_OLD:'체결 조회는 최근 1년까지만 됩니다.',NAMUH_TIMEOUT:'나무 서버 응답이 늦습니다. 다시 시도해 주세요.'};
+const NMERR={NAMUH_HTTP_403:'나무가 접속 IP를 거절했습니다. PC 중계 창에 나온 공인 IP가 nhplug.com 에 등록한 허용 IP와 같은지 확인해 주세요.',NAMUH_RELAY_OFFLINE:'PC 중계 프로그램이 꺼져 있어 나무에서 받지 못했습니다. PC에서 start-namuh-relay.bat 을 실행해 주세요. 이미 받은 체결은 그대로 둡니다.',NAMUH_RELAY_TIMEOUT:'PC 중계가 제때 답하지 않았습니다. PC 창에 오류가 있는지 봐 주세요.',NAMUH_RELAY_NETWORK:'PC에서 나무에 접속하지 못했습니다. PC 인터넷 연결을 확인해 주세요.',NAMUH_NOT_CONFIGURED:'서버에 나무 앱키가 아직 등록되지 않았습니다.',NOTE_KEY_MISMATCH:'이 기기의 연결 키가 서버의 키와 다릅니다. 데이터 상태 화면의 연결 키 관리에서 처음 쓴 기기의 키를 넣어 주세요.',OWNER_NOT_SET:'연결 키가 아직 서버에 등록되지 않았습니다. 데이터 상태 화면의 연결 키 관리에서 등록해 주세요.',NAMUH_TOKEN_FAILED:'나무 접근 토큰을 받지 못했습니다. 앱키·시크릿을 확인해 주세요.',NAMUH_NO_ACCOUNT:'조회할 실계좌를 찾지 못했습니다.',NAMUH_RATE_LIMITED:'나무 API 호출 한도에 걸렸습니다. 잠시 뒤 다시 눌러 주세요.',DATE_TOO_OLD:'체결 조회는 최근 1년까지만 됩니다.',NAMUH_TIMEOUT:'나무 서버 응답이 늦습니다. 다시 시도해 주세요.'};
 const nmErr=e=>NMERR[e.code]||(e.code?`불러오지 못했습니다 (${e.code}${e.detail?' · '+e.detail:''})`:'서버에 연결하지 못했습니다.');
-async function nmEnsureKey(){if(pnKey())return true;store.set('pulse.pn.key',pnNewKey());pnAt=0;await pnSync(true);return pnSt==='ok'}
+async function nmEnsureKey(){if(pnKey())return true;pnSt=await pnConnect(pnNewKey());return pnSt==='ok'}
 function nmFills(){return Object.keys(NMF).filter(d=>!J_FROM||d>=J_FROM).sort().flatMap(d=>NMF[d]||[])}
 /* 매도 체결을 같은 종목·같은 계좌의 앞선 매수와 선입선출로 짝짓습니다. */
 function nmTrades(fills){const lots={},out=[],orphan=[];
@@ -2764,7 +2797,7 @@ const NAV=[['시장',[['today','오늘의 시장'],['themes-live','실시간 주
  ['섹터',[['sector-cal','강세 섹터 캘린더'],['sector-lead','주도 섹터'],['sector-etf','섹터 ETF 일봉'],['rotation','섹터 순환매'],['sector-map','종목 테마맵']]],
  ['종목',[['top','거래대금/상승률 상위'],['leaders','주도주 분석'],['rs','RS 강한 종목'],['watch','관심종목'],['drawdown','종목 낙폭 분석']]],
  ['전략',[['signals','시장 신호'],['funds','증시자금동향'],['strategy','전략 검증']]],
- ['기록',[['journal','매매일지'],['research','개인 노트'],['status','데이터 상태']]]];
+ ['기록',[['journal','매매일지'],['research','개인노트'],['status','데이터 상태']]]];
 const ICON={'시장':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 6-8"/><path d="M3 21h18"/></svg>','섹터':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="13" width="8" height="8"/></svg>','종목':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>','전략':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>','기록':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18"/><path d="M9 8h6M9 12h6"/></svg>'};
 const EXTRA={fear:'시장',us:'시장',reports:'기록'};
 function navRender(){const grp=(NAV.find(g=>g[1].some(x=>x[0]===route))||[EXTRA[route]||''])[0];
@@ -4508,7 +4541,7 @@ const R=['rs','today','themes-live','catalysts','fear','flows','calendar','secto
 function go(keep){route=R.includes(location.hash.slice(1))?location.hash.slice(1):'today';if(CBK&&!keep){CBK=null;cbApply()}
   R.forEach(r=>$('#v-'+r).classList.toggle('on',r===route));
   navRender();holdSync();
-  ({today:()=>{today();market2();modePanel()},fear:fearView,'sector-cal':kr2,'sector-lead':()=>{market2();kr2();secLead()},'sector-etf':seView,rs:rsView,drawdown:()=>{drawdown();ddDetail()},rotation,'sector-map':secMap,top:topList,leaders:()=>{kr2();persist()},watch:watchView,drawdown,us:us2,reports,signals,funds,flows:flows,status:status,strategy:()=>{backtest();strat()},calendar:cal,'themes-live':themeFlow,catalysts:catView,research:research,journal:()=>{journal();nmAuto(true)}})[route]();}
+  ({today:()=>{today();market2();modePanel()},fear:fearView,'sector-cal':kr2,'sector-lead':()=>{market2();kr2();secLead()},'sector-etf':seView,rs:rsView,drawdown:()=>{drawdown();ddDetail()},rotation,'sector-map':secMap,top:topList,leaders:()=>{kr2();persist()},watch:watchView,drawdown,us:us2,reports,signals,funds,flows:flows,status:()=>{status();okView()},strategy:()=>{backtest();strat()},calendar:cal,'themes-live':themeFlow,catalysts:catView,research:research,journal:()=>{journal();nmAuto(true)}})[route]();}
 /* ---------- 실데이터 연동 (마켓노트 서버) ---------- */
 const API='https://market-note-ls-api.kby0991.workers.dev',LIVE_HOST=location.hostname==='codingzoaa.github.io';
 let LIVE=null,liveState='loading',liveAt=null,LTOP=null,SYM={'코스피':'KOSPI','코스닥':'KOSDAQ'};const DDL={};
@@ -4576,7 +4609,7 @@ function liveSchedule(min){clearTimeout(liveTimer);liveTimer=setTimeout(liveLoad
 /* 화면이 숨겨져 있으면(다른 앱·탭) 자동 새로고침을 쉬고, 다시 보일 때 오래됐으면 한 번 받습니다 */
 let liveLast=0,liveSkipped=false;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&liveSkipped&&LIVE_HOST){liveSkipped=false;liveLoad()}});
-$('#rfBtn').addEventListener('click',async()=>{const b=$('#rfBtn');if(b.classList.contains('spin'))return;if(!LIVE_HOST){location.reload();return}b.classList.add('spin');snAt=0;usnAt=0;uslAt=0;niAt.kr=niAt.us=0;try{pnAt=0}catch{}const t0=Date.now();while(liveBusy&&Date.now()-t0<20000)await new Promise(r=>setTimeout(r,200));await liveLoad();b.classList.remove('spin');toast(liveState==='live'?`최신 데이터로 바꿨습니다 · ${hm(new Date())}`:'데이터를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요')});
+$('#rfBtn').addEventListener('click',async()=>{const b=$('#rfBtn');if(b.classList.contains('spin'))return;if(!LIVE_HOST){location.reload();return}b.classList.add('spin');snAt=0;usnAt=0;uslAt=0;niAt.kr=niAt.us=0;const t0=Date.now();while(liveBusy&&Date.now()-t0<20000)await new Promise(r=>setTimeout(r,200));await liveLoad();b.classList.remove('spin');toast(liveState==='live'?`최신 데이터로 바꿨습니다 · ${hm(new Date())}`:'데이터를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요')});
 async function liveLoad(){if(LIVE&&document.visibilityState==='hidden'){liveSkipped=true;return}if(liveBusy)return;liveBusy=true;liveLast=Date.now();STALE=null;const first=!LIVE;if(first){liveState='loading';liveNote()}
   try{const k=kstNow(),needBr=!brCache||brCache.day!==k.date;
     const needSt=!STS||Date.now()-stAt>30*60000,vd0=VD;const cl=clsLoad();if(!KXH)KXH=await fetch('data/krx-kospi.json').then(r=>r.ok?r.json():null).catch(()=>null);let [put,inv,pen,br,dash,hl,det,mi,brf,se,stt,usq,sesl,mkr,spth,ivt]=await Promise.all([getJ('/api/put-kospi-daily'),getJ('/api/investor-daily'),getJ('/api/pension-kospi-daily').catch(()=>null),needBr?getJ('/api/breadth-close',40000).catch(()=>null):Promise.resolve(brCache.v),getJ('/api/dashboard',40000).catch(()=>null),getJ('/api/data-health').catch(()=>null),getJ('/api/market-details',40000).catch(()=>null),getJ('/api/market-indicators').catch(()=>null),getJ('/api/market-briefing',40000).catch(()=>null),getJ('/api/sector-etfs').catch(()=>null),needSt?getJ('/api/stock-stats',40000).catch(()=>null):Promise.resolve(null),getJ('/api/us-quotes').catch(()=>null),getJ('/api/session-leaders').catch(()=>null),getJ('/api/macro-kr').catch(()=>null),getJ('/api/sector-path').catch(()=>null),getJ('/api/investor-top').catch(()=>null)]);
