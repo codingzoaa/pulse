@@ -2006,6 +2006,8 @@ $('#okFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
 
 /* ---------- 개인노트 ----------
    이 브라우저의 localStorage(markinview.personalNote.v2)에만 저장합니다. 서버로 보내지 않고, 예전 노트 키는 읽지 않습니다. */
+/* 예전 노트 정리: 기기마다 한 번만, 예전 노트 전용 키 네 개만 지웁니다. 연결 키(pulse.pn.key)와 매매일지는 건드리지 않습니다 */
+if(!store.get('pulse.oldNotesCleared',0)){try{['pulse.notes','pulse.note','pulse.notes.del','pulse.pn.bk'].forEach(k=>localStorage.removeItem(k));store.set('pulse.oldNotesCleared',Date.now())}catch{}}
 const research=(()=>{
 const KEY='markinview.personalNote.v2',DMG=KEY+'.damaged.',FIELDS=['title','body','date','memo','time','kind'];
 const root=$('#v-research'),el=id=>document.getElementById('mpn-'+id);
